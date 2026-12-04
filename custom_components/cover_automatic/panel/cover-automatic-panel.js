@@ -57,7 +57,7 @@ const I18N = {
     cover_facade_hint: "Determines which facade rules apply to this cover.",
     cover_status: "Status",
     cover_pause_duration: "Pause duration (min)",
-    cover_pause_duration_hint: "How long automation pauses after manual operation. Empty = use global default.",
+    cover_pause_duration_hint: "How long automation pauses after manual operation. 0 = pause to next event (rule change). Empty = use global default.",
     cover_indoor_temp: "Indoor temperature sensor",
     cover_indoor_temp_hint: "Per-cover sensor for comfort mode. Overrides global sensor.",
     cover_lock_sensor: "Lock sensor",
@@ -217,7 +217,7 @@ const I18N = {
     settings_section_comfort: "Comfort",
     settings_section_automation: "Automation",
     settings_pause_duration: "Default pause duration (min)",
-    settings_pause_duration_hint: "How long automation pauses after manual cover operation. Can be overridden per cover.",
+    settings_pause_duration_hint: "How long automation pauses after manual cover operation. 0 = pause to next event (rule change). Can be overridden per cover.",
     settings_lock_position: "Default lock position",
     settings_lock_position_hint: "Target position when window is open (100 = fully open). Can be overridden per cover.",
     settings_lock_tilt_position: "Default lock tilt",
@@ -255,6 +255,7 @@ const I18N = {
     settings_solar_short: "Solar:",
     status_auto: "Auto",
     status_paused: "Paused",
+    pause_next_event: "to next event",
     status_manual: "Manual",
     status_locked: "Locked",
     status_venting: "Venting",
@@ -332,7 +333,7 @@ const I18N = {
     cover_facade_hint: "Bestimmt, welche Fassadenregeln für diesen Behang gelten.",
     cover_status: "Status",
     cover_pause_duration: "Pausendauer (Min.)",
-    cover_pause_duration_hint: "Wie lange die Automatik nach manueller Bedienung pausiert. Leer = globaler Standard.",
+    cover_pause_duration_hint: "Wie lange die Automatik nach manueller Bedienung pausiert. 0 = Pause bis zum nächsten Ereignis (Regelwechsel). Leer = globaler Standard.",
     cover_indoor_temp: "Innentemperatur-Sensor",
     cover_indoor_temp_hint: "Sensor für den Komfortmodus dieses Behangs. Überschreibt den globalen Sensor.",
     cover_lock_sensor: "Sperr-Sensor",
@@ -486,7 +487,7 @@ const I18N = {
     settings_section_comfort: "Komfort",
     settings_section_automation: "Automatik",
     settings_pause_duration: "Standard-Pausendauer (Min.)",
-    settings_pause_duration_hint: "Wie lange die Automatik nach manueller Bedienung pausiert. Kann pro Behang überschrieben werden.",
+    settings_pause_duration_hint: "Wie lange die Automatik nach manueller Bedienung pausiert. 0 = Pause bis zum nächsten Ereignis (Regelwechsel). Kann pro Behang überschrieben werden.",
     settings_lock_position: "Standard-Sperrposition",
     settings_lock_position_hint: "Zielposition bei geöffnetem Fenster (100 = offen). Kann pro Behang überschrieben werden.",
     settings_lock_tilt_position: "Standard-Sperr-Lamelle",
@@ -524,6 +525,7 @@ const I18N = {
     settings_solar_short: "Solar:",
     status_auto: "Auto",
     status_paused: "Pausiert",
+    pause_next_event: "bis zum nächsten Ereignis",
     status_manual: "Manuell",
     status_locked: "Gesperrt",
     status_venting: "Lüften",
@@ -602,7 +604,7 @@ const I18N = {
     cover_facade_hint: "Détermine quelles règles de façade s'appliquent à ce volet.",
     cover_status: "Statut",
     cover_pause_duration: "Durée de pause (min)",
-    cover_pause_duration_hint: "Durée de mise en pause de l'automatisation après une commande manuelle. Vide = valeur globale par défaut.",
+    cover_pause_duration_hint: "Durée de mise en pause de l'automatisation après une commande manuelle. 0 = pause jusqu'au prochain événement (changement de règle). Vide = valeur globale par défaut.",
     cover_indoor_temp: "Capteur de température intérieure",
     cover_indoor_temp_hint: "Capteur propre à ce volet pour le mode confort. Remplace le capteur global.",
     cover_lock_sensor: "Capteur de verrouillage",
@@ -762,7 +764,7 @@ const I18N = {
     settings_section_comfort: "Confort",
     settings_section_automation: "Automatisation",
     settings_pause_duration: "Durée de pause par défaut (min)",
-    settings_pause_duration_hint: "Durée de mise en pause de l'automatisation après une commande manuelle d'un volet. Modifiable par volet.",
+    settings_pause_duration_hint: "Durée de mise en pause de l'automatisation après une commande manuelle d'un volet. 0 = pause jusqu'au prochain événement (changement de règle). Modifiable par volet.",
     settings_lock_position: "Position de verrouillage par défaut",
     settings_lock_position_hint: "Position cible lorsque la fenêtre est ouverte (100 = entièrement ouvert). Modifiable par volet.",
     settings_lock_tilt_position: "Inclinaison de verrouillage par défaut",
@@ -800,6 +802,7 @@ const I18N = {
     settings_solar_short: "Solaire :",
     status_auto: "Auto",
     status_paused: "En pause",
+    pause_next_event: "jusqu'au prochain événement",
     status_manual: "Manuel",
     status_locked: "Verrouillé",
     status_venting: "Aération",
@@ -3226,7 +3229,7 @@ class CoverAutomaticPanel extends HTMLElement {
       // Last change
       const lastChange = live.last_change ? this._formatTimeAgo(live.last_change) : "";
       // Pause info
-      const pauseLeft = (c.status === "paused" && live.pause_until) ? this._formatPauseRemaining(live.pause_until) : "";
+      const pauseLeft = c.status !== "paused" ? "" : live.pause_next_event ? this._t("pause_next_event") : live.pause_until ? this._formatPauseRemaining(live.pause_until) : "";
       const resumeBtn = c.status === "paused" ? '<button class="btn-icon resume-x" data-action="cover-resume" data-id="' + this._esc(c.entity_id) + '" title="' + this._esc(this._t("cover_resume")) + '">&#10005;</button>' : '';
       html += `<tr class="${selected}" data-action="select-cover" data-id="${this._esc(c.entity_id)}" tabindex="0">`;
       html += `<td data-live-name="${this._esc(c.entity_id)}">${this._esc(c.name)}</td>`;
@@ -4346,7 +4349,7 @@ class CoverAutomaticPanel extends HTMLElement {
       <div class="card-body">
         <div class="form-group">
           <label>${this._t("settings_pause_duration")}</label>
-          <input type="number" min="1" max="480" value="${this._num(s.pause_duration, 10)}" data-settings-field="pause_duration">
+          <input type="number" min="0" max="480" value="${this._num(s.pause_duration, 10)}" data-settings-field="pause_duration">
           ${hint(this._t("settings_pause_duration_hint"))}
         </div>
         <div class="form-row">
@@ -4529,8 +4532,8 @@ class CoverAutomaticPanel extends HTMLElement {
         let pauseSpan = sCell.querySelector(".pause-remaining");
         let resumeBtn = sCell.querySelector(".resume-x");
         if (st === "paused") {
-          if (live.pause_until) {
-            const txt = this._formatPauseRemaining(live.pause_until);
+          if (live.pause_next_event || live.pause_until) {
+            const txt = live.pause_next_event ? this._t("pause_next_event") : this._formatPauseRemaining(live.pause_until);
             if (txt) {
               if (!pauseSpan) {
                 pauseSpan = document.createElement("span");

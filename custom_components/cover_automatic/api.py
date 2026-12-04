@@ -1044,7 +1044,7 @@ def async_setup_api(
                 vol.Optional("comfort_temp_max"): vol.Coerce(float),
                 vol.Optional("comfort_hysteresis"): vol.All(vol.Coerce(float), vol.Range(min=0.1, max=5.0)),
                 vol.Optional("threshold_hysteresis"): vol.All(vol.Coerce(float), vol.Range(min=0, max=5.0)),
-                vol.Optional("pause_duration"): vol.All(vol.Coerce(int), vol.Range(min=1, max=480)),
+                vol.Optional("pause_duration"): vol.All(vol.Coerce(int), vol.Range(min=0, max=480)),
                 vol.Optional("lock_position"): vol.All(vol.Coerce(int), vol.Range(min=0, max=100)),
                 vol.Optional("vent_position"): vol.All(vol.Coerce(int), vol.Range(min=0, max=100)),
                 vol.Optional("lock_tilt_position"): vol.Any(vol.All(vol.Coerce(int), vol.Range(min=0, max=100)), None),

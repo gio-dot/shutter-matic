@@ -650,6 +650,10 @@ class CoverAutomaticStorage:
             live = live_covers.get(entity_id, {})
             cover_data["status"] = live.get("status", CoverStatus.AUTO.value)
             cover_data["pause_until"] = live.get("pause_until")
+            # LOCAL PATCH: keep a running "next event" pause, ignore the file's
+            cover_data.pop("pause_rule", None)
+            if "pause_rule" in live:
+                cover_data["pause_rule"] = live["pause_rule"]
             cover_data["last_position_change"] = live.get("last_position_change")
 
         # Validate active_scenario exists in imported scenarios

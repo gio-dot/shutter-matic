@@ -143,7 +143,7 @@ class CoverAutomaticCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             stored_status = cover_data.get("status", "auto")
             if stored_status == CoverStatus.PAUSED.value:
                 pause_until = cover_data.get("pause_until")
-                if pause_until and dt_util.now().timestamp() < pause_until:
+                if "pause_rule" in cover_data or (pause_until and dt_util.now().timestamp() < pause_until):
                     self._cover_states[entity_id] = CoverStatus.PAUSED
                     continue
             if stored_status == CoverStatus.LOCKED.value and cover_data.get("lock_sensor"):
@@ -756,7 +756,8 @@ class CoverAutomaticCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         if previous == CoverStatus.PAUSED:
             cover_raw = self.storage.get_cover_raw(entity_id)
             pause_until = cover_raw.get("pause_until") if cover_raw else None
-            if pause_until and dt_util.now().timestamp() < pause_until:
+            next_event = bool(cover_raw) and "pause_rule" in cover_raw
+            if next_event or (pause_until and dt_util.now().timestamp() < pause_until):
                 self._cover_states[entity_id] = CoverStatus.PAUSED
                 self.storage.update_cover_status(entity_id, CoverStatus.PAUSED.value, pause_until)
                 # Update expected position to current to prevent false override
@@ -934,17 +935,25 @@ class CoverAutomaticCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         if prev != CoverStatus.PAUSED:
             self._log(LOG_EVENT_STATUS, cover.entity_id, f"{prev.value} -> paused")
         duration = cover.pause_duration if cover.pause_duration is not None else self.storage.pause_duration
-        pause_until = dt_util.now().timestamp() + (duration * 60)
+        # LOCAL PATCH: duration 0 = pause until the winning rule changes
+        cover_raw = self.storage.get_cover_raw(cover.entity_id)
+        if cover_raw is not None:
+            cover_raw.pop("pause_rule", None)
+            if duration == 0:
+                cover_raw["pause_rule"] = self._winning_rule_id(cover)
+        pause_until = None if duration == 0 else dt_util.now().timestamp() + (duration * 60)
         self.storage.update_cover_status(cover.entity_id, CoverStatus.PAUSED.value, pause_until)
         if prev != CoverStatus.PAUSED:
             self._logbook(
-                f"paused for {duration} min (manual override)",
+                "paused to next event (manual override)"
+                if duration == 0
+                else f"paused for {duration} min (manual override)",
                 cover.entity_id,
             )
         if self.data is not None:
             self.async_set_updated_data(self.data)
 
-    def resume_cover(self, entity_id: str) -> None:
+    def resume_cover(self, entity_id: str, *, notify: bool = True) -> None:
         """Resume automation for a cover."""
         # Wind protection cannot be overridden manually
         if self._wind_protected:
@@ -965,10 +974,34 @@ class CoverAutomaticCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 self._cover_states[entity_id] = CoverStatus.AUTO
                 self.storage.update_cover_status(entity_id, CoverStatus.AUTO.value, None)
                 self._logbook("resumed", entity_id)
+            cover_raw.pop("pause_rule", None)
             # Sync expected position to current to prevent immediate re-pause
             self._update_last_position_from_state(entity_id)
-            if self.data is not None:
+            if notify and self.data is not None:
                 self.async_set_updated_data(self.data)
+
+    def _winning_rule_id(self, cover: CoverConfig) -> str | None:
+        """LOCAL PATCH: ID of the rule currently winning for a cover."""
+        result = self.engine.evaluate_cover(cover)
+        return result.rule_id if result is not None else None
+
+    def _resume_on_rule_change(self) -> None:
+        """LOCAL PATCH: resume each "next event" pause whose winning rule changed."""
+        if not self.storage.enabled:
+            return
+        # Sensors may be incomplete right after a restart
+        if time_mod.monotonic() - self._startup_time < STARTUP_GRACE_PERIOD:
+            return
+        for entity_id, cover in self.storage.covers.items():
+            if self._cover_states.get(entity_id) != CoverStatus.PAUSED:
+                continue
+            cover_raw = self.storage.get_cover_raw(entity_id)
+            if cover_raw is None or "pause_rule" not in cover_raw:
+                continue
+            if self._winning_rule_id(cover) == cover_raw["pause_rule"]:
+                continue
+            self._log(LOG_EVENT_STATUS, entity_id, "paused -> resumed (next event)")
+            self.resume_cover(entity_id, notify=False)
 
     def _sync_cover_statuses(self) -> None:
         """Sync cover statuses from sensor states.
@@ -1143,6 +1176,7 @@ class CoverAutomaticCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "target_position": cover_data.get("target_position"),
             "hysteresis": self._hysteresis_info.get(entity_id),
             "pause_until": pause_until,
+            "pause_next_event": bool(cover_raw) and "pause_rule" in cover_raw,
             "rule_id": rule_id,
             "rule_name": rule_name,
             "comfort_mode": comfort.value if comfort else None,
@@ -1182,6 +1216,7 @@ class CoverAutomaticCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """Update data and evaluate rules."""
         # Sync cover statuses from sensors before evaluation
         self._sync_cover_statuses()
+        self._resume_on_rule_change()
 
         result: dict[str, Any] = {
             "covers": {},
