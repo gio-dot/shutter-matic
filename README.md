@@ -1,151 +1,54 @@
-<h1 align="center">Shutter Matic</h1>
+# Shutter Matic
 
-<p align="center"><strong>Custom integration for Home Assistant - intelligent, automated control of covers (shutters, blinds, roller blinds).</strong></p>
+**Custom integration for Home Assistant: automated control of covers (shutters, blinds, roller blinds).**
 
-<p align="center">Derivato da <a href="https://github.com/crandler/CoverAutomatic">CoverAutomatic</a> di crandler, licenza MIT.</p>
+Derivato da [CoverAutomatic](https://github.com/crandler/CoverAutomatic) di crandler, licenza MIT.
 
-<p align="center">
-  <a href="https://github.com/gio-dot/shutter-matic/actions/workflows/ci.yml"><img src="https://github.com/gio-dot/shutter-matic/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/gio-dot/shutter-matic" alt="License"></a>
-  <img src="https://img.shields.io/badge/Home%20Assistant-2026.3%2B-03a9f4?logo=homeassistant&logoColor=white" alt="Home Assistant 2026.3+">
-</p>
+This is a personal fork based on CoverAutomatic 1.63.14. It does not follow upstream updates. Current version: **1.0.0**.
 
----
-
-> **DEVELOPMENT VERSION - USE AT YOUR OWN RISK**
->
-> This is a private hobby project in active development. It is **not** a finished product.
-> Features may be incomplete, buggy, or change without notice.
-
----
-
-## Disclaimer
-
-**NO WARRANTY - NO LIABILITY**
-
-This software is provided "as is", without warranty of any kind, express or implied, including but not limited to the warranties of merchantability, fitness for a particular purpose and noninfringement.
-
-In no event shall the author be liable for any claim, damages or other liability, whether in an action of contract, tort or otherwise, arising from, out of or in connection with the software or the use or other dealings in the software.
-
-**By using this software, you acknowledge that:**
-- This is experimental software that may contain bugs
-- Incorrect cover positions could affect your home's security or climate
-- You are solely responsible for testing and validating the behavior
-- The author assumes no responsibility for any damage to property or equipment
-
----
+> **Use at your own risk.** This is a private hobby project, provided "as is" without warranty or liability. Wrong cover positions can affect the security or climate of your home: test the behaviour on your own installation. Version 1.0.0 has automated tests but has not yet been verified on a real Home Assistant installation.
 
 ## Features
 
-- **Sun-based automation** - Automatic shading when sun hits facade
-- **Temperature control** - React to indoor/outdoor temperatures with comfort range
-- **Weather integration** - React to weather conditions (sunny, cloudy, rainy)
-- **Time schedules** - Open/close at specific times or relative to sunrise/sunset
-- **Scenarios** - Switch between modes like "Summer", "Winter", "Vacation"
-- **Manual override** - Automatic pause after manual intervention
-- **Window contact sensor** - Lock cover open when window is opened (configurable position)
-- **Ventilation sensor** - Move cover to ventilation position when vent is opened
-- **Sun entry/exit times** - Shows when sun will hit or leave each facade
-- **Hysteresis** - Prevents excessive motor wear with min position/time thresholds
-- **Inverted covers** - Support for covers where 100% = closed
-- **UI-first configuration** - Full setup via Home Assistant UI
-- **Device agnostic** - Works with any cover entity (Homematic IP, Shelly, etc.)
-- **Multilingual** - Panel and entities in English, German and French
-
-## Screenshots
-
-The integration ships with a custom sidebar panel that replaces the traditional Options Flow. All configuration happens inside Home Assistant, no YAML required. Click any thumbnail for the full-size view.
-
-<table>
-  <tr>
-    <td width="33%">
-      <a href=".github/screenshots/covers-desktop.png"><img src=".github/screenshots/covers-desktop.png" alt="Covers overview" /></a>
-      <p align="center"><sub><b>Covers</b> - widget header, merged position column, status badges</sub></p>
-    </td>
-    <td width="33%">
-      <a href=".github/screenshots/rules-desktop.png"><img src=".github/screenshots/rules-desktop.png" alt="Rules" /></a>
-      <p align="center"><sub><b>Rules</b> - priority ordering, active indicators, condition chips</sub></p>
-    </td>
-    <td width="33%">
-      <a href=".github/screenshots/scenarios-desktop.png"><img src=".github/screenshots/scenarios-desktop.png" alt="Scenarios" /></a>
-      <p align="center"><sub><b>Scenarios</b> - rule sets with active highlight and per-rule toggles</sub></p>
-    </td>
-  </tr>
-  <tr>
-    <td width="33%">
-      <a href=".github/screenshots/cover-editor.png"><img src=".github/screenshots/cover-editor.png" alt="Cover editor" /></a>
-      <p align="center"><sub><b>Cover editor</b> - slide-out with sections, inline toggles, collapsed hints</sub></p>
-    </td>
-    <td width="33%">
-      <a href=".github/screenshots/settings-house.png"><img src=".github/screenshots/settings-house.png" alt="Settings - House" /></a>
-      <p align="center"><sub><b>Settings - House</b> - rotation input with visual compass</sub></p>
-    </td>
-    <td width="33%">
-      <a href=".github/screenshots/settings-automation.png"><img src=".github/screenshots/settings-automation.png" alt="Settings - Automation" /></a>
-      <p align="center"><sub><b>Settings - Automation</b> - global defaults, sidebar navigation</sub></p>
-    </td>
-  </tr>
-</table>
-
-<table>
-  <tr>
-    <td width="50%" align="center">
-      <a href=".github/screenshots/mobile-covers.png"><img src=".github/screenshots/mobile-covers.png" alt="Mobile - Covers" width="320" /></a>
-      <p><sub><b>Mobile - Covers</b> - stacked header, sticky name column</sub></p>
-    </td>
-    <td width="50%" align="center">
-      <a href=".github/screenshots/mobile-settings.png"><img src=".github/screenshots/mobile-settings.png" alt="Mobile - Settings" width="320" /></a>
-      <p><sub><b>Mobile - Settings</b> - sidebar collapses to horizontal pills</sub></p>
-    </td>
-  </tr>
-</table>
+- **Pause to next event** - after a manual command, a cover can stay paused until its winning rule changes
+- **Time schedules** - fixed times or relative to sunrise and sunset, weekdays and workdays
+- **Sun-based shading** - react when the sun hits a facade, with entry and exit times per facade
+- **Temperature and weather** - indoor and outdoor thresholds, comfort range, weather and solar radiation
+- **Any entity as condition** - state and numeric state conditions
+- **Scenarios** - switch between modes such as "Summer", "Winter" or "Vacation"
+- **Manual override** - automation pauses after a manual command
+- **Window and ventilation sensors** - lock or vent positions while a window is open or tilted
+- **Wind protection**
+- **Motor protection** - minimum position change, minimum time between changes, hysteresis
+- **Tilt and inverted covers**
+- **Sidebar panel** - all configuration in the UI, in English, German and French
+- **Device agnostic** - works with any `cover` entity
 
 ## Requirements
 
 - Home Assistant 2026.3.0 or newer
-- HACS (Home Assistant Community Store) installed
-- Existing cover entities to control
-
----
+- HACS for the recommended installation
+- Existing cover entities
 
 ## Installation
 
-### Method 1: HACS (Recommended)
+### HACS (custom repository)
 
 [![Open your Home Assistant instance and open this repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=gio-dot&repository=shutter-matic&category=integration)
 
-Shutter Matic is not in the HACS default store: add it as a custom repository.
+1. Open **HACS**, then the three-dot menu > **Custom repositories**
+2. Add `https://github.com/gio-dot/shutter-matic` with type **Integration**
+3. Search for **Shutter Matic** and click **Download**
+4. Restart Home Assistant
+5. Go to **Settings** > **Devices & Services** > **Add Integration** and select **Shutter Matic**
 
-#### Step 1: Install the Integration
+A **Shutter Matic** entry appears in the sidebar.
 
-1. Navigate to **HACS** in the sidebar
-2. Open the three-dot menu > **Custom repositories**
-3. Add `https://github.com/gio-dot/shutter-matic` with type **Integration**
-4. Search for **Shutter Matic**, click **Download** and confirm
+### Manual
 
-#### Step 2: Restart Home Assistant
-
-1. Go to **Settings** > **System** > **Restart**
-2. Click **Restart** and wait for Home Assistant to come back online
-
-#### Step 3: Add the Integration
-
-1. Go to **Settings** > **Devices & Services**
-2. Click **+ Add Integration** (bottom right)
-3. Search for **Shutter Matic**
-4. Confirm the setup (zero-config, no input needed)
-5. A new **Shutter Matic** entry appears in the sidebar for full configuration
-
----
-
-### Method 2: Manual Installation
-
-1. Download the latest release from GitHub
-2. Extract and copy the `custom_components/shutter_matic` folder to your Home Assistant `config/custom_components/` directory
-3. Restart Home Assistant
-4. Add the integration via **Settings** > **Devices & Services** > **Add Integration**
-
----
+1. Download this repository
+2. Copy `custom_components/shutter_matic` into the `config/custom_components/` directory of Home Assistant
+3. Restart Home Assistant and add the integration as above
 
 ## Migrating from CoverAutomatic
 
@@ -156,21 +59,45 @@ Shutter Matic uses its own domain (`shutter_matic`), so it does not read the dat
 3. Install and add Shutter Matic.
 4. In the Shutter Matic panel, go to **Settings** > **Import** and select the backup.
 
-The activity log is not part of the backup. Entities and services get new names (`shutter_matic.*`, `select.shutter_matic_scenario`), so update your automations and dashboards.
-
----
+The activity log and running pauses are not taken over. Services and entities have new names (`shutter_matic.*`, `select.shutter_matic_scenario`): update your automations, dashboards and any rule condition that refers to them.
 
 ## Configuration
 
-After installation, all configuration is done via the **Shutter Matic** sidebar panel:
+All configuration is done in the sidebar panel:
 
-1. **Covers** - Add cover entities to manage
-2. **Facades** - Define building facades by cardinal direction (with compass visualization)
-3. **Rules** - Create automation rules with conditions (sun, temperature, time, weather, etc.); duplicate an existing rule to use it as a starting point
-4. **Scenarios** - Define modes like "Summer", "Winter", "Vacation" to disable specific rules
-5. **Settings** - Configure sensors, comfort temperatures, wind protection, and more
+1. **Covers** - add the cover entities to manage
+2. **Facades** - define the building facades and the house rotation
+3. **Rules** - combine conditions (sun, temperature, time, weather, state and more) with a target position; rules can be duplicated
+4. **Scenarios** - define modes that disable specific rules
+5. **Settings** - sensors, comfort temperatures, pause duration, wind protection and more
 
-### Example: heat protection by outdoor temperature
+When several rules match a cover, the one with the highest priority wins.
+
+## Manual override and pause
+
+When a cover is moved by something other than Shutter Matic (wall switch, remote, another automation, the Home Assistant UI), its automation is paused. The pause duration is set globally in **Settings** and can be overridden per cover.
+
+| Pause duration | Behaviour |
+|----------------|-----------|
+| 1 - 480 minutes | Automation resumes when the time is over |
+| 0 | **Pause to next event**: automation resumes when the winning rule of the cover changes |
+| Empty (per cover) | The global value is used |
+
+The default is 10 minutes.
+
+With **pause to next event**:
+
+- The rule winning at the moment of the pause is remembered. The pause ends when a different rule wins, when a rule starts to match, or when none matches any more.
+- Any cause counts: time, sun, temperature, weather, an entity state, a scenario change or an edit of the rules. With sensor based rules a pause can therefore end sooner than the next scheduled time.
+- The check runs with each update cycle (every 60 seconds, or sooner when a tracked entity changes), not while the master switch is off, and not during the first 120 seconds after a restart.
+- The pause survives a restart of Home Assistant.
+- The `shutter_matic.pause` and `shutter_matic.pause_all` services follow the same setting.
+
+A pause can always be ended with the **X** button in the panel or with `shutter_matic.resume`.
+
+Example: with only a morning rule (open) and an evening rule (close), a cover that you lower by hand at noon stays where it is until the evening rule takes over.
+
+## Example: heat protection by outdoor temperature
 
 To shade a facade once it gets hot outside, combine two conditions in one rule
 (operator **AND**). No extra setting is required — `temperature_above` reads the
@@ -188,7 +115,7 @@ The rule closes the cover only while the sun actually hits that facade **and**
 the outdoor temperature is above the threshold, and releases it again once
 either condition clears.
 
-### Created Entities
+## Created entities
 
 For each managed cover, the integration creates:
 
@@ -209,7 +136,7 @@ Global:
 
 Note: The integration controls your original cover entities directly. No wrapper entities are created.
 
-### Available Services
+## Services
 
 | Service | Description |
 |---------|-------------|
@@ -221,8 +148,6 @@ Note: The integration controls your original cover entities directly. No wrapper
 | `shutter_matic.export_config` | Export configuration to YAML |
 | `shutter_matic.import_config` | Import configuration from YAML |
 
----
-
 ## Troubleshooting
 
 Most "bugs" turn out to be one of the safety mechanisms below doing its job. Please check this list before opening an issue.
@@ -233,7 +158,7 @@ By design. After startup, Shutter Matic waits **120 seconds** before applying an
 
 ### A cover suddenly shows PAUSED
 
-Shutter Matic detected a **manual override**: the cover was moved by something other than Shutter Matic itself — a wall switch, a remote, another automation, or the HA UI. Automation for that cover pauses for the configured pause duration (global or per-cover) so your manual choice is respected, then resumes automatically. Resume earlier via the **X** button in the panel or the `shutter_matic.resume` service.
+Shutter Matic detected a manual override. See [Manual override and pause](#manual-override-and-pause).
 
 ### A rule matches but the cover doesn't move
 
@@ -262,22 +187,28 @@ Settings → Devices & Services → **Shutter Matic** → three-dot menu → **E
 
 Still stuck? [Open a bug report](https://github.com/gio-dot/shutter-matic/issues/new?template=bug_report.yml) — the form asks for everything needed to help you quickly.
 
----
-
 ## Privacy
 
 - **Update check:** When the configuration panel is open, it makes an anonymous `GET` request to the public GitHub API (`api.github.com`, hosted in the USA) to read the latest published release tag and show an update hint. No account, token, or personal data is sent; it is a standard unauthenticated request. You can disable this entirely via **Settings → Automation → Check for updates** — with the option off, no outbound request is made. Automation itself never contacts GitHub.
 - **Configuration export:** Exported/imported YAML contains your sensor and cover entity IDs. Entity IDs you named after rooms or people (e.g. `cover.bedroom_anna`) may carry a personal reference. Treat export files like any other config backup and store them accordingly.
 
----
+## Development
 
-## Version
+```
+uv run --all-groups pytest -p no:warnings -p no:unraisableexception
+uvx ruff@0.16.10 check custom_components
+node --check custom_components/shutter_matic/panel/shutter-matic-panel.js
+```
 
-1.0.0 (based on CoverAutomatic 1.63.14)
+On Windows, two tests of the export path checks fail because they expect Linux paths.
 
-## Changelog
+Developed with AI assistance (Claude by Anthropic).
 
-Full version history is maintained in [CHANGELOG.md](CHANGELOG.md), formatted per [Keep a Changelog](https://keepachangelog.com/). Entries before 1.0.0 are the history of CoverAutomatic.
+Changes are listed in [CHANGELOG.md](CHANGELOG.md). Entries before 1.0.0 are the history of CoverAutomatic.
+
+## Author
+
+Fork maintained by [@gio-dot](https://github.com/gio-dot). Original work by [crandler](https://github.com/crandler/CoverAutomatic). This is not an official product.
 
 ## License
 
@@ -302,21 +233,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-## Author
-
-Private fork maintained by [@gio-dot](https://github.com/gio-dot).
-
-Derivato da [CoverAutomatic](https://github.com/crandler/CoverAutomatic) di crandler, licenza MIT.
-
-**This is not an official product. Use at your own risk.**
-
----
-
-## Development
-
-This project was developed with AI assistance (Claude by Anthropic) under human supervision and review. All code has been reviewed and approved by a human developer before being committed.
-
-**AI-Assisted | Human-in-the-Loop | Code Reviewed**
