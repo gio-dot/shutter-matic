@@ -1,4 +1,4 @@
-"""Select platform for CoverAutomatic."""
+"""Select platform for Shutter Matic."""
 
 from __future__ import annotations
 
@@ -9,20 +9,20 @@ from homeassistant.components.select import SelectEntity
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
-from .coordinator import CoverAutomaticCoordinator
+from .coordinator import ShutterMaticCoordinator
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
     from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-    from . import CoverAutomaticConfigEntry
+    from . import ShutterMaticConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
 
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: CoverAutomaticConfigEntry,
+    entry: ShutterMaticConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up select entities."""
@@ -31,7 +31,7 @@ async def async_setup_entry(
     async_add_entities([ScenarioSelect(coordinator, entry.entry_id)])
 
 
-class ScenarioSelect(CoordinatorEntity[CoverAutomaticCoordinator], SelectEntity):
+class ScenarioSelect(CoordinatorEntity[ShutterMaticCoordinator], SelectEntity):
     """Select entity for choosing active scenario."""
 
     _attr_has_entity_name = True
@@ -39,7 +39,7 @@ class ScenarioSelect(CoordinatorEntity[CoverAutomaticCoordinator], SelectEntity)
 
     def __init__(
         self,
-        coordinator: CoverAutomaticCoordinator,
+        coordinator: ShutterMaticCoordinator,
         entry_id: str,
     ) -> None:
         """Initialize the select."""
@@ -47,8 +47,8 @@ class ScenarioSelect(CoordinatorEntity[CoverAutomaticCoordinator], SelectEntity)
         self._attr_unique_id = f"{DOMAIN}_{entry_id}_scenario"
         self._attr_device_info = {
             "identifiers": {(DOMAIN, entry_id)},
-            "name": "CoverAutomatic",
-            "manufacturer": "CoverAutomatic",
+            "name": "Shutter Matic",
+            "manufacturer": "Shutter Matic",
             "model": "Controller",
         }
 

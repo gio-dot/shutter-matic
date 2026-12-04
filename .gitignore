@@ -58,7 +58,7 @@ docs/
 .claude/
 
 # Brand source assets (originals, not deployed)
-CoverAutomatic.png
+ShutterMatic.png
 
 # Deployment
 deploy.sh

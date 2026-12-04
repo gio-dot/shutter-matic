@@ -2,19 +2,19 @@
   "config": {
     "step": {
       "user": {
-        "title": "CoverAutomatic",
-        "description": "Ajouter l'intégration CoverAutomatic. Configurez l'ensemble des réglages dans le panneau CoverAutomatic (barre latérale) après l'installation."
+        "title": "Shutter Matic",
+        "description": "Ajouter l'intégration Shutter Matic. Configurez l'ensemble des réglages dans le panneau Shutter Matic (barre latérale) après l'installation."
       }
     },
     "abort": {
-      "already_configured": "CoverAutomatic est déjà configuré."
+      "already_configured": "Shutter Matic est déjà configuré."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Configuration de CoverAutomatic",
-        "description": "Utilisez le panneau CoverAutomatic dans la barre latérale pour configurer l'intégration. Accédez à l'entrée CoverAutomatic dans le menu de la barre latérale."
+        "title": "Configuration de Shutter Matic",
+        "description": "Utilisez le panneau Shutter Matic dans la barre latérale pour configurer l'intégration. Accédez à l'entrée Shutter Matic dans le menu de la barre latérale."
       }
     }
   },
@@ -24,7 +24,7 @@
         "name": "Automatisation"
       },
       "master_enabled": {
-        "name": "CoverAutomatic"
+        "name": "Shutter Matic"
       }
     },
     "sensor": {

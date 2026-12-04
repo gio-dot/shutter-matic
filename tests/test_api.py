@@ -1,4 +1,4 @@
-"""Tests for CoverAutomatic WebSocket API."""
+"""Tests for Shutter Matic WebSocket API."""
 
 from __future__ import annotations
 
@@ -6,14 +6,14 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.cover_automatic.api import (
+from custom_components.shutter_matic.api import (
     _build_config_response,
     _parse_conditions,
     _sanitize_id,
     _unique_id,
     async_setup_api,
 )
-from custom_components.cover_automatic.models import (
+from custom_components.shutter_matic.models import (
     Condition,
     ConditionType,
     CoverConfig,
@@ -331,7 +331,7 @@ class TestApiSetup:
 
         from homeassistant.components import websocket_api as real_ws
 
-        with patch("custom_components.cover_automatic.api.websocket_api") as mock_ws:
+        with patch("custom_components.shutter_matic.api.websocket_api") as mock_ws:
             mock_ws.BASE_COMMAND_MESSAGE_SCHEMA = real_ws.BASE_COMMAND_MESSAGE_SCHEMA
             async_setup_api(hass, storage, coordinator)
             assert mock_ws.async_register_command.call_count == 22
@@ -344,7 +344,7 @@ class TestApiSetup:
         from homeassistant.components import websocket_api as real_ws
 
         registered_schemas = []
-        with patch("custom_components.cover_automatic.api.websocket_api") as mock_ws:
+        with patch("custom_components.shutter_matic.api.websocket_api") as mock_ws:
             mock_ws.BASE_COMMAND_MESSAGE_SCHEMA = real_ws.BASE_COMMAND_MESSAGE_SCHEMA
 
             def capture_register(hass, command_type, handler=None, schema=None):
@@ -363,17 +363,17 @@ class TestApiSetup:
 
 
 class TestWsGetConfig:
-    """Tests for cover_automatic/config handler."""
+    """Tests for shutter_matic/config handler."""
 
     @pytest.mark.asyncio
     async def test_returns_full_config(self) -> None:
-        from custom_components.cover_automatic.api import ws_get_config
+        from custom_components.shutter_matic.api import ws_get_config
 
         hass = _make_hass()
         conn = _make_connection()
         storage = _make_storage()
         coordinator = _make_coordinator()
-        msg = {"id": 1, "type": "cover_automatic/config"}
+        msg = {"id": 1, "type": "shutter_matic/config"}
 
         await ws_get_config(hass, conn, msg, storage, coordinator)
 
@@ -389,14 +389,14 @@ class TestWsGetConfig:
 
     @pytest.mark.asyncio
     async def test_active_rules_from_coordinator(self) -> None:
-        from custom_components.cover_automatic.api import ws_get_config
+        from custom_components.shutter_matic.api import ws_get_config
 
         hass = _make_hass()
         conn = _make_connection()
         storage = _make_storage()
         coordinator = _make_coordinator()
         coordinator.get_active_rules.return_value = {"rule1": ["cover.a"]}
-        msg = {"id": 1, "type": "cover_automatic/config"}
+        msg = {"id": 1, "type": "shutter_matic/config"}
 
         await ws_get_config(hass, conn, msg, storage, coordinator)
 
@@ -405,11 +405,11 @@ class TestWsGetConfig:
 
 
 class TestWsCoverUpdate:
-    """Tests for cover_automatic/cover/update handler."""
+    """Tests for shutter_matic/cover/update handler."""
 
     @pytest.mark.asyncio
     async def test_update_existing_cover(self) -> None:
-        from custom_components.cover_automatic.api import ws_cover_update
+        from custom_components.shutter_matic.api import ws_cover_update
 
         hass = _make_hass()
         conn = _make_connection()
@@ -428,7 +428,7 @@ class TestWsCoverUpdate:
 
         msg = {
             "id": 1,
-            "type": "cover_automatic/cover/update",
+            "type": "shutter_matic/cover/update",
             "entity_id": "cover.test",
             "facade_id": "south_1",
             "pause_duration": 60,
@@ -452,7 +452,7 @@ class TestWsCoverUpdate:
         without persisting the MANUAL status, so the status table kept showing
         "Auto" after disabling automation.
         """
-        from custom_components.cover_automatic.api import ws_cover_update
+        from custom_components.shutter_matic.api import ws_cover_update
 
         hass = _make_hass()
         conn = _make_connection()
@@ -469,7 +469,7 @@ class TestWsCoverUpdate:
 
         msg = {
             "id": 1,
-            "type": "cover_automatic/cover/update",
+            "type": "shutter_matic/cover/update",
             "entity_id": "cover.test",
             "auto_enabled": False,
         }
@@ -483,7 +483,7 @@ class TestWsCoverUpdate:
     @pytest.mark.asyncio
     async def test_enabling_auto_resumes_cover(self) -> None:
         """Toggling auto_enabled on via panel must route through resume_cover."""
-        from custom_components.cover_automatic.api import ws_cover_update
+        from custom_components.shutter_matic.api import ws_cover_update
 
         hass = _make_hass()
         conn = _make_connection()
@@ -500,7 +500,7 @@ class TestWsCoverUpdate:
 
         msg = {
             "id": 1,
-            "type": "cover_automatic/cover/update",
+            "type": "shutter_matic/cover/update",
             "entity_id": "cover.test",
             "auto_enabled": True,
         }
@@ -514,7 +514,7 @@ class TestWsCoverUpdate:
     @pytest.mark.asyncio
     async def test_unchanged_auto_does_not_trigger_transition(self) -> None:
         """A no-op auto_enabled value must not trigger a status transition."""
-        from custom_components.cover_automatic.api import ws_cover_update
+        from custom_components.shutter_matic.api import ws_cover_update
 
         hass = _make_hass()
         conn = _make_connection()
@@ -531,7 +531,7 @@ class TestWsCoverUpdate:
 
         msg = {
             "id": 1,
-            "type": "cover_automatic/cover/update",
+            "type": "shutter_matic/cover/update",
             "entity_id": "cover.test",
             "auto_enabled": True,
         }
@@ -543,7 +543,7 @@ class TestWsCoverUpdate:
 
     @pytest.mark.asyncio
     async def test_update_unknown_cover_sends_error(self) -> None:
-        from custom_components.cover_automatic.api import ws_cover_update
+        from custom_components.shutter_matic.api import ws_cover_update
 
         hass = _make_hass()
         conn = _make_connection()
@@ -553,7 +553,7 @@ class TestWsCoverUpdate:
 
         msg = {
             "id": 1,
-            "type": "cover_automatic/cover/update",
+            "type": "shutter_matic/cover/update",
             "entity_id": "cover.unknown",
         }
 
@@ -564,11 +564,11 @@ class TestWsCoverUpdate:
 
 
 class TestWsCoverAdd:
-    """Tests for cover_automatic/cover/add handler."""
+    """Tests for shutter_matic/cover/add handler."""
 
     @pytest.mark.asyncio
     async def test_add_multiple_covers_saves_once(self) -> None:
-        from custom_components.cover_automatic.api import ws_cover_add
+        from custom_components.shutter_matic.api import ws_cover_add
 
         hass = _make_hass()
         conn = _make_connection()
@@ -588,7 +588,7 @@ class TestWsCoverAdd:
 
         msg = {
             "id": 1,
-            "type": "cover_automatic/cover/add",
+            "type": "shutter_matic/cover/add",
             "entity_ids": ["cover.one", "cover.two"],
         }
 
@@ -603,11 +603,11 @@ class TestWsCoverAdd:
 
 
 class TestWsFacadeAdd:
-    """Tests for cover_automatic/facade/add handler."""
+    """Tests for shutter_matic/facade/add handler."""
 
     @pytest.mark.asyncio
     async def test_add_facade_south(self) -> None:
-        from custom_components.cover_automatic.api import ws_facade_add
+        from custom_components.shutter_matic.api import ws_facade_add
 
         hass = _make_hass()
         conn = _make_connection()
@@ -616,7 +616,7 @@ class TestWsFacadeAdd:
 
         msg = {
             "id": 1,
-            "type": "cover_automatic/facade/add",
+            "type": "shutter_matic/facade/add",
             "name": "Süd Fassade",
             "direction": "south",
         }
@@ -634,7 +634,7 @@ class TestWsFacadeAdd:
 
     @pytest.mark.asyncio
     async def test_add_facade_with_custom_azimuth(self) -> None:
-        from custom_components.cover_automatic.api import ws_facade_add
+        from custom_components.shutter_matic.api import ws_facade_add
 
         hass = _make_hass()
         conn = _make_connection()
@@ -643,7 +643,7 @@ class TestWsFacadeAdd:
 
         msg = {
             "id": 1,
-            "type": "cover_automatic/facade/add",
+            "type": "shutter_matic/facade/add",
             "name": "Custom",
             "direction": "east",
             "azimuth_start": 50,
@@ -658,11 +658,11 @@ class TestWsFacadeAdd:
 
 
 class TestWsFacadeUpdate:
-    """Tests for cover_automatic/facade/update handler."""
+    """Tests for shutter_matic/facade/update handler."""
 
     @pytest.mark.asyncio
     async def test_update_existing_facade(self) -> None:
-        from custom_components.cover_automatic.api import ws_facade_update
+        from custom_components.shutter_matic.api import ws_facade_update
 
         hass = _make_hass()
         conn = _make_connection()
@@ -672,7 +672,7 @@ class TestWsFacadeUpdate:
 
         msg = {
             "id": 1,
-            "type": "cover_automatic/facade/update",
+            "type": "shutter_matic/facade/update",
             "facade_id": "south_1",
             "name": "South Updated",
             "azimuth_start": 130,
@@ -688,7 +688,7 @@ class TestWsFacadeUpdate:
 
     @pytest.mark.asyncio
     async def test_update_unknown_facade_sends_error(self) -> None:
-        from custom_components.cover_automatic.api import ws_facade_update
+        from custom_components.shutter_matic.api import ws_facade_update
 
         hass = _make_hass()
         conn = _make_connection()
@@ -697,7 +697,7 @@ class TestWsFacadeUpdate:
 
         msg = {
             "id": 1,
-            "type": "cover_automatic/facade/update",
+            "type": "shutter_matic/facade/update",
             "facade_id": "unknown",
         }
 
@@ -707,11 +707,11 @@ class TestWsFacadeUpdate:
 
 
 class TestWsFacadeDelete:
-    """Tests for cover_automatic/facade/delete handler."""
+    """Tests for shutter_matic/facade/delete handler."""
 
     @pytest.mark.asyncio
     async def test_delete_existing_facade(self) -> None:
-        from custom_components.cover_automatic.api import ws_facade_delete
+        from custom_components.shutter_matic.api import ws_facade_delete
 
         hass = _make_hass()
         conn = _make_connection()
@@ -719,7 +719,7 @@ class TestWsFacadeDelete:
         storage = _make_storage(facades={"south_1": facade})
         coordinator = _make_coordinator()
 
-        msg = {"id": 1, "type": "cover_automatic/facade/delete", "facade_id": "south_1"}
+        msg = {"id": 1, "type": "shutter_matic/facade/delete", "facade_id": "south_1"}
 
         await ws_facade_delete(hass, conn, msg, storage, coordinator)
 
@@ -728,14 +728,14 @@ class TestWsFacadeDelete:
 
     @pytest.mark.asyncio
     async def test_delete_unknown_facade_sends_error(self) -> None:
-        from custom_components.cover_automatic.api import ws_facade_delete
+        from custom_components.shutter_matic.api import ws_facade_delete
 
         hass = _make_hass()
         conn = _make_connection()
         storage = _make_storage()
         coordinator = _make_coordinator()
 
-        msg = {"id": 1, "type": "cover_automatic/facade/delete", "facade_id": "nope"}
+        msg = {"id": 1, "type": "shutter_matic/facade/delete", "facade_id": "nope"}
 
         await ws_facade_delete(hass, conn, msg, storage, coordinator)
 
@@ -743,11 +743,11 @@ class TestWsFacadeDelete:
 
 
 class TestWsRuleAdd:
-    """Tests for cover_automatic/rule/add handler."""
+    """Tests for shutter_matic/rule/add handler."""
 
     @pytest.mark.asyncio
     async def test_add_rule_with_conditions(self) -> None:
-        from custom_components.cover_automatic.api import ws_rule_add
+        from custom_components.shutter_matic.api import ws_rule_add
 
         hass = _make_hass()
         conn = _make_connection()
@@ -757,7 +757,7 @@ class TestWsRuleAdd:
 
         msg = {
             "id": 1,
-            "type": "cover_automatic/rule/add",
+            "type": "shutter_matic/rule/add",
             "name": "Sun Protection",
             "enabled": True,
             "priority": 50,
@@ -783,7 +783,7 @@ class TestWsRuleAdd:
 
     @pytest.mark.asyncio
     async def test_add_rule_rejects_invalid_conditions(self) -> None:
-        from custom_components.cover_automatic.api import ws_rule_add
+        from custom_components.shutter_matic.api import ws_rule_add
 
         hass = _make_hass()
         conn = _make_connection()
@@ -792,7 +792,7 @@ class TestWsRuleAdd:
 
         msg = {
             "id": 1,
-            "type": "cover_automatic/rule/add",
+            "type": "shutter_matic/rule/add",
             "name": "Test Rule",
             "conditions": [
                 {"type": "sun_on_facade", "params": {"facade_id": "s1"}},
@@ -808,11 +808,11 @@ class TestWsRuleAdd:
 
 
 class TestWsRuleUpdate:
-    """Tests for cover_automatic/rule/update handler."""
+    """Tests for shutter_matic/rule/update handler."""
 
     @pytest.mark.asyncio
     async def test_update_existing_rule(self) -> None:
-        from custom_components.cover_automatic.api import ws_rule_update
+        from custom_components.shutter_matic.api import ws_rule_update
 
         hass = _make_hass()
         conn = _make_connection()
@@ -822,7 +822,7 @@ class TestWsRuleUpdate:
 
         msg = {
             "id": 1,
-            "type": "cover_automatic/rule/update",
+            "type": "shutter_matic/rule/update",
             "rule_id": "r1",
             "name": "New Name",
             "priority": 99,
@@ -837,7 +837,7 @@ class TestWsRuleUpdate:
 
     @pytest.mark.asyncio
     async def test_update_rule_conditions(self) -> None:
-        from custom_components.cover_automatic.api import ws_rule_update
+        from custom_components.shutter_matic.api import ws_rule_update
 
         hass = _make_hass()
         conn = _make_connection()
@@ -853,7 +853,7 @@ class TestWsRuleUpdate:
 
         msg = {
             "id": 1,
-            "type": "cover_automatic/rule/update",
+            "type": "shutter_matic/rule/update",
             "rule_id": "r1",
             "conditions": [
                 {"type": "temperature_above", "params": {"threshold": 30}},
@@ -868,7 +868,7 @@ class TestWsRuleUpdate:
 
     @pytest.mark.asyncio
     async def test_update_rule_rejects_invalid_conditions(self) -> None:
-        from custom_components.cover_automatic.api import ws_rule_update
+        from custom_components.shutter_matic.api import ws_rule_update
 
         hass = _make_hass()
         conn = _make_connection()
@@ -884,7 +884,7 @@ class TestWsRuleUpdate:
 
         msg = {
             "id": 1,
-            "type": "cover_automatic/rule/update",
+            "type": "shutter_matic/rule/update",
             "rule_id": "r1",
             "conditions": [
                 {"type": "BOGUS", "params": {}},
@@ -899,14 +899,14 @@ class TestWsRuleUpdate:
 
     @pytest.mark.asyncio
     async def test_update_unknown_rule_sends_error(self) -> None:
-        from custom_components.cover_automatic.api import ws_rule_update
+        from custom_components.shutter_matic.api import ws_rule_update
 
         hass = _make_hass()
         conn = _make_connection()
         storage = _make_storage()
         coordinator = _make_coordinator()
 
-        msg = {"id": 1, "type": "cover_automatic/rule/update", "rule_id": "nope"}
+        msg = {"id": 1, "type": "shutter_matic/rule/update", "rule_id": "nope"}
 
         await ws_rule_update(hass, conn, msg, storage, coordinator)
 
@@ -920,7 +920,7 @@ def _registered_schema(command: str):
     hass = _make_hass()
     hass.data = {}
     async_setup_api(hass, _make_storage(), _make_coordinator())
-    return hass.data[WS_DOMAIN][f"cover_automatic/{command}"][1]
+    return hass.data[WS_DOMAIN][f"shutter_matic/{command}"][1]
 
 
 _RULE_COMMANDS = [("rule/add", {"name": "Day"}), ("rule/update", {"rule_id": "day"})]
@@ -948,7 +948,7 @@ class TestRuleTargetRange:
         import voluptuous as vol
 
         schema = _registered_schema(command)
-        msg = {"id": 1, "type": f"cover_automatic/{command}", **base, field: value}
+        msg = {"id": 1, "type": f"shutter_matic/{command}", **base, field: value}
 
         with pytest.raises(vol.Invalid):
             schema(msg)
@@ -964,7 +964,7 @@ class TestRuleTargetRange:
     )
     def test_bounds_accepted(self, command, base, fields) -> None:
         schema = _registered_schema(command)
-        msg = {"id": 1, "type": f"cover_automatic/{command}", **base, **fields}
+        msg = {"id": 1, "type": f"shutter_matic/{command}", **base, **fields}
 
         assert schema(msg) == msg
 
@@ -993,7 +993,7 @@ class TestCoverPositionRange:
         import voluptuous as vol
 
         schema = _registered_schema("cover/update")
-        msg = {"id": 1, "type": "cover_automatic/cover/update", "entity_id": "cover.test", field: value}
+        msg = {"id": 1, "type": "shutter_matic/cover/update", "entity_id": "cover.test", field: value}
 
         with pytest.raises(vol.Invalid):
             schema(msg)
@@ -1008,7 +1008,7 @@ class TestCoverPositionRange:
     )
     def test_bounds_accepted(self, fields) -> None:
         schema = _registered_schema("cover/update")
-        msg = {"id": 1, "type": "cover_automatic/cover/update", "entity_id": "cover.test", **fields}
+        msg = {"id": 1, "type": "shutter_matic/cover/update", "entity_id": "cover.test", **fields}
 
         assert schema(msg) == msg
 
@@ -1018,7 +1018,7 @@ class TestApiReferenceValidation:
 
     @pytest.mark.asyncio
     async def test_cover_update_rejects_unknown_facade(self) -> None:
-        from custom_components.cover_automatic.api import ws_cover_update
+        from custom_components.shutter_matic.api import ws_cover_update
 
         hass = _make_hass()
         conn = _make_connection()
@@ -1029,7 +1029,7 @@ class TestApiReferenceValidation:
 
         msg = {
             "id": 1,
-            "type": "cover_automatic/cover/update",
+            "type": "shutter_matic/cover/update",
             "entity_id": "cover.test",
             "facade_id": "ghost",
         }
@@ -1044,7 +1044,7 @@ class TestApiReferenceValidation:
     @pytest.mark.asyncio
     async def test_cover_update_allows_clearing_facade(self) -> None:
         """facade_id=None must stay allowed (unassign), not be treated as unknown."""
-        from custom_components.cover_automatic.api import ws_cover_update
+        from custom_components.shutter_matic.api import ws_cover_update
 
         hass = _make_hass()
         conn = _make_connection()
@@ -1054,7 +1054,7 @@ class TestApiReferenceValidation:
         raw_cover = {"entity_id": "cover.test", "name": "Test", "facade_id": "south_1", "auto_enabled": True}
         storage.get_cover_raw = MagicMock(return_value=raw_cover)
 
-        msg = {"id": 1, "type": "cover_automatic/cover/update", "entity_id": "cover.test", "facade_id": None}
+        msg = {"id": 1, "type": "shutter_matic/cover/update", "entity_id": "cover.test", "facade_id": None}
 
         await ws_cover_update(hass, conn, msg, storage, coordinator)
 
@@ -1064,7 +1064,7 @@ class TestApiReferenceValidation:
 
     @pytest.mark.asyncio
     async def test_facade_add_rejects_unknown_cover(self) -> None:
-        from custom_components.cover_automatic.api import ws_facade_add
+        from custom_components.shutter_matic.api import ws_facade_add
 
         hass = _make_hass()
         conn = _make_connection()
@@ -1073,7 +1073,7 @@ class TestApiReferenceValidation:
 
         msg = {
             "id": 1,
-            "type": "cover_automatic/facade/add",
+            "type": "shutter_matic/facade/add",
             "name": "South",
             "direction": "south",
             "cover_ids": ["cover.ghost"],
@@ -1087,7 +1087,7 @@ class TestApiReferenceValidation:
 
     @pytest.mark.asyncio
     async def test_facade_update_rejects_unknown_cover(self) -> None:
-        from custom_components.cover_automatic.api import ws_facade_update
+        from custom_components.shutter_matic.api import ws_facade_update
 
         hass = _make_hass()
         conn = _make_connection()
@@ -1097,7 +1097,7 @@ class TestApiReferenceValidation:
 
         msg = {
             "id": 1,
-            "type": "cover_automatic/facade/update",
+            "type": "shutter_matic/facade/update",
             "facade_id": "south_1",
             "cover_ids": ["cover.ghost"],
         }
@@ -1109,7 +1109,7 @@ class TestApiReferenceValidation:
 
     @pytest.mark.asyncio
     async def test_rule_add_rejects_unknown_facade(self) -> None:
-        from custom_components.cover_automatic.api import ws_rule_add
+        from custom_components.shutter_matic.api import ws_rule_add
 
         hass = _make_hass()
         conn = _make_connection()
@@ -1118,7 +1118,7 @@ class TestApiReferenceValidation:
 
         msg = {
             "id": 1,
-            "type": "cover_automatic/rule/add",
+            "type": "shutter_matic/rule/add",
             "name": "Rule",
             "facade_ids": ["ghost"],
             "conditions": [{"type": "temperature_above", "params": {"threshold": 25}}],
@@ -1132,7 +1132,7 @@ class TestApiReferenceValidation:
 
     @pytest.mark.asyncio
     async def test_rule_add_rejects_unknown_cover(self) -> None:
-        from custom_components.cover_automatic.api import ws_rule_add
+        from custom_components.shutter_matic.api import ws_rule_add
 
         hass = _make_hass()
         conn = _make_connection()
@@ -1141,7 +1141,7 @@ class TestApiReferenceValidation:
 
         msg = {
             "id": 1,
-            "type": "cover_automatic/rule/add",
+            "type": "shutter_matic/rule/add",
             "name": "Rule",
             "cover_ids": ["cover.ghost"],
             "conditions": [{"type": "temperature_above", "params": {"threshold": 25}}],
@@ -1154,7 +1154,7 @@ class TestApiReferenceValidation:
 
     @pytest.mark.asyncio
     async def test_rule_update_rejects_unknown_facade(self) -> None:
-        from custom_components.cover_automatic.api import ws_rule_update
+        from custom_components.shutter_matic.api import ws_rule_update
 
         hass = _make_hass()
         conn = _make_connection()
@@ -1164,7 +1164,7 @@ class TestApiReferenceValidation:
 
         msg = {
             "id": 1,
-            "type": "cover_automatic/rule/update",
+            "type": "shutter_matic/rule/update",
             "rule_id": "r1",
             "facade_ids": ["ghost"],
         }
@@ -1176,7 +1176,7 @@ class TestApiReferenceValidation:
 
     @pytest.mark.asyncio
     async def test_rule_add_accepts_known_references(self) -> None:
-        from custom_components.cover_automatic.api import ws_rule_add
+        from custom_components.shutter_matic.api import ws_rule_add
 
         hass = _make_hass()
         conn = _make_connection()
@@ -1187,7 +1187,7 @@ class TestApiReferenceValidation:
 
         msg = {
             "id": 1,
-            "type": "cover_automatic/rule/add",
+            "type": "shutter_matic/rule/add",
             "name": "Rule",
             "facade_ids": ["south_1"],
             "cover_ids": ["cover.lr"],
@@ -1201,11 +1201,11 @@ class TestApiReferenceValidation:
 
 
 class TestWsRuleDelete:
-    """Tests for cover_automatic/rule/delete handler."""
+    """Tests for shutter_matic/rule/delete handler."""
 
     @pytest.mark.asyncio
     async def test_delete_existing_rule(self) -> None:
-        from custom_components.cover_automatic.api import ws_rule_delete
+        from custom_components.shutter_matic.api import ws_rule_delete
 
         hass = _make_hass()
         conn = _make_connection()
@@ -1213,7 +1213,7 @@ class TestWsRuleDelete:
         storage = _make_storage(rules={"r1": rule})
         coordinator = _make_coordinator()
 
-        msg = {"id": 1, "type": "cover_automatic/rule/delete", "rule_id": "r1"}
+        msg = {"id": 1, "type": "shutter_matic/rule/delete", "rule_id": "r1"}
 
         await ws_rule_delete(hass, conn, msg, storage, coordinator)
 
@@ -1222,14 +1222,14 @@ class TestWsRuleDelete:
 
     @pytest.mark.asyncio
     async def test_delete_unknown_rule_sends_error(self) -> None:
-        from custom_components.cover_automatic.api import ws_rule_delete
+        from custom_components.shutter_matic.api import ws_rule_delete
 
         hass = _make_hass()
         conn = _make_connection()
         storage = _make_storage()
         coordinator = _make_coordinator()
 
-        msg = {"id": 1, "type": "cover_automatic/rule/delete", "rule_id": "nope"}
+        msg = {"id": 1, "type": "shutter_matic/rule/delete", "rule_id": "nope"}
 
         await ws_rule_delete(hass, conn, msg, storage, coordinator)
 
@@ -1237,7 +1237,7 @@ class TestWsRuleDelete:
 
 
 class TestWsRuleDuplicate:
-    """Tests for cover_automatic/rule/duplicate handler."""
+    """Tests for shutter_matic/rule/duplicate handler."""
 
     @staticmethod
     def _source_rule() -> Rule:
@@ -1258,13 +1258,13 @@ class TestWsRuleDuplicate:
 
     @pytest.mark.asyncio
     async def test_copy_keeps_settings_but_starts_disabled(self) -> None:
-        from custom_components.cover_automatic.api import ws_rule_duplicate
+        from custom_components.shutter_matic.api import ws_rule_duplicate
 
         source = self._source_rule()
         storage = _make_storage(rules={"day": source})
         coordinator = _make_coordinator()
         conn = _make_connection()
-        msg = {"id": 1, "type": "cover_automatic/rule/duplicate", "rule_id": "day", "name": "Day (copy)"}
+        msg = {"id": 1, "type": "shutter_matic/rule/duplicate", "rule_id": "day", "name": "Day (copy)"}
 
         await ws_rule_duplicate(_make_hass(), conn, msg, storage, coordinator)
 
@@ -1291,10 +1291,10 @@ class TestWsRuleDuplicate:
 
     @pytest.mark.asyncio
     async def test_blank_name_falls_back_to_copy_suffix(self) -> None:
-        from custom_components.cover_automatic.api import ws_rule_duplicate
+        from custom_components.shutter_matic.api import ws_rule_duplicate
 
         storage = _make_storage(rules={"day": self._source_rule()})
-        msg = {"id": 1, "type": "cover_automatic/rule/duplicate", "rule_id": "day", "name": "  "}
+        msg = {"id": 1, "type": "shutter_matic/rule/duplicate", "rule_id": "day", "name": "  "}
 
         await ws_rule_duplicate(_make_hass(), _make_connection(), msg, storage, _make_coordinator())
 
@@ -1302,12 +1302,12 @@ class TestWsRuleDuplicate:
 
     @pytest.mark.asyncio
     async def test_repeated_copies_get_unique_ids(self) -> None:
-        from custom_components.cover_automatic.api import ws_rule_duplicate
+        from custom_components.shutter_matic.api import ws_rule_duplicate
 
         source = self._source_rule()
         existing_copy = Rule(id="day_copy", name="Day (copy)")
         storage = _make_storage(rules={"day": source, "day_copy": existing_copy})
-        msg = {"id": 1, "type": "cover_automatic/rule/duplicate", "rule_id": "day"}
+        msg = {"id": 1, "type": "shutter_matic/rule/duplicate", "rule_id": "day"}
 
         await ws_rule_duplicate(_make_hass(), _make_connection(), msg, storage, _make_coordinator())
 
@@ -1317,7 +1317,7 @@ class TestWsRuleDuplicate:
     @pytest.mark.asyncio
     async def test_copy_inherits_scenario_links(self) -> None:
         """A rule disabled in a scenario must stay disabled there as a copy."""
-        from custom_components.cover_automatic.api import ws_rule_duplicate
+        from custom_components.shutter_matic.api import ws_rule_duplicate
 
         away = Scenario(id="away", name="Away", rules_disabled=["day"])
         summer = Scenario(id="summer", name="Summer", rules_disabled=["night"])
@@ -1325,7 +1325,7 @@ class TestWsRuleDuplicate:
             rules={"day": self._source_rule()},
             scenarios={"away": away, "summer": summer},
         )
-        msg = {"id": 1, "type": "cover_automatic/rule/duplicate", "rule_id": "day"}
+        msg = {"id": 1, "type": "shutter_matic/rule/duplicate", "rule_id": "day"}
 
         await ws_rule_duplicate(_make_hass(), _make_connection(), msg, storage, _make_coordinator())
 
@@ -1339,11 +1339,11 @@ class TestWsRuleDuplicate:
 
     @pytest.mark.asyncio
     async def test_unknown_rule_sends_error(self) -> None:
-        from custom_components.cover_automatic.api import ws_rule_duplicate
+        from custom_components.shutter_matic.api import ws_rule_duplicate
 
         storage = _make_storage()
         conn = _make_connection()
-        msg = {"id": 1, "type": "cover_automatic/rule/duplicate", "rule_id": "nope"}
+        msg = {"id": 1, "type": "shutter_matic/rule/duplicate", "rule_id": "nope"}
 
         await ws_rule_duplicate(_make_hass(), conn, msg, storage, _make_coordinator())
 
@@ -1353,11 +1353,11 @@ class TestWsRuleDuplicate:
 
 
 class TestWsRuleReorder:
-    """Tests for cover_automatic/rule/reorder handler."""
+    """Tests for shutter_matic/rule/reorder handler."""
 
     @pytest.mark.asyncio
     async def test_reorder_sets_priorities(self) -> None:
-        from custom_components.cover_automatic.api import ws_rule_reorder
+        from custom_components.shutter_matic.api import ws_rule_reorder
 
         hass = _make_hass()
         conn = _make_connection()
@@ -1376,7 +1376,7 @@ class TestWsRuleReorder:
 
         msg = {
             "id": 1,
-            "type": "cover_automatic/rule/reorder",
+            "type": "shutter_matic/rule/reorder",
             "rule_ids": ["r3", "r1", "r2"],
         }
 
@@ -1392,7 +1392,7 @@ class TestWsRuleReorder:
     @pytest.mark.asyncio
     async def test_reorder_unknown_rule_sends_error(self) -> None:
         """reorder with an unknown rule id is rejected without saving (regression)."""
-        from custom_components.cover_automatic.api import ws_rule_reorder
+        from custom_components.shutter_matic.api import ws_rule_reorder
 
         hass = _make_hass()
         conn = _make_connection()
@@ -1407,7 +1407,7 @@ class TestWsRuleReorder:
 
         msg = {
             "id": 1,
-            "type": "cover_automatic/rule/reorder",
+            "type": "shutter_matic/rule/reorder",
             "rule_ids": ["r1", "ghost"],
         }
 
@@ -1421,11 +1421,11 @@ class TestWsRuleReorder:
 
 
 class TestWsScenarioAdd:
-    """Tests for cover_automatic/scenario/add handler."""
+    """Tests for shutter_matic/scenario/add handler."""
 
     @pytest.mark.asyncio
     async def test_add_scenario(self) -> None:
-        from custom_components.cover_automatic.api import ws_scenario_add
+        from custom_components.shutter_matic.api import ws_scenario_add
 
         hass = _make_hass()
         conn = _make_connection()
@@ -1434,7 +1434,7 @@ class TestWsScenarioAdd:
 
         msg = {
             "id": 1,
-            "type": "cover_automatic/scenario/add",
+            "type": "shutter_matic/scenario/add",
             "name": "Urlaub",
             "icon": "mdi:beach",
             "rules_disabled": ["r1"],
@@ -1452,7 +1452,7 @@ class TestWsScenarioAdd:
     @pytest.mark.asyncio
     async def test_add_scenario_unknown_rule_sends_error(self) -> None:
         """rules_disabled with an unknown rule id is rejected (regression)."""
-        from custom_components.cover_automatic.api import ws_scenario_add
+        from custom_components.shutter_matic.api import ws_scenario_add
 
         hass = _make_hass()
         conn = _make_connection()
@@ -1461,7 +1461,7 @@ class TestWsScenarioAdd:
 
         msg = {
             "id": 1,
-            "type": "cover_automatic/scenario/add",
+            "type": "shutter_matic/scenario/add",
             "name": "Urlaub",
             "rules_disabled": ["r1", "ghost"],
         }
@@ -1474,11 +1474,11 @@ class TestWsScenarioAdd:
 
 
 class TestWsScenarioUpdate:
-    """Tests for cover_automatic/scenario/update handler."""
+    """Tests for shutter_matic/scenario/update handler."""
 
     @pytest.mark.asyncio
     async def test_update_existing_scenario(self) -> None:
-        from custom_components.cover_automatic.api import ws_scenario_update
+        from custom_components.shutter_matic.api import ws_scenario_update
 
         hass = _make_hass()
         conn = _make_connection()
@@ -1488,7 +1488,7 @@ class TestWsScenarioUpdate:
 
         msg = {
             "id": 1,
-            "type": "cover_automatic/scenario/update",
+            "type": "shutter_matic/scenario/update",
             "scenario_id": "holiday",
             "name": "Vacation",
             "icon": "mdi:airplane",
@@ -1503,7 +1503,7 @@ class TestWsScenarioUpdate:
 
     @pytest.mark.asyncio
     async def test_update_scenario_activates(self) -> None:
-        from custom_components.cover_automatic.api import ws_scenario_update
+        from custom_components.shutter_matic.api import ws_scenario_update
 
         hass = _make_hass()
         conn = _make_connection()
@@ -1513,7 +1513,7 @@ class TestWsScenarioUpdate:
 
         msg = {
             "id": 1,
-            "type": "cover_automatic/scenario/update",
+            "type": "shutter_matic/scenario/update",
             "scenario_id": "holiday",
             "activate": True,
         }
@@ -1525,7 +1525,7 @@ class TestWsScenarioUpdate:
     @pytest.mark.asyncio
     async def test_update_scenario_unknown_rule_sends_error(self) -> None:
         """Updating rules_disabled with an unknown rule id is rejected (regression)."""
-        from custom_components.cover_automatic.api import ws_scenario_update
+        from custom_components.shutter_matic.api import ws_scenario_update
 
         hass = _make_hass()
         conn = _make_connection()
@@ -1535,7 +1535,7 @@ class TestWsScenarioUpdate:
 
         msg = {
             "id": 1,
-            "type": "cover_automatic/scenario/update",
+            "type": "shutter_matic/scenario/update",
             "scenario_id": "holiday",
             "rules_disabled": ["ghost"],
         }
@@ -1548,7 +1548,7 @@ class TestWsScenarioUpdate:
 
     @pytest.mark.asyncio
     async def test_update_unknown_scenario_sends_error(self) -> None:
-        from custom_components.cover_automatic.api import ws_scenario_update
+        from custom_components.shutter_matic.api import ws_scenario_update
 
         hass = _make_hass()
         conn = _make_connection()
@@ -1557,7 +1557,7 @@ class TestWsScenarioUpdate:
 
         msg = {
             "id": 1,
-            "type": "cover_automatic/scenario/update",
+            "type": "shutter_matic/scenario/update",
             "scenario_id": "nope",
         }
 
@@ -1567,11 +1567,11 @@ class TestWsScenarioUpdate:
 
 
 class TestWsScenarioDelete:
-    """Tests for cover_automatic/scenario/delete handler."""
+    """Tests for shutter_matic/scenario/delete handler."""
 
     @pytest.mark.asyncio
     async def test_delete_existing_scenario(self) -> None:
-        from custom_components.cover_automatic.api import ws_scenario_delete
+        from custom_components.shutter_matic.api import ws_scenario_delete
 
         hass = _make_hass()
         conn = _make_connection()
@@ -1579,7 +1579,7 @@ class TestWsScenarioDelete:
         storage = _make_storage(scenarios={"holiday": scenario})
         coordinator = _make_coordinator()
 
-        msg = {"id": 1, "type": "cover_automatic/scenario/delete", "scenario_id": "holiday"}
+        msg = {"id": 1, "type": "shutter_matic/scenario/delete", "scenario_id": "holiday"}
 
         await ws_scenario_delete(hass, conn, msg, storage, coordinator)
 
@@ -1588,14 +1588,14 @@ class TestWsScenarioDelete:
 
     @pytest.mark.asyncio
     async def test_delete_unknown_scenario_sends_error(self) -> None:
-        from custom_components.cover_automatic.api import ws_scenario_delete
+        from custom_components.shutter_matic.api import ws_scenario_delete
 
         hass = _make_hass()
         conn = _make_connection()
         storage = _make_storage()
         coordinator = _make_coordinator()
 
-        msg = {"id": 1, "type": "cover_automatic/scenario/delete", "scenario_id": "nope"}
+        msg = {"id": 1, "type": "shutter_matic/scenario/delete", "scenario_id": "nope"}
 
         await ws_scenario_delete(hass, conn, msg, storage, coordinator)
 
@@ -1603,11 +1603,11 @@ class TestWsScenarioDelete:
 
 
 class TestWsSettingsUpdate:
-    """Tests for cover_automatic/settings/update handler."""
+    """Tests for shutter_matic/settings/update handler."""
 
     @pytest.mark.asyncio
     async def test_update_sensors(self) -> None:
-        from custom_components.cover_automatic.api import ws_settings_update
+        from custom_components.shutter_matic.api import ws_settings_update
 
         hass = _make_hass()
         conn = _make_connection()
@@ -1616,7 +1616,7 @@ class TestWsSettingsUpdate:
 
         msg = {
             "id": 1,
-            "type": "cover_automatic/settings/update",
+            "type": "shutter_matic/settings/update",
             "outdoor_temp_sensor": "sensor.outdoor",
             "indoor_temp_sensor": "sensor.indoor",
             "weather_entity": "weather.home",
@@ -1634,7 +1634,7 @@ class TestWsSettingsUpdate:
 
     @pytest.mark.asyncio
     async def test_update_comfort_temps(self) -> None:
-        from custom_components.cover_automatic.api import ws_settings_update
+        from custom_components.shutter_matic.api import ws_settings_update
 
         hass = _make_hass()
         conn = _make_connection()
@@ -1643,7 +1643,7 @@ class TestWsSettingsUpdate:
 
         msg = {
             "id": 1,
-            "type": "cover_automatic/settings/update",
+            "type": "shutter_matic/settings/update",
             "comfort_temp_min": 19.5,
             "comfort_temp_max": 27.0,
         }
@@ -1655,7 +1655,7 @@ class TestWsSettingsUpdate:
 
     @pytest.mark.asyncio
     async def test_partial_update(self) -> None:
-        from custom_components.cover_automatic.api import ws_settings_update
+        from custom_components.shutter_matic.api import ws_settings_update
 
         hass = _make_hass()
         conn = _make_connection()
@@ -1664,7 +1664,7 @@ class TestWsSettingsUpdate:
 
         msg = {
             "id": 1,
-            "type": "cover_automatic/settings/update",
+            "type": "shutter_matic/settings/update",
             "comfort_temp_min": 18.0,
         }
 
@@ -1677,7 +1677,7 @@ class TestWsSettingsUpdate:
 
     @pytest.mark.asyncio
     async def test_update_enabled(self) -> None:
-        from custom_components.cover_automatic.api import ws_settings_update
+        from custom_components.shutter_matic.api import ws_settings_update
 
         hass = _make_hass()
         conn = _make_connection()
@@ -1686,7 +1686,7 @@ class TestWsSettingsUpdate:
 
         msg = {
             "id": 1,
-            "type": "cover_automatic/settings/update",
+            "type": "shutter_matic/settings/update",
             "enabled": False,
         }
 
@@ -1701,7 +1701,7 @@ class TestWsSettingsUpdate:
         """Settings update is atomic: an invalid active_scenario must not
         leak partial mutations of other fields into memory.
         """
-        from custom_components.cover_automatic.api import ws_settings_update
+        from custom_components.shutter_matic.api import ws_settings_update
 
         hass = _make_hass()
         conn = _make_connection()
@@ -1711,7 +1711,7 @@ class TestWsSettingsUpdate:
 
         msg = {
             "id": 1,
-            "type": "cover_automatic/settings/update",
+            "type": "shutter_matic/settings/update",
             "comfort_temp_max": 26.0,
             "enabled": False,
             "active_scenario": "evening",  # does not exist
@@ -1771,11 +1771,11 @@ class TestConfigResponseTiltDefaults:
 
 
 class TestWsExportConfig:
-    """Tests for cover_automatic/export handler."""
+    """Tests for shutter_matic/export handler."""
 
     @pytest.mark.asyncio
     async def test_export_returns_raw_data(self) -> None:
-        from custom_components.cover_automatic.api import ws_export_config
+        from custom_components.shutter_matic.api import ws_export_config
 
         hass = _make_hass()
         conn = _make_connection()
@@ -1783,7 +1783,7 @@ class TestWsExportConfig:
         coordinator = _make_coordinator()
         raw = {"facades": {}, "covers": {}, "rules": {}}
         storage.get_raw_data.return_value = raw
-        msg = {"id": 1, "type": "cover_automatic/export"}
+        msg = {"id": 1, "type": "shutter_matic/export"}
 
         await ws_export_config(hass, conn, msg, storage, coordinator)
 
@@ -1791,11 +1791,11 @@ class TestWsExportConfig:
 
 
 class TestWsImportConfig:
-    """Tests for cover_automatic/import handler."""
+    """Tests for shutter_matic/import handler."""
 
     @pytest.mark.asyncio
     async def test_import_success(self) -> None:
-        from custom_components.cover_automatic.api import ws_import_config
+        from custom_components.shutter_matic.api import ws_import_config
 
         hass = _make_hass()
         conn = _make_connection()
@@ -1804,7 +1804,7 @@ class TestWsImportConfig:
         coordinator.async_request_refresh = AsyncMock()
         storage.async_import_data = AsyncMock()
         data = {"facades": {}, "covers": {}, "rules": {}, "scenarios": {}}
-        msg = {"id": 1, "type": "cover_automatic/import", "data": data}
+        msg = {"id": 1, "type": "shutter_matic/import", "data": data}
 
         await ws_import_config(hass, conn, msg, storage, coordinator)
 
@@ -1815,14 +1815,14 @@ class TestWsImportConfig:
 
     @pytest.mark.asyncio
     async def test_import_invalid_data(self) -> None:
-        from custom_components.cover_automatic.api import ws_import_config
+        from custom_components.shutter_matic.api import ws_import_config
 
         hass = _make_hass()
         conn = _make_connection()
         storage = _make_storage()
         coordinator = _make_coordinator()
         storage.async_import_data = AsyncMock(side_effect=ValueError("bad data"))
-        msg = {"id": 1, "type": "cover_automatic/import", "data": {"bad": True}}
+        msg = {"id": 1, "type": "shutter_matic/import", "data": {"bad": True}}
 
         await ws_import_config(hass, conn, msg, storage, coordinator)
 
@@ -1831,11 +1831,11 @@ class TestWsImportConfig:
 
 
 class TestWsClearLog:
-    """Tests for cover_automatic/log/clear WebSocket command."""
+    """Tests for shutter_matic/log/clear WebSocket command."""
 
     @pytest.mark.asyncio
     async def test_clear_log_with_storage(self) -> None:
-        from custom_components.cover_automatic.api import ws_clear_log
+        from custom_components.shutter_matic.api import ws_clear_log
 
         hass = _make_hass()
         conn = _make_connection()
@@ -1843,7 +1843,7 @@ class TestWsClearLog:
         coordinator = _make_coordinator()
         coordinator.log_storage = MagicMock()
         coordinator.log_storage.async_clear = AsyncMock()
-        msg = {"id": 1, "type": "cover_automatic/log/clear"}
+        msg = {"id": 1, "type": "shutter_matic/log/clear"}
 
         await ws_clear_log(hass, conn, msg, storage, coordinator)
 
@@ -1852,14 +1852,14 @@ class TestWsClearLog:
 
     @pytest.mark.asyncio
     async def test_clear_log_without_storage(self) -> None:
-        from custom_components.cover_automatic.api import ws_clear_log
+        from custom_components.shutter_matic.api import ws_clear_log
 
         hass = _make_hass()
         conn = _make_connection()
         storage = _make_storage()
         coordinator = _make_coordinator()
         coordinator.log_storage = None
-        msg = {"id": 1, "type": "cover_automatic/log/clear"}
+        msg = {"id": 1, "type": "shutter_matic/log/clear"}
 
         await ws_clear_log(hass, conn, msg, storage, coordinator)
 
@@ -1872,14 +1872,14 @@ class TestSettingsValidation:
     @pytest.mark.asyncio
     async def test_active_scenario_rejects_nonexistent(self) -> None:
         """Test that setting a non-existent scenario is rejected."""
-        from custom_components.cover_automatic.api import ws_settings_update
+        from custom_components.shutter_matic.api import ws_settings_update
 
         hass = _make_hass()
         conn = _make_connection()
         storage = _make_storage()
         storage._data["scenarios"] = {"everyday": {"name": "Everyday"}}
         coordinator = _make_coordinator()
-        msg = {"id": 1, "type": "cover_automatic/settings/update", "active_scenario": "nonexistent"}
+        msg = {"id": 1, "type": "shutter_matic/settings/update", "active_scenario": "nonexistent"}
 
         await ws_settings_update(hass, conn, msg, storage, coordinator)
 
@@ -1889,14 +1889,14 @@ class TestSettingsValidation:
     @pytest.mark.asyncio
     async def test_active_scenario_accepts_existing(self) -> None:
         """Test that setting an existing scenario works."""
-        from custom_components.cover_automatic.api import ws_settings_update
+        from custom_components.shutter_matic.api import ws_settings_update
 
         hass = _make_hass()
         conn = _make_connection()
         storage = _make_storage()
         storage._data["scenarios"] = {"everyday": {"name": "Everyday"}, "night": {"name": "Night"}}
         coordinator = _make_coordinator()
-        msg = {"id": 1, "type": "cover_automatic/settings/update", "active_scenario": "night"}
+        msg = {"id": 1, "type": "shutter_matic/settings/update", "active_scenario": "night"}
 
         await ws_settings_update(hass, conn, msg, storage, coordinator)
 
@@ -1905,14 +1905,14 @@ class TestSettingsValidation:
     @pytest.mark.asyncio
     async def test_active_scenario_accepts_empty_string(self) -> None:
         """Test that clearing the scenario (empty string = falsy) is accepted."""
-        from custom_components.cover_automatic.api import ws_settings_update
+        from custom_components.shutter_matic.api import ws_settings_update
 
         hass = _make_hass()
         conn = _make_connection()
         storage = _make_storage()
         storage._data["scenarios"] = {}
         coordinator = _make_coordinator()
-        msg = {"id": 1, "type": "cover_automatic/settings/update", "active_scenario": ""}
+        msg = {"id": 1, "type": "shutter_matic/settings/update", "active_scenario": ""}
 
         await ws_settings_update(hass, conn, msg, storage, coordinator)
 
@@ -1921,7 +1921,7 @@ class TestSettingsValidation:
     @pytest.mark.asyncio
     async def test_command_stagger_in_config_response(self) -> None:
         """Test that command_stagger appears in config response."""
-        from custom_components.cover_automatic.api import _build_config_response
+        from custom_components.shutter_matic.api import _build_config_response
 
         storage = _make_storage()
         storage.command_stagger = 0.5
@@ -1933,7 +1933,7 @@ class TestSettingsValidation:
     @pytest.mark.asyncio
     async def test_logbook_enabled_in_config_response(self) -> None:
         """Test that logbook_enabled appears in config response."""
-        from custom_components.cover_automatic.api import _build_config_response
+        from custom_components.shutter_matic.api import _build_config_response
 
         storage = _make_storage()
         storage.logbook_enabled = False
@@ -1945,7 +1945,7 @@ class TestSettingsValidation:
     @pytest.mark.asyncio
     async def test_logbook_enabled_update_persists(self) -> None:
         """Test that logbook_enabled update is written to storage."""
-        from custom_components.cover_automatic.api import ws_settings_update
+        from custom_components.shutter_matic.api import ws_settings_update
 
         hass = _make_hass()
         conn = _make_connection()
@@ -1953,7 +1953,7 @@ class TestSettingsValidation:
         coordinator = _make_coordinator()
         msg = {
             "id": 1,
-            "type": "cover_automatic/settings/update",
+            "type": "shutter_matic/settings/update",
             "logbook_enabled": False,
         }
 
@@ -1965,7 +1965,7 @@ class TestSettingsValidation:
     @pytest.mark.asyncio
     async def test_update_check_enabled_in_config_response(self) -> None:
         """Test that update_check_enabled appears in config response."""
-        from custom_components.cover_automatic.api import _build_config_response
+        from custom_components.shutter_matic.api import _build_config_response
 
         storage = _make_storage()
         storage.update_check_enabled = False
@@ -1977,7 +1977,7 @@ class TestSettingsValidation:
     @pytest.mark.asyncio
     async def test_update_check_enabled_update_persists(self) -> None:
         """Test that update_check_enabled update is written to storage."""
-        from custom_components.cover_automatic.api import ws_settings_update
+        from custom_components.shutter_matic.api import ws_settings_update
 
         hass = _make_hass()
         conn = _make_connection()
@@ -1985,7 +1985,7 @@ class TestSettingsValidation:
         coordinator = _make_coordinator()
         msg = {
             "id": 1,
-            "type": "cover_automatic/settings/update",
+            "type": "shutter_matic/settings/update",
             "update_check_enabled": False,
         }
 
@@ -1996,13 +1996,13 @@ class TestSettingsValidation:
 
 
 class TestRulePreviewConditions:
-    """Tests for the cover_automatic/rule/preview_conditions WS command."""
+    """Tests for the shutter_matic/rule/preview_conditions WS command."""
 
     @pytest.mark.asyncio
     async def test_preview_returns_result_per_condition(self) -> None:
         """Global condition is evaluated; context-dependent one is not."""
-        from custom_components.cover_automatic.api import ws_rule_preview_conditions
-        from custom_components.cover_automatic.engine import RuleEngine
+        from custom_components.shutter_matic.api import ws_rule_preview_conditions
+        from custom_components.shutter_matic.engine import RuleEngine
 
         hass = _make_hass()
         hass.states.get.return_value = MagicMock(state="on")
@@ -2034,8 +2034,8 @@ class TestRulePreviewConditions:
     @pytest.mark.asyncio
     async def test_preview_empty_conditions(self) -> None:
         """Empty condition list yields empty results, no error."""
-        from custom_components.cover_automatic.api import ws_rule_preview_conditions
-        from custom_components.cover_automatic.engine import RuleEngine
+        from custom_components.shutter_matic.api import ws_rule_preview_conditions
+        from custom_components.shutter_matic.engine import RuleEngine
 
         hass = _make_hass()
         storage = _make_storage()
@@ -2052,8 +2052,8 @@ class TestRulePreviewConditions:
     @pytest.mark.asyncio
     async def test_preview_invalid_condition_sends_error(self) -> None:
         """Invalid condition type is rejected before evaluation."""
-        from custom_components.cover_automatic.api import ws_rule_preview_conditions
-        from custom_components.cover_automatic.engine import RuleEngine
+        from custom_components.shutter_matic.api import ws_rule_preview_conditions
+        from custom_components.shutter_matic.engine import RuleEngine
 
         hass = _make_hass()
         storage = _make_storage()
@@ -2082,7 +2082,7 @@ class TestVersionHandling:
     """
 
     def test_setup_stores_version_for_config_response(self) -> None:
-        from custom_components.cover_automatic import api as api_mod
+        from custom_components.shutter_matic import api as api_mod
 
         previous = api_mod._VERSION
         try:
@@ -2092,7 +2092,7 @@ class TestVersionHandling:
 
             from homeassistant.components import websocket_api as real_ws
 
-            with patch("custom_components.cover_automatic.api.websocket_api") as mock_ws:
+            with patch("custom_components.shutter_matic.api.websocket_api") as mock_ws:
                 mock_ws.BASE_COMMAND_MESSAGE_SCHEMA = real_ws.BASE_COMMAND_MESSAGE_SCHEMA
                 async_setup_api(hass, storage, coordinator, version="9.9.9")
 
@@ -2109,7 +2109,7 @@ class TestVersionHandling:
         """
         import inspect
 
-        from custom_components.cover_automatic import api as api_mod
+        from custom_components.shutter_matic import api as api_mod
 
         source = inspect.getsource(api_mod)
         assert "read_text(" not in source

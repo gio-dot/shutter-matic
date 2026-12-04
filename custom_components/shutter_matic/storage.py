@@ -1,4 +1,4 @@
-"""Storage manager for CoverAutomatic."""
+"""Storage manager for Shutter Matic."""
 
 from __future__ import annotations
 
@@ -114,8 +114,8 @@ class _ConfigStore(Store[dict[str, Any]]):
         return old_data
 
 
-class CoverAutomaticStorage:
-    """Manage persistent storage for CoverAutomatic."""
+class ShutterMaticStorage:
+    """Manage persistent storage for Shutter Matic."""
 
     def __init__(self, hass: HomeAssistant) -> None:
         """Initialize storage."""
@@ -714,7 +714,7 @@ class CoverAutomaticStorage:
 
         self._save_task = self.hass.async_create_task(
             self._debounced_save(),
-            name="cover_automatic_debounced_save",
+            name="shutter_matic_debounced_save",
         )
 
     async def _debounced_save(self) -> None:
@@ -826,7 +826,7 @@ class ActivityLogStorage:
             self._save_task.cancel()
         self._save_task = self.hass.async_create_task(
             self._debounced_save(),
-            name="cover_automatic_log_save",
+            name="shutter_matic_log_save",
         )
 
     async def _debounced_save(self) -> None:

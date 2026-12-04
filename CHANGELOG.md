@@ -5,6 +5,19 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [1.0.0] - 2026-12-04
+
+First release of Shutter Matic, a personal fork of [CoverAutomatic](https://github.com/crandler/CoverAutomatic) by crandler (MIT license), based on version 1.63.14. Entries below this one are the history of CoverAutomatic.
+
+### Changed
+
+- Renamed to Shutter Matic with the domain `shutter_matic`. Services, the scenario selector, the panel and the export folder use the new name. Data is not taken over automatically: export a backup in CoverAutomatic and import it in the Shutter Matic panel under Settings.
+
+### Added
+
+- Pause duration 0 pauses a cover after a manual command until its winning rule changes.
+
+
 ## [1.63.14] - 2026-12-02
 
 ### Changed

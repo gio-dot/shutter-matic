@@ -1,4 +1,4 @@
-"""WebSocket API for CoverAutomatic config panel."""
+"""WebSocket API for Shutter Matic config panel."""
 
 from __future__ import annotations
 
@@ -22,8 +22,8 @@ _VERSION = "0"
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
 
-    from .coordinator import CoverAutomaticCoordinator
-    from .storage import CoverAutomaticStorage
+    from .coordinator import ShutterMaticCoordinator
+    from .storage import ShutterMaticStorage
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -120,9 +120,9 @@ def _unique_id(base_id: str, existing: dict[str, Any]) -> str:
 
 
 def _build_config_response(
-    storage: CoverAutomaticStorage,
+    storage: ShutterMaticStorage,
     hass: HomeAssistant | None = None,
-    coordinator: CoverAutomaticCoordinator | None = None,
+    coordinator: ShutterMaticCoordinator | None = None,
 ) -> dict[str, Any]:
     """Build full config response dict from storage."""
     result: dict[str, Any] = {
@@ -176,7 +176,7 @@ def _build_config_response(
 
 
 def _sync_cover_facade_ids(
-    storage: CoverAutomaticStorage,
+    storage: ShutterMaticStorage,
     facade_id: str,
     cover_ids: list[str],
 ) -> None:
@@ -203,7 +203,7 @@ def _sync_cover_facade_ids(
 
 
 def _sync_facade_cover_ids(
-    storage: CoverAutomaticStorage,
+    storage: ShutterMaticStorage,
     entity_id: str,
     new_facade_id: str | None,
     old_facade_id: str | None,
@@ -261,10 +261,10 @@ async def ws_get_config(
     hass: HomeAssistant,
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
-    storage: CoverAutomaticStorage,
-    coordinator: CoverAutomaticCoordinator,
+    storage: ShutterMaticStorage,
+    coordinator: ShutterMaticCoordinator,
 ) -> None:
-    """Handle cover_automatic/config."""
+    """Handle shutter_matic/config."""
     connection.send_result(msg["id"], _build_config_response(storage, hass, coordinator))
 
 
@@ -272,10 +272,10 @@ async def ws_cover_update(
     hass: HomeAssistant,
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
-    storage: CoverAutomaticStorage,
-    coordinator: CoverAutomaticCoordinator,
+    storage: ShutterMaticStorage,
+    coordinator: ShutterMaticCoordinator,
 ) -> None:
-    """Handle cover_automatic/cover/update."""
+    """Handle shutter_matic/cover/update."""
     entity_id = msg["entity_id"]
     raw = storage.get_cover_raw(entity_id)
     if raw is None:
@@ -326,10 +326,10 @@ async def ws_cover_add(
     hass: HomeAssistant,
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
-    storage: CoverAutomaticStorage,
-    coordinator: CoverAutomaticCoordinator,
+    storage: ShutterMaticStorage,
+    coordinator: ShutterMaticCoordinator,
 ) -> None:
-    """Handle cover_automatic/cover/add."""
+    """Handle shutter_matic/cover/add."""
     entity_ids = msg["entity_ids"]
     old_covers, old_facades = set(storage.covers), set(storage.facades)
     added = False
@@ -352,10 +352,10 @@ async def ws_cover_delete(
     hass: HomeAssistant,
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
-    storage: CoverAutomaticStorage,
-    coordinator: CoverAutomaticCoordinator,
+    storage: ShutterMaticStorage,
+    coordinator: ShutterMaticCoordinator,
 ) -> None:
-    """Handle cover_automatic/cover/delete."""
+    """Handle shutter_matic/cover/delete."""
     old_covers, old_facades = set(storage.covers), set(storage.facades)
     await storage.async_remove_cover(msg["entity_id"])
     coordinator.async_sync_entities(old_covers, old_facades)
@@ -367,10 +367,10 @@ async def ws_facade_add(
     hass: HomeAssistant,
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
-    storage: CoverAutomaticStorage,
-    coordinator: CoverAutomaticCoordinator,
+    storage: ShutterMaticStorage,
+    coordinator: ShutterMaticCoordinator,
 ) -> None:
-    """Handle cover_automatic/facade/add."""
+    """Handle shutter_matic/facade/add."""
     name = msg["name"]
     direction = msg.get("direction", "south")
     presets = FACADE_PRESETS.get(direction, FACADE_PRESETS["south"])
@@ -402,10 +402,10 @@ async def ws_facade_update(
     hass: HomeAssistant,
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
-    storage: CoverAutomaticStorage,
-    coordinator: CoverAutomaticCoordinator,
+    storage: ShutterMaticStorage,
+    coordinator: ShutterMaticCoordinator,
 ) -> None:
-    """Handle cover_automatic/facade/update."""
+    """Handle shutter_matic/facade/update."""
     facade_id = msg["facade_id"]
     existing = storage.facades.get(facade_id)
     if existing is None:
@@ -439,10 +439,10 @@ async def ws_facade_delete(
     hass: HomeAssistant,
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
-    storage: CoverAutomaticStorage,
-    coordinator: CoverAutomaticCoordinator,
+    storage: ShutterMaticStorage,
+    coordinator: ShutterMaticCoordinator,
 ) -> None:
-    """Handle cover_automatic/facade/delete."""
+    """Handle shutter_matic/facade/delete."""
     facade_id = msg["facade_id"]
     if facade_id not in storage.facades:
         connection.send_error(msg["id"], "not_found", f"Facade '{facade_id}' not found")
@@ -458,10 +458,10 @@ async def ws_rule_add(
     hass: HomeAssistant,
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
-    storage: CoverAutomaticStorage,
-    coordinator: CoverAutomaticCoordinator,
+    storage: ShutterMaticStorage,
+    coordinator: ShutterMaticCoordinator,
 ) -> None:
-    """Handle cover_automatic/rule/add."""
+    """Handle shutter_matic/rule/add."""
     name = msg["name"]
     conditions, errors = _parse_conditions(msg.get("conditions", []))
     if errors:
@@ -496,10 +496,10 @@ async def ws_rule_update(
     hass: HomeAssistant,
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
-    storage: CoverAutomaticStorage,
-    coordinator: CoverAutomaticCoordinator,
+    storage: ShutterMaticStorage,
+    coordinator: ShutterMaticCoordinator,
 ) -> None:
-    """Handle cover_automatic/rule/update."""
+    """Handle shutter_matic/rule/update."""
     rule_id = msg["rule_id"]
     existing = storage.rules.get(rule_id)
     if existing is None:
@@ -542,10 +542,10 @@ async def ws_rule_delete(
     hass: HomeAssistant,
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
-    storage: CoverAutomaticStorage,
-    coordinator: CoverAutomaticCoordinator,
+    storage: ShutterMaticStorage,
+    coordinator: ShutterMaticCoordinator,
 ) -> None:
-    """Handle cover_automatic/rule/delete."""
+    """Handle shutter_matic/rule/delete."""
     rule_id = msg["rule_id"]
     if rule_id not in storage.rules:
         connection.send_error(msg["id"], "not_found", f"Rule '{rule_id}' not found")
@@ -560,10 +560,10 @@ async def ws_rule_duplicate(
     hass: HomeAssistant,
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
-    storage: CoverAutomaticStorage,
-    coordinator: CoverAutomaticCoordinator,
+    storage: ShutterMaticStorage,
+    coordinator: ShutterMaticCoordinator,
 ) -> None:
-    """Handle cover_automatic/rule/duplicate.
+    """Handle shutter_matic/rule/duplicate.
 
     The copy starts disabled so it cannot move covers while it is being edited,
     and it inherits the source rule's scenario links (rules_disabled).
@@ -605,10 +605,10 @@ async def ws_rule_reorder(
     hass: HomeAssistant,
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
-    storage: CoverAutomaticStorage,
-    coordinator: CoverAutomaticCoordinator,
+    storage: ShutterMaticStorage,
+    coordinator: ShutterMaticCoordinator,
 ) -> None:
-    """Handle cover_automatic/rule/reorder.
+    """Handle shutter_matic/rule/reorder.
 
     Array position determines priority: first = highest priority.
     Top of the list wins over bottom.
@@ -635,10 +635,10 @@ async def ws_rule_preview_conditions(
     hass: HomeAssistant,
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
-    storage: CoverAutomaticStorage,
-    coordinator: CoverAutomaticCoordinator,
+    storage: ShutterMaticStorage,
+    coordinator: ShutterMaticCoordinator,
 ) -> None:
-    """Handle cover_automatic/rule/preview_conditions.
+    """Handle shutter_matic/rule/preview_conditions.
 
     Live preview for the rule editor: evaluate each given condition against the
     current state and return whether it matches plus the raw actual value.
@@ -656,10 +656,10 @@ async def ws_scenario_add(
     hass: HomeAssistant,
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
-    storage: CoverAutomaticStorage,
-    coordinator: CoverAutomaticCoordinator,
+    storage: ShutterMaticStorage,
+    coordinator: ShutterMaticCoordinator,
 ) -> None:
-    """Handle cover_automatic/scenario/add."""
+    """Handle shutter_matic/scenario/add."""
     name = msg["name"]
     rules_disabled = msg.get("rules_disabled", [])
     unknown = _missing_ids(rules_disabled, storage.rules)
@@ -681,10 +681,10 @@ async def ws_scenario_update(
     hass: HomeAssistant,
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
-    storage: CoverAutomaticStorage,
-    coordinator: CoverAutomaticCoordinator,
+    storage: ShutterMaticStorage,
+    coordinator: ShutterMaticCoordinator,
 ) -> None:
-    """Handle cover_automatic/scenario/update."""
+    """Handle shutter_matic/scenario/update."""
     scenario_id = msg["scenario_id"]
     existing = storage.scenarios.get(scenario_id)
     if existing is None:
@@ -715,10 +715,10 @@ async def ws_scenario_delete(
     hass: HomeAssistant,
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
-    storage: CoverAutomaticStorage,
-    coordinator: CoverAutomaticCoordinator,
+    storage: ShutterMaticStorage,
+    coordinator: ShutterMaticCoordinator,
 ) -> None:
-    """Handle cover_automatic/scenario/delete."""
+    """Handle shutter_matic/scenario/delete."""
     scenario_id = msg["scenario_id"]
     if scenario_id not in storage.scenarios:
         connection.send_error(msg["id"], "not_found", f"Scenario '{scenario_id}' not found")
@@ -733,10 +733,10 @@ async def ws_settings_update(
     hass: HomeAssistant,
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
-    storage: CoverAutomaticStorage,
-    coordinator: CoverAutomaticCoordinator,
+    storage: ShutterMaticStorage,
+    coordinator: ShutterMaticCoordinator,
 ) -> None:
-    """Handle cover_automatic/settings/update."""
+    """Handle shutter_matic/settings/update."""
     # Validate ALL fields up front so a single rejection does not leave the
     # in-memory state half-updated while disk still has the old values.
     if "active_scenario" in msg and msg["active_scenario"]:
@@ -759,10 +759,10 @@ async def ws_cover_resume(
     hass: HomeAssistant,
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
-    storage: CoverAutomaticStorage,
-    coordinator: CoverAutomaticCoordinator,
+    storage: ShutterMaticStorage,
+    coordinator: ShutterMaticCoordinator,
 ) -> None:
-    """Handle cover_automatic/cover/resume."""
+    """Handle shutter_matic/cover/resume."""
     entity_id = msg["entity_id"]
     if entity_id not in storage.covers:
         connection.send_error(msg["id"], "not_found", f"Cover '{entity_id}' not found")
@@ -776,10 +776,10 @@ async def ws_get_log(
     hass: HomeAssistant,
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
-    storage: CoverAutomaticStorage,
-    coordinator: CoverAutomaticCoordinator,
+    storage: ShutterMaticStorage,
+    coordinator: ShutterMaticCoordinator,
 ) -> None:
-    """Handle cover_automatic/log."""
+    """Handle shutter_matic/log."""
     if not coordinator.log_storage:
         connection.send_result(msg["id"], {"entries": []})
         return
@@ -795,10 +795,10 @@ async def ws_clear_log(
     hass: HomeAssistant,
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
-    storage: CoverAutomaticStorage,
-    coordinator: CoverAutomaticCoordinator,
+    storage: ShutterMaticStorage,
+    coordinator: ShutterMaticCoordinator,
 ) -> None:
-    """Handle cover_automatic/log/clear."""
+    """Handle shutter_matic/log/clear."""
     if coordinator.log_storage:
         await coordinator.log_storage.async_clear()
     connection.send_result(msg["id"], {"success": True})
@@ -808,10 +808,10 @@ async def ws_export_config(
     hass: HomeAssistant,
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
-    storage: CoverAutomaticStorage,
-    coordinator: CoverAutomaticCoordinator,
+    storage: ShutterMaticStorage,
+    coordinator: ShutterMaticCoordinator,
 ) -> None:
-    """Handle cover_automatic/export -- return raw config as JSON."""
+    """Handle shutter_matic/export -- return raw config as JSON."""
     connection.send_result(msg["id"], {"data": storage.get_raw_data()})
 
 
@@ -822,10 +822,10 @@ async def ws_import_config(
     hass: HomeAssistant,
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
-    storage: CoverAutomaticStorage,
-    coordinator: CoverAutomaticCoordinator,
+    storage: ShutterMaticStorage,
+    coordinator: ShutterMaticCoordinator,
 ) -> None:
-    """Handle cover_automatic/import -- replace config from JSON."""
+    """Handle shutter_matic/import -- replace config from JSON."""
     data = msg["data"]
     # Guard against oversized payloads that would block the event loop in deepcopy.
     total_entries = sum(
@@ -854,8 +854,8 @@ async def ws_import_config(
 
 def async_setup_api(
     hass: HomeAssistant,
-    storage: CoverAutomaticStorage,
-    coordinator: CoverAutomaticCoordinator,
+    storage: ShutterMaticStorage,
+    coordinator: ShutterMaticCoordinator,
     version: str = "0",
 ) -> None:
     """Register all WebSocket commands.

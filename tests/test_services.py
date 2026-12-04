@@ -1,4 +1,4 @@
-"""Tests for CoverAutomatic services."""
+"""Tests for Shutter Matic services."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 import yaml
 
-from custom_components.cover_automatic.services import (
+from custom_components.shutter_matic.services import (
     _ImportFileError,
     _read_import_file,
     _validate_config_path,
@@ -128,7 +128,7 @@ class TestServiceSetup:
         ]
 
         for service in expected_services:
-            mock_hass.services.async_remove.assert_any_call("cover_automatic", service)
+            mock_hass.services.async_remove.assert_any_call("shutter_matic", service)
 
 
 class TestPauseResumeServices:
@@ -271,7 +271,7 @@ class TestScenarioService:
         call = MagicMock()
         call.data = {"scenario": "nonexistent"}
 
-        with patch("custom_components.cover_automatic.services._LOGGER") as mock_logger:
+        with patch("custom_components.shutter_matic.services._LOGGER") as mock_logger:
             await handlers["set_scenario"](call)
 
             mock_logger.error.assert_called()
@@ -325,10 +325,10 @@ class TestExportImportServices:
 
         with (
             patch(
-                "custom_components.cover_automatic.services._validate_export_path",
+                "custom_components.shutter_matic.services._validate_export_path",
                 return_value=None,
             ),
-            patch("custom_components.cover_automatic.services.open", create=True) as mock_open,
+            patch("custom_components.shutter_matic.services.open", create=True) as mock_open,
         ):
             await handlers["export_config"](call)
 
@@ -354,7 +354,7 @@ class TestExportImportServices:
         call.context.user_id = None
 
         with patch(
-            "custom_components.cover_automatic.services._validate_config_path",
+            "custom_components.shutter_matic.services._validate_config_path",
             return_value=None,
         ):
             await handlers["import_config"](call)
@@ -379,7 +379,7 @@ class TestExportImportServices:
         call.data = {}
         call.context.user_id = None
 
-        with patch("custom_components.cover_automatic.services._LOGGER") as mock_logger:
+        with patch("custom_components.shutter_matic.services._LOGGER") as mock_logger:
             await handlers["import_config"](call)
 
             mock_logger.error.assert_called()
@@ -412,10 +412,10 @@ class TestExportImportServices:
 
         with (
             patch(
-                "custom_components.cover_automatic.services._validate_config_path",
+                "custom_components.shutter_matic.services._validate_config_path",
                 return_value=mock_path,
             ),
-            patch("custom_components.cover_automatic.services._LOGGER") as mock_logger,
+            patch("custom_components.shutter_matic.services._LOGGER") as mock_logger,
         ):
             await handlers["import_config"](call)
 
@@ -510,7 +510,7 @@ class TestExportHappyPath:
         hass.services.has_service = MagicMock(return_value=False)
         hass.services.async_register = MagicMock()
         hass.async_add_executor_job = AsyncMock(side_effect=lambda fn, *args: fn(*args))
-        hass.config.path = MagicMock(return_value="/config/cover_automatic_backup.yaml")
+        hass.config.path = MagicMock(return_value="/config/shutter_matic_backup.yaml")
         hass.config.config_dir = "/config"
 
         mock_storage = MagicMock()
@@ -543,7 +543,7 @@ class TestExportHappyPath:
 
         await async_setup_services(hass)
 
-        backup = tmp_path / "cover_automatic" / "backup.yaml"
+        backup = tmp_path / "shutter_matic" / "backup.yaml"
         call = MagicMock()
         call.data = {"path": str(backup)}
         call.context.user_id = None
@@ -566,26 +566,26 @@ class TestExportPathRestrictions:
 
     def test_rejects_non_yaml_extension(self) -> None:
         """Export must use a .yaml/.yml extension."""
-        assert _validate_export_path("/config/cover_automatic/backup.txt", "/config") is None
+        assert _validate_export_path("/config/shutter_matic/backup.txt", "/config") is None
 
     def test_rejects_traversal_out_of_subdir(self) -> None:
         """Traversal escaping the export subdirectory is rejected."""
-        assert _validate_export_path("/config/cover_automatic/../configuration.yaml", "/config") is None
+        assert _validate_export_path("/config/shutter_matic/../configuration.yaml", "/config") is None
 
     def test_accepts_yaml_in_subdir(self) -> None:
         """Absolute YAML path inside the export subdirectory is accepted."""
-        result = _validate_export_path("/config/cover_automatic/backup.yaml", "/config")
-        assert result == Path("/config/cover_automatic/backup.yaml")
+        result = _validate_export_path("/config/shutter_matic/backup.yaml", "/config")
+        assert result == Path("/config/shutter_matic/backup.yaml")
 
     def test_accepts_yml_extension(self) -> None:
         """The .yml extension is accepted as well."""
-        result = _validate_export_path("/config/cover_automatic/backup.yml", "/config")
+        result = _validate_export_path("/config/shutter_matic/backup.yml", "/config")
         assert result is not None
 
     def test_relative_path_resolves_into_subdir(self) -> None:
         """Relative paths resolve inside the export subdirectory."""
         result = _validate_export_path("backup.yaml", "/config")
-        assert result == Path("/config/cover_automatic/backup.yaml")
+        assert result == Path("/config/shutter_matic/backup.yaml")
 
     @pytest.fixture
     def mock_hass_for_export(self, tmp_path):
@@ -636,7 +636,7 @@ class TestExportPathRestrictions:
         await handler(call)
 
         assert core_file.read_text(encoding="utf-8") == "homeassistant:\n"
-        assert not (tmp_path / "cover_automatic").exists()
+        assert not (tmp_path / "shutter_matic").exists()
 
     @pytest.mark.asyncio
     async def test_export_default_path_in_subdir(self, mock_hass_for_export, tmp_path) -> None:
@@ -650,9 +650,9 @@ class TestExportPathRestrictions:
 
         await handler(call)
 
-        hass.config.path.assert_called_once_with("cover_automatic", "cover_automatic_backup.yaml")
+        hass.config.path.assert_called_once_with("shutter_matic", "shutter_matic_backup.yaml")
         hass.async_add_executor_job.assert_called_once()
-        assert (tmp_path / "cover_automatic" / "cover_automatic_backup.yaml").is_file()
+        assert (tmp_path / "shutter_matic" / "shutter_matic_backup.yaml").is_file()
 
 
 class TestReadImportFile:
@@ -830,7 +830,7 @@ class TestAdminRequirement:
         hass.services = MagicMock()
         hass.services.has_service = MagicMock(return_value=False)
         hass.services.async_register = MagicMock()
-        hass.config.path = MagicMock(return_value="/config/cover_automatic_backup.yaml")
+        hass.config.path = MagicMock(return_value="/config/shutter_matic_backup.yaml")
         hass.config.config_dir = "/config"
 
         mock_storage = MagicMock()

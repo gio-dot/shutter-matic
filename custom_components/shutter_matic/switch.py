@@ -1,4 +1,4 @@
-"""Switch platform for CoverAutomatic."""
+"""Switch platform for Shutter Matic."""
 
 from __future__ import annotations
 
@@ -10,18 +10,18 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN, SIGNAL_ENTITIES_CHANGED
-from .coordinator import CoverAutomaticCoordinator
+from .coordinator import ShutterMaticCoordinator
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
     from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-    from . import CoverAutomaticConfigEntry
+    from . import ShutterMaticConfigEntry
 
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: CoverAutomaticConfigEntry,
+    entry: ShutterMaticConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up switch entities, and those of covers added later."""
@@ -29,12 +29,12 @@ async def async_setup_entry(
     storage = coordinator.storage
     known_covers: set[str] = set()
 
-    async_add_entities([CoverAutomaticMasterSwitch(coordinator, entry.entry_id)])
+    async_add_entities([ShutterMaticMasterSwitch(coordinator, entry.entry_id)])
 
     @callback
     def _async_add_new_entities() -> None:
         entities: list[SwitchEntity] = [
-            CoverAutomaticAutoSwitch(coordinator, entity_id, cover.name)
+            ShutterMaticAutoSwitch(coordinator, entity_id, cover.name)
             for entity_id, cover in storage.covers.items()
             if entity_id not in known_covers
         ]
@@ -48,20 +48,20 @@ async def async_setup_entry(
     entry.async_on_unload(async_dispatcher_connect(hass, SIGNAL_ENTITIES_CHANGED, _async_add_new_entities))
 
 
-class CoverAutomaticMasterSwitch(CoordinatorEntity[CoverAutomaticCoordinator], SwitchEntity):
-    """Global master switch to enable/disable all CoverAutomatic automation."""
+class ShutterMaticMasterSwitch(CoordinatorEntity[ShutterMaticCoordinator], SwitchEntity):
+    """Global master switch to enable/disable all Shutter Matic automation."""
 
     _attr_has_entity_name = True
     _attr_translation_key = "master_enabled"
 
-    def __init__(self, coordinator: CoverAutomaticCoordinator, entry_id: str) -> None:
+    def __init__(self, coordinator: ShutterMaticCoordinator, entry_id: str) -> None:
         """Initialize the master switch."""
         super().__init__(coordinator)
         self._attr_unique_id = f"{DOMAIN}_master"
         self._attr_device_info = {
             "identifiers": {(DOMAIN, entry_id)},
-            "name": "CoverAutomatic",
-            "manufacturer": "CoverAutomatic",
+            "name": "Shutter Matic",
+            "manufacturer": "Shutter Matic",
             "model": "Controller",
         }
 
@@ -83,7 +83,7 @@ class CoverAutomaticMasterSwitch(CoordinatorEntity[CoverAutomaticCoordinator], S
         self.async_write_ha_state()
 
 
-class CoverAutomaticAutoSwitch(CoordinatorEntity[CoverAutomaticCoordinator], SwitchEntity):
+class ShutterMaticAutoSwitch(CoordinatorEntity[ShutterMaticCoordinator], SwitchEntity):
     """Switch to enable/disable automation for a cover."""
 
     _attr_has_entity_name = True
@@ -91,7 +91,7 @@ class CoverAutomaticAutoSwitch(CoordinatorEntity[CoverAutomaticCoordinator], Swi
 
     def __init__(
         self,
-        coordinator: CoverAutomaticCoordinator,
+        coordinator: ShutterMaticCoordinator,
         cover_entity_id: str,
         cover_name: str,
     ) -> None:
@@ -101,8 +101,8 @@ class CoverAutomaticAutoSwitch(CoordinatorEntity[CoverAutomaticCoordinator], Swi
         self._attr_unique_id = f"{DOMAIN}_{cover_entity_id}_auto"
         self._attr_device_info = {
             "identifiers": {(DOMAIN, cover_entity_id)},
-            "name": f"CoverAutomatic {cover_name}",
-            "manufacturer": "CoverAutomatic",
+            "name": f"Shutter Matic {cover_name}",
+            "manufacturer": "Shutter Matic",
             "model": "Cover Controller",
         }
 

@@ -9,9 +9,9 @@ from zoneinfo import ZoneInfo
 import pytest
 from homeassistant.util import dt as dt_util
 
-from custom_components.cover_automatic import sun as sun_mod
-from custom_components.cover_automatic.models import Facade
-from custom_components.cover_automatic.sun import (
+from custom_components.shutter_matic import sun as sun_mod
+from custom_components.shutter_matic.models import Facade
+from custom_components.shutter_matic.sun import (
     get_facade_sun_times,
     get_sun_position,
     is_sun_on_facade,
@@ -243,7 +243,7 @@ class TestGetFacadeSunTimes:
         """Both sensors of a facade and every refresh cycle share one daily result."""
         facade = _facade(95, 260)
         with patch(
-            "custom_components.cover_automatic.sun.zenith_and_azimuth",
+            "custom_components.shutter_matic.sun.zenith_and_azimuth",
             wraps=sun_mod.zenith_and_azimuth,
         ) as calc:
             with _on(OCT_1):

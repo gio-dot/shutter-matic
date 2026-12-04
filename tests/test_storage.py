@@ -1,23 +1,24 @@
-"""Tests for CoverAutomatic storage manager."""
+"""Tests for Shutter Matic storage manager."""
 
 from __future__ import annotations
 
 import asyncio
 from contextlib import asynccontextmanager
+import json
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.cover_automatic.models import (
+from custom_components.shutter_matic.models import (
     CoverConfig,
     CoverStatus,
     Facade,
     Rule,
     Scenario,
 )
-from custom_components.cover_automatic.storage import (
+from custom_components.shutter_matic.storage import (
     ActivityLogStorage,
-    CoverAutomaticStorage,
+    ShutterMaticStorage,
     SAVE_DEBOUNCE_DELAY,
 )
 
@@ -43,10 +44,10 @@ def mock_store():
 def storage(mock_hass, mock_store):
     """Create storage instance with mocked store."""
     with patch(
-        "custom_components.cover_automatic.storage.Store",
+        "custom_components.shutter_matic.storage.Store",
         return_value=mock_store,
     ):
-        storage = CoverAutomaticStorage(mock_hass)
+        storage = ShutterMaticStorage(mock_hass)
         storage._store = mock_store
         return storage
 
@@ -57,10 +58,10 @@ class TestStorageInitialization:
     def test_storage_creation(self, mock_hass, mock_store) -> None:
         """Test storage can be created."""
         with patch(
-            "custom_components.cover_automatic.storage.Store",
+            "custom_components.shutter_matic.storage.Store",
             return_value=mock_store,
         ):
-            storage = CoverAutomaticStorage(mock_hass)
+            storage = ShutterMaticStorage(mock_hass)
             assert storage.hass == mock_hass
             assert storage._data == {}
 
@@ -534,6 +535,51 @@ class TestExportImport:
         assert storage._data["active_scenario"] == "everyday"
 
 
+class TestImportOriginalBackup:
+    """A JSON backup exported by CoverAutomatic 1.63.14 imports unchanged."""
+
+    @pytest.mark.asyncio
+    async def test_import_cover_automatic_backup(self, storage, mock_store) -> None:
+        """Facades, covers, rules, scenarios and global settings survive the domain change."""
+        backup = json.loads(
+            """
+            {
+              "enabled": true,
+              "house_rotation": 337,
+              "pause_duration": 60,
+              "active_scenario": "everyday",
+              "facades": {
+                "f1": {"id": "f1", "name": "SSE", "azimuth_start": 112.0, "azimuth_end": 202.0,
+                       "direction": "south", "min_elevation": 0.0, "cover_ids": ["cover.seve_1"]}
+              },
+              "covers": {
+                "cover.seve_1": {"entity_id": "cover.seve_1", "name": "Seve 1", "facade_id": "f1",
+                                 "status": "paused", "pause_until": 4102444800.0}
+              },
+              "rules": {
+                "r1": {"id": "r1", "name": "Morning", "priority": 10, "cover_ids": ["cover.seve_1"],
+                       "conditions": [{"type": "time_after_sunrise", "params": {"offset": 0}}],
+                       "target_position": 100}
+              },
+              "scenarios": {"everyday": {"id": "everyday", "name": "Everyday"}}
+            }
+            """
+        )
+
+        await storage.async_import_data(backup)
+
+        assert storage.house_rotation == 337
+        assert storage.pause_duration == 60
+        assert list(storage.facades) == ["f1"]
+        assert list(storage.rules) == ["r1"]
+        assert storage.rules["r1"].conditions[0].type.value == "time_after_sunrise"
+        assert storage.covers["cover.seve_1"].facade_id == "f1"
+        # Runtime state of the old installation is not revived
+        assert storage.covers["cover.seve_1"].status.value == "auto"
+        assert storage.covers["cover.seve_1"].pause_until is None
+        mock_store.async_save.assert_called_once()
+
+
 class TestDebouncedSave:
     """Tests for debounced save mechanism."""
 
@@ -930,7 +976,7 @@ class TestActivityLogStorage:
         mock_store.async_save = AsyncMock()
 
         with patch(
-            "custom_components.cover_automatic.storage.Store",
+            "custom_components.shutter_matic.storage.Store",
             return_value=mock_store,
         ):
             log = ActivityLogStorage(hass)
@@ -954,7 +1000,7 @@ class TestActivityLogStorage:
         mock_store.async_save = AsyncMock()
 
         with patch(
-            "custom_components.cover_automatic.storage.Store",
+            "custom_components.shutter_matic.storage.Store",
             return_value=mock_store,
         ):
             log = ActivityLogStorage(hass)
@@ -977,7 +1023,7 @@ class TestActivityLogStorage:
         mock_store.async_save = AsyncMock()
 
         with patch(
-            "custom_components.cover_automatic.storage.Store",
+            "custom_components.shutter_matic.storage.Store",
             return_value=mock_store,
         ):
             log = ActivityLogStorage(hass)
@@ -1002,7 +1048,7 @@ class TestActivityLogStorage:
         mock_store.async_save = AsyncMock()
 
         with patch(
-            "custom_components.cover_automatic.storage.Store",
+            "custom_components.shutter_matic.storage.Store",
             return_value=mock_store,
         ):
             log = ActivityLogStorage(hass)
@@ -1053,9 +1099,9 @@ class TestSolarHysteresisSetting:
         assert storage._data["solar_hysteresis"] == 2000.0
 
 
-async def _restart(hass) -> CoverAutomaticStorage:
+async def _restart(hass) -> ShutterMaticStorage:
     """Load the storage from disk the way a Home Assistant restart does."""
-    storage = CoverAutomaticStorage(hass)
+    storage = ShutterMaticStorage(hass)
     await storage.async_load()
     return storage
 
@@ -1081,10 +1127,10 @@ class TestPauseDurationMigrationRunsOnce:
     @staticmethod
     async def _set_pause(hass, storage, minutes) -> None:
         """Set the per-cover pause through the panel's cover/update command."""
-        from custom_components.cover_automatic.api import ws_cover_update
+        from custom_components.shutter_matic.api import ws_cover_update
 
         conn = MagicMock()
-        msg = {"id": 1, "type": "cover_automatic/cover/update", "entity_id": "cover.a", "pause_duration": minutes}
+        msg = {"id": 1, "type": "shutter_matic/cover/update", "entity_id": "cover.a", "pause_duration": minutes}
         await ws_cover_update(hass, conn, msg, storage, MagicMock())
         conn.send_result.assert_called_once()
 
@@ -1105,7 +1151,7 @@ class TestPauseDurationMigrationRunsOnce:
         import json
         import os
 
-        from custom_components.cover_automatic.const import STORAGE_KEY
+        from custom_components.shutter_matic.const import STORAGE_KEY
 
         async with self._hass(tmp_path) as hass:
             path = hass.config.path(".storage", STORAGE_KEY)

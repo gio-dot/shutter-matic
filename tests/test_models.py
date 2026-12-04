@@ -1,9 +1,9 @@
-"""Tests for CoverAutomatic data models."""
+"""Tests for Shutter Matic data models."""
 
 from __future__ import annotations
 
 
-from custom_components.cover_automatic.models import (
+from custom_components.shutter_matic.models import (
     ComfortMode,
     Condition,
     ConditionType,

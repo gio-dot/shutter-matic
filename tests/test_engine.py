@@ -1,4 +1,4 @@
-"""Tests for CoverAutomatic rule engine."""
+"""Tests for Shutter Matic rule engine."""
 
 from __future__ import annotations
 
@@ -7,11 +7,11 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from custom_components.cover_automatic.engine import (
+from custom_components.shutter_matic.engine import (
     COMFORT_SENSOR_GRACE_PERIOD,
     RuleEngine,
 )
-from custom_components.cover_automatic.models import (
+from custom_components.shutter_matic.models import (
     ComfortMode,
     Condition,
     ConditionType,
@@ -343,7 +343,7 @@ class TestConditionEvaluation:
         result = engine._eval_state_is(condition)
         assert result is False
 
-    @patch("custom_components.cover_automatic.engine.dt_util")
+    @patch("custom_components.shutter_matic.engine.dt_util")
     def test_eval_time_between_true(self, mock_dt_util, engine) -> None:
         """Test time_between condition when in range."""
         mock_now = MagicMock()
@@ -357,7 +357,7 @@ class TestConditionEvaluation:
         result = engine._eval_time_between(condition)
         assert result is True
 
-    @patch("custom_components.cover_automatic.engine.dt_util")
+    @patch("custom_components.shutter_matic.engine.dt_util")
     def test_eval_time_between_false(self, mock_dt_util, engine) -> None:
         """Test time_between condition when outside range."""
         mock_now = MagicMock()
@@ -371,7 +371,7 @@ class TestConditionEvaluation:
         result = engine._eval_time_between(condition)
         assert result is False
 
-    @patch("custom_components.cover_automatic.engine.dt_util")
+    @patch("custom_components.shutter_matic.engine.dt_util")
     def test_eval_time_between_overnight(self, mock_dt_util, engine) -> None:
         """Test time_between with overnight range (e.g., 22:00-06:00)."""
         mock_now = MagicMock()
@@ -633,7 +633,7 @@ class TestConditionOperator:
 class TestSunOnFacadeCondition:
     """Tests for sun_on_facade condition evaluation."""
 
-    @patch("custom_components.cover_automatic.engine.is_sun_on_facade")
+    @patch("custom_components.shutter_matic.engine.is_sun_on_facade")
     def test_eval_sun_on_facade_with_explicit_facade_param(self, mock_is_sun_on_facade, engine, mock_storage) -> None:
         """Test sun_on_facade uses explicit facade param from condition."""
         facade = Facade(
@@ -662,7 +662,7 @@ class TestSunOnFacadeCondition:
         assert result is True
         mock_is_sun_on_facade.assert_called_once_with(engine.hass, facade)
 
-    @patch("custom_components.cover_automatic.engine.is_sun_on_facade")
+    @patch("custom_components.shutter_matic.engine.is_sun_on_facade")
     def test_eval_sun_on_facade_falls_back_to_cover_facade(
         self, mock_is_sun_on_facade, engine, mock_storage, test_cover
     ) -> None:
@@ -688,7 +688,7 @@ class TestSunOnFacadeCondition:
         assert result is True
         mock_is_sun_on_facade.assert_called_once_with(engine.hass, facade)
 
-    @patch("custom_components.cover_automatic.engine.is_sun_on_facade")
+    @patch("custom_components.shutter_matic.engine.is_sun_on_facade")
     def test_eval_sun_on_facade_skips_shading_in_heating_mode(
         self, mock_is_sun_on_facade, engine, mock_storage
     ) -> None:
@@ -712,7 +712,7 @@ class TestSunOnFacadeCondition:
 
         assert engine._eval_sun_on_facade(condition, cover) is False
 
-    @patch("custom_components.cover_automatic.engine.is_sun_on_facade")
+    @patch("custom_components.shutter_matic.engine.is_sun_on_facade")
     def test_eval_sun_on_facade_shades_in_cooling_mode(self, mock_is_sun_on_facade, engine, mock_storage) -> None:
         """Test sun_on_facade returns True in COOLING mode."""
         facade = Facade(
@@ -734,7 +734,7 @@ class TestSunOnFacadeCondition:
 
         assert engine._eval_sun_on_facade(condition, cover) is True
 
-    @patch("custom_components.cover_automatic.engine.is_sun_on_facade")
+    @patch("custom_components.shutter_matic.engine.is_sun_on_facade")
     def test_eval_sun_on_facade_skips_in_neutral_mode(self, mock_is_sun_on_facade, engine, mock_storage) -> None:
         """Test sun_on_facade returns False in NEUTRAL mode (keep current position)."""
         facade = Facade(
@@ -756,7 +756,7 @@ class TestSunOnFacadeCondition:
 
         assert engine._eval_sun_on_facade(condition, cover) is False
 
-    @patch("custom_components.cover_automatic.engine.is_sun_on_facade")
+    @patch("custom_components.shutter_matic.engine.is_sun_on_facade")
     def test_eval_sun_on_facade_no_sensor_always_shades(self, mock_is_sun_on_facade, engine, mock_storage) -> None:
         """Test sun_on_facade shades when no indoor sensor is configured."""
         facade = Facade(
@@ -806,7 +806,7 @@ class TestSunOnFacadeCondition:
 
         assert result is False
 
-    @patch("custom_components.cover_automatic.engine.is_sun_on_facade")
+    @patch("custom_components.shutter_matic.engine.is_sun_on_facade")
     def test_eval_sun_on_facade_preemptive_shading_neutral_solar_above(
         self, mock_is_sun_on_facade, engine, mock_storage
     ) -> None:
@@ -825,7 +825,7 @@ class TestSunOnFacadeCondition:
         condition = Condition(type=ConditionType.SUN_ON_FACADE, params={})
         assert engine._eval_sun_on_facade(condition, cover) is True
 
-    @patch("custom_components.cover_automatic.engine.is_sun_on_facade")
+    @patch("custom_components.shutter_matic.engine.is_sun_on_facade")
     def test_eval_sun_on_facade_preemptive_shading_neutral_solar_below(
         self, mock_is_sun_on_facade, engine, mock_storage
     ) -> None:
@@ -844,7 +844,7 @@ class TestSunOnFacadeCondition:
         condition = Condition(type=ConditionType.SUN_ON_FACADE, params={})
         assert engine._eval_sun_on_facade(condition, cover) is False
 
-    @patch("custom_components.cover_automatic.engine.is_sun_on_facade")
+    @patch("custom_components.shutter_matic.engine.is_sun_on_facade")
     def test_eval_sun_on_facade_heating_blocks_even_with_solar_above(
         self, mock_is_sun_on_facade, engine, mock_storage
     ) -> None:
@@ -863,7 +863,7 @@ class TestSunOnFacadeCondition:
         condition = Condition(type=ConditionType.SUN_ON_FACADE, params={})
         assert engine._eval_sun_on_facade(condition, cover) is False
 
-    @patch("custom_components.cover_automatic.engine.is_sun_on_facade")
+    @patch("custom_components.shutter_matic.engine.is_sun_on_facade")
     def test_eval_sun_on_facade_neutral_no_solar_sensor(self, mock_is_sun_on_facade, engine, mock_storage) -> None:
         """Test sun_on_facade does not shade in NEUTRAL mode when no solar sensor is configured."""
         facade = Facade(id="south", name="South", azimuth_start=135.0, azimuth_end=225.0, direction="south")
@@ -878,7 +878,7 @@ class TestSunOnFacadeCondition:
         condition = Condition(type=ConditionType.SUN_ON_FACADE, params={})
         assert engine._eval_sun_on_facade(condition, cover) is False
 
-    @patch("custom_components.cover_automatic.engine.is_sun_on_facade")
+    @patch("custom_components.shutter_matic.engine.is_sun_on_facade")
     def test_eval_sun_on_facade_neutral_solar_sensor_unavailable(
         self, mock_is_sun_on_facade, engine, mock_storage
     ) -> None:
@@ -897,7 +897,7 @@ class TestSunOnFacadeCondition:
         condition = Condition(type=ConditionType.SUN_ON_FACADE, params={})
         assert engine._eval_sun_on_facade(condition, cover) is False
 
-    @patch("custom_components.cover_automatic.engine.is_sun_on_facade")
+    @patch("custom_components.shutter_matic.engine.is_sun_on_facade")
     def test_eval_sun_on_facade_preemptive_shading_disabled_per_cover(
         self, mock_is_sun_on_facade, engine, mock_storage
     ) -> None:
@@ -921,7 +921,7 @@ class TestSunOnFacadeCondition:
         condition = Condition(type=ConditionType.SUN_ON_FACADE, params={})
         assert engine._eval_sun_on_facade(condition, cover) is False
 
-    @patch("custom_components.cover_automatic.engine.is_sun_on_facade")
+    @patch("custom_components.shutter_matic.engine.is_sun_on_facade")
     def test_eval_sun_on_facade_preemptive_shading_disabled_still_shades_in_cooling(
         self, mock_is_sun_on_facade, engine, mock_storage
     ) -> None:
@@ -955,7 +955,7 @@ class TestComfortSensorGracePeriod:
     shade again 2 minutes later (v1.53.0 and earlier).
     """
 
-    @patch("custom_components.cover_automatic.engine.is_sun_on_facade")
+    @patch("custom_components.shutter_matic.engine.is_sun_on_facade")
     def test_sun_on_facade_holds_shading_during_sensor_outage(
         self, mock_is_sun_on_facade, engine, mock_storage
     ) -> None:
@@ -1014,8 +1014,8 @@ class TestComfortSensorGracePeriod:
 class TestTimeAfterSunriseCondition:
     """Tests for time_after_sunrise condition evaluation."""
 
-    @patch("custom_components.cover_automatic.engine.dt_util")
-    @patch("custom_components.cover_automatic.engine.get_sunrise_time")
+    @patch("custom_components.shutter_matic.engine.dt_util")
+    @patch("custom_components.shutter_matic.engine.get_sunrise_time")
     def test_time_after_sunrise_true(self, mock_get_sunrise, mock_dt_util, engine) -> None:
         """Test time_after_sunrise returns True when current time is past sunrise + offset."""
         sunrise_ts = 1_700_000_000.0
@@ -1031,8 +1031,8 @@ class TestTimeAfterSunriseCondition:
 
         assert result is True
 
-    @patch("custom_components.cover_automatic.engine.dt_util")
-    @patch("custom_components.cover_automatic.engine.get_sunrise_time")
+    @patch("custom_components.shutter_matic.engine.dt_util")
+    @patch("custom_components.shutter_matic.engine.get_sunrise_time")
     def test_time_after_sunrise_false(self, mock_get_sunrise, mock_dt_util, engine) -> None:
         """Test time_after_sunrise returns False when current time is before sunrise + offset."""
         sunrise_ts = 1_700_000_000.0
@@ -1049,7 +1049,7 @@ class TestTimeAfterSunriseCondition:
 
         assert result is False
 
-    @patch("custom_components.cover_automatic.engine.get_sunrise_time")
+    @patch("custom_components.shutter_matic.engine.get_sunrise_time")
     def test_time_after_sunrise_no_sunrise(self, mock_get_sunrise, engine) -> None:
         """Test time_after_sunrise returns False when sunrise time is unavailable."""
         mock_get_sunrise.return_value = None
@@ -1063,7 +1063,7 @@ class TestTimeAfterSunriseCondition:
 
         assert result is False
 
-    @patch("custom_components.cover_automatic.engine.get_sunrise_time")
+    @patch("custom_components.shutter_matic.engine.get_sunrise_time")
     def test_time_after_sunrise_invalid_offset(self, mock_get_sunrise, engine) -> None:
         """Test time_after_sunrise returns False when offset is non-numeric."""
         mock_get_sunrise.return_value = 1_700_000_000.0
@@ -1081,8 +1081,8 @@ class TestTimeAfterSunriseCondition:
 class TestTimeAfterSunsetCondition:
     """Tests for time_after_sunset condition evaluation."""
 
-    @patch("custom_components.cover_automatic.engine.dt_util")
-    @patch("custom_components.cover_automatic.engine.get_sunset_time")
+    @patch("custom_components.shutter_matic.engine.dt_util")
+    @patch("custom_components.shutter_matic.engine.get_sunset_time")
     def test_time_after_sunset_true(self, mock_get_sunset, mock_dt_util, engine) -> None:
         """Test time_after_sunset returns True when current time is past sunset + offset."""
         sunset_ts = 1_700_070_000.0
@@ -1098,8 +1098,8 @@ class TestTimeAfterSunsetCondition:
 
         assert result is True
 
-    @patch("custom_components.cover_automatic.engine.dt_util")
-    @patch("custom_components.cover_automatic.engine.get_sunset_time")
+    @patch("custom_components.shutter_matic.engine.dt_util")
+    @patch("custom_components.shutter_matic.engine.get_sunset_time")
     def test_time_after_sunset_false(self, mock_get_sunset, mock_dt_util, engine) -> None:
         """Test time_after_sunset returns False when current time is before sunset + offset."""
         sunset_ts = 1_700_070_000.0
@@ -1120,8 +1120,8 @@ class TestTimeAfterSunsetCondition:
 class TestTimeBeforeSunsetCondition:
     """Tests for time_before_sunset condition evaluation."""
 
-    @patch("custom_components.cover_automatic.engine.dt_util")
-    @patch("custom_components.cover_automatic.engine.get_sunset_time")
+    @patch("custom_components.shutter_matic.engine.dt_util")
+    @patch("custom_components.shutter_matic.engine.get_sunset_time")
     def test_time_before_sunset_true(self, mock_get_sunset, mock_dt_util, engine) -> None:
         """Test time_before_sunset returns True when current time is before sunset + offset.
 
@@ -1141,8 +1141,8 @@ class TestTimeBeforeSunsetCondition:
 
         assert result is True
 
-    @patch("custom_components.cover_automatic.engine.dt_util")
-    @patch("custom_components.cover_automatic.engine.get_sunset_time")
+    @patch("custom_components.shutter_matic.engine.dt_util")
+    @patch("custom_components.shutter_matic.engine.get_sunset_time")
     def test_time_before_sunset_false_inside_cutoff(self, mock_get_sunset, mock_dt_util, engine) -> None:
         """Test time_before_sunset returns False once cutoff is reached.
 
@@ -1162,8 +1162,8 @@ class TestTimeBeforeSunsetCondition:
 
         assert result is False
 
-    @patch("custom_components.cover_automatic.engine.dt_util")
-    @patch("custom_components.cover_automatic.engine.get_sunset_time")
+    @patch("custom_components.shutter_matic.engine.dt_util")
+    @patch("custom_components.shutter_matic.engine.get_sunset_time")
     def test_time_before_sunset_false_after_sunset(self, mock_get_sunset, mock_dt_util, engine) -> None:
         """Test time_before_sunset returns False after sunset has passed."""
         sunset_ts = 1_700_070_000.0
@@ -1179,7 +1179,7 @@ class TestTimeBeforeSunsetCondition:
 
         assert result is False
 
-    @patch("custom_components.cover_automatic.engine.get_sunset_time")
+    @patch("custom_components.shutter_matic.engine.get_sunset_time")
     def test_time_before_sunset_no_sunset(self, mock_get_sunset, engine) -> None:
         """Test time_before_sunset returns False when sunset time is unavailable."""
         mock_get_sunset.return_value = None
@@ -1193,7 +1193,7 @@ class TestTimeBeforeSunsetCondition:
 
         assert result is False
 
-    @patch("custom_components.cover_automatic.engine.get_sunset_time")
+    @patch("custom_components.shutter_matic.engine.get_sunset_time")
     def test_time_before_sunset_invalid_offset(self, mock_get_sunset, engine) -> None:
         """Test time_before_sunset returns False when offset is non-numeric."""
         mock_get_sunset.return_value = 1_700_070_000.0
@@ -1211,8 +1211,8 @@ class TestTimeBeforeSunsetCondition:
 class TestTimeBeforeSunriseCondition:
     """Tests for time_before_sunrise condition evaluation."""
 
-    @patch("custom_components.cover_automatic.engine.dt_util")
-    @patch("custom_components.cover_automatic.engine.get_sunrise_time")
+    @patch("custom_components.shutter_matic.engine.dt_util")
+    @patch("custom_components.shutter_matic.engine.get_sunrise_time")
     def test_time_before_sunrise_true(self, mock_get_sunrise, mock_dt_util, engine) -> None:
         """Test time_before_sunrise returns True well before sunrise."""
         sunrise_ts = 1_700_000_000.0
@@ -1228,8 +1228,8 @@ class TestTimeBeforeSunriseCondition:
 
         assert result is True
 
-    @patch("custom_components.cover_automatic.engine.dt_util")
-    @patch("custom_components.cover_automatic.engine.get_sunrise_time")
+    @patch("custom_components.shutter_matic.engine.dt_util")
+    @patch("custom_components.shutter_matic.engine.get_sunrise_time")
     def test_time_before_sunrise_false_inside_cutoff(self, mock_get_sunrise, mock_dt_util, engine) -> None:
         """Test time_before_sunrise returns False inside the cutoff window.
 
@@ -1253,7 +1253,7 @@ class TestTimeBeforeSunriseCondition:
 class TestSunElevationCondition:
     """Tests for sun elevation above/below condition."""
 
-    @patch("custom_components.cover_automatic.engine.get_sun_position")
+    @patch("custom_components.shutter_matic.engine.get_sun_position")
     def test_sun_elevation_above_true(self, mock_get_sun, engine) -> None:
         """Test sun_elevation_above returns True when elevation exceeds threshold."""
         mock_get_sun.return_value = (180.0, 45.0)  # azimuth, elevation
@@ -1265,7 +1265,7 @@ class TestSunElevationCondition:
         result = engine._eval_sun_elevation(condition, above=True)
         assert result is True
 
-    @patch("custom_components.cover_automatic.engine.get_sun_position")
+    @patch("custom_components.shutter_matic.engine.get_sun_position")
     def test_sun_elevation_above_false(self, mock_get_sun, engine) -> None:
         """Test sun_elevation_above returns False when elevation is below threshold."""
         mock_get_sun.return_value = (180.0, 15.0)
@@ -1277,7 +1277,7 @@ class TestSunElevationCondition:
         result = engine._eval_sun_elevation(condition, above=True)
         assert result is False
 
-    @patch("custom_components.cover_automatic.engine.get_sun_position")
+    @patch("custom_components.shutter_matic.engine.get_sun_position")
     def test_sun_elevation_below_true(self, mock_get_sun, engine) -> None:
         """Test sun_elevation_below returns True when elevation is below threshold."""
         mock_get_sun.return_value = (180.0, 10.0)
@@ -1289,7 +1289,7 @@ class TestSunElevationCondition:
         result = engine._eval_sun_elevation(condition, above=False)
         assert result is True
 
-    @patch("custom_components.cover_automatic.engine.get_sun_position")
+    @patch("custom_components.shutter_matic.engine.get_sun_position")
     def test_sun_elevation_below_false(self, mock_get_sun, engine) -> None:
         """Test sun_elevation_below returns False when elevation exceeds threshold."""
         mock_get_sun.return_value = (180.0, 35.0)
@@ -1301,7 +1301,7 @@ class TestSunElevationCondition:
         result = engine._eval_sun_elevation(condition, above=False)
         assert result is False
 
-    @patch("custom_components.cover_automatic.engine.get_sun_position")
+    @patch("custom_components.shutter_matic.engine.get_sun_position")
     def test_sun_elevation_no_position(self, mock_get_sun, engine) -> None:
         """Test sun elevation returns False when sun position is unavailable."""
         mock_get_sun.return_value = None
@@ -1313,7 +1313,7 @@ class TestSunElevationCondition:
         assert engine._eval_sun_elevation(condition, above=True) is False
         assert engine._eval_sun_elevation(condition, above=False) is False
 
-    @patch("custom_components.cover_automatic.engine.get_sun_position")
+    @patch("custom_components.shutter_matic.engine.get_sun_position")
     def test_sun_elevation_at_exact_threshold(self, mock_get_sun, engine) -> None:
         """Test sun elevation at exact threshold returns False (strict > / <)."""
         mock_get_sun.return_value = (180.0, 30.0)
@@ -1537,7 +1537,7 @@ class TestDayOfWeekCondition:
             type=ConditionType.DAY_OF_WEEK,
             params={"days": ["mon", "tue", "wed", "thu", "fri"]},
         )
-        with patch("custom_components.cover_automatic.engine.dt_util") as mock_dt:
+        with patch("custom_components.shutter_matic.engine.dt_util") as mock_dt:
             mock_dt.now.return_value.weekday.return_value = 2  # Wednesday
             assert engine._eval_day_of_week(condition) is True
 
@@ -1547,7 +1547,7 @@ class TestDayOfWeekCondition:
             type=ConditionType.DAY_OF_WEEK,
             params={"days": ["mon", "tue", "wed", "thu", "fri"]},
         )
-        with patch("custom_components.cover_automatic.engine.dt_util") as mock_dt:
+        with patch("custom_components.shutter_matic.engine.dt_util") as mock_dt:
             mock_dt.now.return_value.weekday.return_value = 5  # Saturday
             assert engine._eval_day_of_week(condition) is False
 
@@ -1557,7 +1557,7 @@ class TestDayOfWeekCondition:
             type=ConditionType.DAY_OF_WEEK,
             params={"days": ["sat", "sun"]},
         )
-        with patch("custom_components.cover_automatic.engine.dt_util") as mock_dt:
+        with patch("custom_components.shutter_matic.engine.dt_util") as mock_dt:
             mock_dt.now.return_value.weekday.return_value = 6  # Sunday
             assert engine._eval_day_of_week(condition) is True
 
@@ -1583,7 +1583,7 @@ class TestDayOfWeekCondition:
             type=ConditionType.DAY_OF_WEEK,
             params={"days": ["fri"]},
         )
-        with patch("custom_components.cover_automatic.engine.dt_util") as mock_dt:
+        with patch("custom_components.shutter_matic.engine.dt_util") as mock_dt:
             mock_dt.now.return_value.weekday.return_value = 4  # Friday
             assert engine._eval_day_of_week(condition) is True
             mock_dt.now.return_value.weekday.return_value = 3  # Thursday
@@ -1761,7 +1761,7 @@ class TestPreviewCondition:
     def test_preview_sun_elevation_actual(self, engine) -> None:
         """sun_elevation reports current elevation rounded to 1 decimal."""
         with patch(
-            "custom_components.cover_automatic.engine.get_sun_position",
+            "custom_components.shutter_matic.engine.get_sun_position",
             return_value=(180.0, 23.456),
         ):
             cond = Condition(type=ConditionType.SUN_ELEVATION_ABOVE, params={"elevation": 10})

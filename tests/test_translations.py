@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-COMPONENT = Path(__file__).parent.parent / "custom_components" / "cover_automatic"
+COMPONENT = Path(__file__).parent.parent / "custom_components" / "shutter_matic"
 TRANSLATIONS = COMPONENT / "translations"
-PANEL_JS = COMPONENT / "panel" / "cover-automatic-panel.js"
+PANEL_JS = COMPONENT / "panel" / "shutter-matic-panel.js"
 LANGUAGES = ("de", "fr")
 
 PLACEHOLDER = re.compile(r"\{\w+\}")

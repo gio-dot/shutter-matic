@@ -1,4 +1,4 @@
-"""Data update coordinator for CoverAutomatic."""
+"""Data update coordinator for Shutter Matic."""
 
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ from .const import (
 )
 from .engine import RuleEngine
 from .models import CoverConfig, CoverStatus
-from .storage import ActivityLogStorage, CoverAutomaticStorage
+from .storage import ActivityLogStorage, ShutterMaticStorage
 from .sun import SUN_ENTITY_ID, is_sun_on_facade
 
 if TYPE_CHECKING:
@@ -50,13 +50,13 @@ SETTLE_TIME = 30
 STARTUP_GRACE_PERIOD = 120
 
 
-class CoverAutomaticCoordinator(DataUpdateCoordinator[dict[str, Any]]):
+class ShutterMaticCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     """Coordinate data updates and rule evaluation."""
 
     def __init__(
         self,
         hass: HomeAssistant,
-        storage: CoverAutomaticStorage,
+        storage: ShutterMaticStorage,
         scan_interval: int = DEFAULT_SCAN_INTERVAL,
         config_entry: ConfigEntry | None = None,
     ) -> None:
@@ -1206,7 +1206,7 @@ class CoverAutomaticCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             return
         async_log_entry(
             self.hass,
-            "Cover Automatic",
+            "Shutter Matic",
             message,
             domain=DOMAIN,
             entity_id=entity_id,

@@ -1,4 +1,4 @@
-"""CoverAutomatic integration for Home Assistant."""
+"""Shutter Matic integration for Home Assistant."""
 
 from __future__ import annotations
 
@@ -19,22 +19,22 @@ from homeassistant.loader import async_get_integration
 
 from .api import async_setup_api
 from .const import DEFAULT_SCAN_INTERVAL, DOMAIN
-from .coordinator import CoverAutomaticCoordinator
+from .coordinator import ShutterMaticCoordinator
 from .services import async_setup_services, async_unload_services
-from .storage import ActivityLogStorage, CoverAutomaticStorage
+from .storage import ActivityLogStorage, ShutterMaticStorage
 
 _LOGGER = logging.getLogger(__name__)
 
 
 @dataclass(slots=True)
-class CoverAutomaticRuntimeData:
-    """Runtime data for CoverAutomatic integration."""
+class ShutterMaticRuntimeData:
+    """Runtime data for Shutter Matic integration."""
 
-    coordinator: CoverAutomaticCoordinator
-    storage: CoverAutomaticStorage
+    coordinator: ShutterMaticCoordinator
+    storage: ShutterMaticStorage
 
 
-type CoverAutomaticConfigEntry = ConfigEntry[CoverAutomaticRuntimeData]
+type ShutterMaticConfigEntry = ConfigEntry[ShutterMaticRuntimeData]
 
 PLATFORMS_LIST: list[Platform] = [
     Platform.SWITCH,
@@ -64,17 +64,17 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     Runs once per Home Assistant runtime. aiohttp routes cannot be removed, so
     registering in async_setup_entry would fail on every entry reload.
     """
-    panel_path = pathlib.Path(__file__).parent / "panel" / "cover-automatic-panel.js"
-    await hass.http.async_register_static_paths([StaticPathConfig("/cover_automatic/panel.js", str(panel_path), False)])
+    panel_path = pathlib.Path(__file__).parent / "panel" / "shutter-matic-panel.js"
+    await hass.http.async_register_static_paths([StaticPathConfig("/shutter_matic/panel.js", str(panel_path), False)])
     return True
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: CoverAutomaticConfigEntry) -> bool:
-    """Set up CoverAutomatic from a config entry."""
-    storage = CoverAutomaticStorage(hass)
+async def async_setup_entry(hass: HomeAssistant, entry: ShutterMaticConfigEntry) -> bool:
+    """Set up Shutter Matic from a config entry."""
+    storage = ShutterMaticStorage(hass)
     log_storage = ActivityLogStorage(hass)
     scan_interval = entry.options.get("scan_interval", DEFAULT_SCAN_INTERVAL)
-    coordinator = CoverAutomaticCoordinator(hass, storage, scan_interval, config_entry=entry)
+    coordinator = ShutterMaticCoordinator(hass, storage, scan_interval, config_entry=entry)
     coordinator.log_storage = log_storage
 
     await coordinator.async_setup()
@@ -115,7 +115,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: CoverAutomaticConfigEntr
 
     await coordinator.async_config_entry_first_refresh()
 
-    entry.runtime_data = CoverAutomaticRuntimeData(
+    entry.runtime_data = ShutterMaticRuntimeData(
         coordinator=coordinator,
         storage=storage,
     )
@@ -138,14 +138,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: CoverAutomaticConfigEntr
     async_register_built_in_panel(
         hass,
         component_name="custom",
-        sidebar_title="CoverAutomatic",
+        sidebar_title="Shutter Matic",
         sidebar_icon="mdi:blinds",
-        frontend_url_path="cover-automatic",
+        frontend_url_path="shutter-matic",
         require_admin=True,
         config={
             "_panel_custom": {
-                "name": "cover-automatic-panel",
-                "js_url": f"/cover_automatic/panel.js?v={panel_version}",
+                "name": "shutter-matic-panel",
+                "js_url": f"/shutter_matic/panel.js?v={panel_version}",
                 "embed_iframe": False,
             }
         },
@@ -156,7 +156,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: CoverAutomaticConfigEntr
     return True
 
 
-async def async_unload_entry(hass: HomeAssistant, entry: CoverAutomaticConfigEntry) -> bool:
+async def async_unload_entry(hass: HomeAssistant, entry: ShutterMaticConfigEntry) -> bool:
     """Unload a config entry."""
     unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS_LIST)
 
@@ -171,13 +171,13 @@ async def async_unload_entry(hass: HomeAssistant, entry: CoverAutomaticConfigEnt
         remaining = [e for e in hass.config_entries.async_entries(DOMAIN) if e.entry_id != entry.entry_id]
         if not remaining:
             await async_unload_services(hass)
-            async_remove_panel(hass, "cover-automatic")
+            async_remove_panel(hass, "shutter-matic")
 
     return unload_ok
 
 
 async def async_remove_config_entry_device(
-    hass: HomeAssistant, entry: CoverAutomaticConfigEntry, device: dr.DeviceEntry
+    hass: HomeAssistant, entry: ShutterMaticConfigEntry, device: dr.DeviceEntry
 ) -> bool:
     """Allow deleting devices of covers and facades that are no longer configured."""
     runtime_data = getattr(entry, "runtime_data", None)

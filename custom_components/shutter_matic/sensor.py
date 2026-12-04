@@ -1,4 +1,4 @@
-"""Sensor platform for CoverAutomatic."""
+"""Sensor platform for Shutter Matic."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN, SIGNAL_ENTITIES_CHANGED
-from .coordinator import CoverAutomaticCoordinator
+from .coordinator import ShutterMaticCoordinator
 from .models import CoverStatus
 from .sun import get_facade_sun_times
 
@@ -19,7 +19,7 @@ if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
     from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-    from . import CoverAutomaticConfigEntry
+    from . import ShutterMaticConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -35,7 +35,7 @@ _STATUS_ICONS: dict[CoverStatus, str] = {
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: CoverAutomaticConfigEntry,
+    entry: ShutterMaticConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up sensor entities, and those of covers/facades added later."""
@@ -51,7 +51,7 @@ async def async_setup_entry(
         for entity_id, cover in storage.covers.items():
             if entity_id in known_covers:
                 continue
-            entities.append(CoverAutomaticStatusSensor(coordinator, entity_id, cover.name))
+            entities.append(ShutterMaticStatusSensor(coordinator, entity_id, cover.name))
 
         for facade_id, facade in storage.facades.items():
             if facade_id in known_facades:
@@ -72,7 +72,7 @@ async def async_setup_entry(
     entry.async_on_unload(async_dispatcher_connect(hass, SIGNAL_ENTITIES_CHANGED, _async_add_new_entities))
 
 
-class CoverAutomaticStatusSensor(CoordinatorEntity[CoverAutomaticCoordinator], SensorEntity):
+class ShutterMaticStatusSensor(CoordinatorEntity[ShutterMaticCoordinator], SensorEntity):
     """Sensor showing cover automation status."""
 
     _attr_has_entity_name = True
@@ -80,7 +80,7 @@ class CoverAutomaticStatusSensor(CoordinatorEntity[CoverAutomaticCoordinator], S
 
     def __init__(
         self,
-        coordinator: CoverAutomaticCoordinator,
+        coordinator: ShutterMaticCoordinator,
         cover_entity_id: str,
         cover_name: str,
     ) -> None:
@@ -90,8 +90,8 @@ class CoverAutomaticStatusSensor(CoordinatorEntity[CoverAutomaticCoordinator], S
         self._attr_unique_id = f"{DOMAIN}_{cover_entity_id}_status"
         self._attr_device_info = {
             "identifiers": {(DOMAIN, cover_entity_id)},
-            "name": f"CoverAutomatic {cover_name}",
-            "manufacturer": "CoverAutomatic",
+            "name": f"Shutter Matic {cover_name}",
+            "manufacturer": "Shutter Matic",
             "model": "Cover Controller",
         }
 
@@ -118,7 +118,7 @@ class CoverAutomaticStatusSensor(CoordinatorEntity[CoverAutomaticCoordinator], S
         }
 
 
-class FacadeSunSensor(CoordinatorEntity[CoverAutomaticCoordinator], SensorEntity):
+class FacadeSunSensor(CoordinatorEntity[ShutterMaticCoordinator], SensorEntity):
     """Sensor showing if sun is on facade."""
 
     _attr_has_entity_name = True
@@ -126,7 +126,7 @@ class FacadeSunSensor(CoordinatorEntity[CoverAutomaticCoordinator], SensorEntity
 
     def __init__(
         self,
-        coordinator: CoverAutomaticCoordinator,
+        coordinator: ShutterMaticCoordinator,
         facade_id: str,
         facade_name: str,
     ) -> None:
@@ -136,8 +136,8 @@ class FacadeSunSensor(CoordinatorEntity[CoverAutomaticCoordinator], SensorEntity
         self._attr_unique_id = f"{DOMAIN}_facade_{facade_id}_sun"
         self._attr_device_info = {
             "identifiers": {(DOMAIN, f"facade_{facade_id}")},
-            "name": f"CoverAutomatic Facade {facade_name}",
-            "manufacturer": "CoverAutomatic",
+            "name": f"Shutter Matic Facade {facade_name}",
+            "manufacturer": "Shutter Matic",
             "model": "Facade",
         }
 
@@ -160,14 +160,14 @@ class FacadeSunSensor(CoordinatorEntity[CoverAutomaticCoordinator], SensorEntity
         return "mdi:weather-night"
 
 
-class FacadeSunTimeSensor(CoordinatorEntity[CoverAutomaticCoordinator], SensorEntity):
+class FacadeSunTimeSensor(CoordinatorEntity[ShutterMaticCoordinator], SensorEntity):
     """Sensor showing when sun enters or exits a facade."""
 
     _attr_has_entity_name = True
 
     def __init__(
         self,
-        coordinator: CoverAutomaticCoordinator,
+        coordinator: ShutterMaticCoordinator,
         facade_id: str,
         facade_name: str,
         *,
@@ -182,8 +182,8 @@ class FacadeSunTimeSensor(CoordinatorEntity[CoverAutomaticCoordinator], SensorEn
         self._attr_unique_id = f"{DOMAIN}_facade_{facade_id}_{suffix}"
         self._attr_device_info = {
             "identifiers": {(DOMAIN, f"facade_{facade_id}")},
-            "name": f"CoverAutomatic Facade {facade_name}",
-            "manufacturer": "CoverAutomatic",
+            "name": f"Shutter Matic Facade {facade_name}",
+            "manufacturer": "Shutter Matic",
             "model": "Facade",
         }
 

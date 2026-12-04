@@ -1,1 +1,1 @@
-"""Tests for CoverAutomatic integration."""
+"""Tests for Shutter Matic integration."""

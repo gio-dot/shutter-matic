@@ -43,7 +43,7 @@ body:
     id: config
     attributes:
       label: Configuration
-      description: Relevant configuration (facades, rules, covers). Use `cover_automatic.export_config` service to export.
+      description: Relevant configuration (facades, rules, covers). Use `shutter_matic.export_config` service to export.
       placeholder: |
         Facades: South (135-225)
         Covers: cover.living_room (facade: south)
@@ -56,7 +56,7 @@ body:
     id: logs
     attributes:
       label: Logs
-      description: "Relevant log output. Enable debug logging via Settings -> Devices & Services -> CoverAutomatic -> three-dot menu -> Enable debug logging, reproduce the issue, then disable it again to download the log."
+      description: "Relevant log output. Enable debug logging via Settings -> Devices & Services -> Shutter Matic -> three-dot menu -> Enable debug logging, reproduce the issue, then disable it again to download the log."
       placeholder: Paste relevant log lines here
       render: text
     validations:
@@ -65,7 +65,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: CoverAutomatic Version
+      label: Shutter Matic Version
       description: Which version are you using? (shown in the panel header and in HACS)
       placeholder: "1.57.2"
     validations:

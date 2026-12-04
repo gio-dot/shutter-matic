@@ -1,16 +1,12 @@
-<p align="center">
-  <img src="https://raw.githubusercontent.com/crandler/CoverAutomatic/main/custom_components/cover_automatic/brand/logo@2x.png" alt="CoverAutomatic Logo" width="331">
-</p>
+<h1 align="center">Shutter Matic</h1>
 
-<h1 align="center">CoverAutomatic</h1>
+<p align="center"><strong>Custom integration for Home Assistant - intelligent, automated control of covers (shutters, blinds, roller blinds).</strong></p>
 
-<p align="center"><strong>Custom HACS integration for Home Assistant - intelligent, automated control of covers (shutters, blinds, roller blinds).</strong></p>
+<p align="center">Derivato da <a href="https://github.com/crandler/CoverAutomatic">CoverAutomatic</a> di crandler, licenza MIT.</p>
 
 <p align="center">
-  <a href="https://github.com/hacs/integration"><img src="https://img.shields.io/badge/HACS-Default-41BDF5?logo=homeassistant&logoColor=white" alt="HACS Default"></a>
-  <a href="https://github.com/crandler/CoverAutomatic/releases/latest"><img src="https://img.shields.io/github/v/release/crandler/CoverAutomatic?label=Release" alt="Latest release"></a>
-  <a href="https://github.com/crandler/CoverAutomatic/actions/workflows/ci.yml"><img src="https://github.com/crandler/CoverAutomatic/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/crandler/CoverAutomatic" alt="License"></a>
+  <a href="https://github.com/gio-dot/shutter-matic/actions/workflows/ci.yml"><img src="https://github.com/gio-dot/shutter-matic/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/gio-dot/shutter-matic" alt="License"></a>
   <img src="https://img.shields.io/badge/Home%20Assistant-2026.3%2B-03a9f4?logo=homeassistant&logoColor=white" alt="Home Assistant 2026.3+">
 </p>
 
@@ -116,16 +112,16 @@ The integration ships with a custom sidebar panel that replaces the traditional 
 
 ### Method 1: HACS (Recommended)
 
-[![Open your Home Assistant instance and open this repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=crandler&repository=CoverAutomatic&category=integration)
+[![Open your Home Assistant instance and open this repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=gio-dot&repository=shutter-matic&category=integration)
 
-CoverAutomatic is listed in the HACS default store, no custom repository needed.
+Shutter Matic is not in the HACS default store: add it as a custom repository.
 
 #### Step 1: Install the Integration
 
 1. Navigate to **HACS** in the sidebar
-2. Search for **CoverAutomatic**
-3. Click on it and then click **Download**
-4. Select the latest version and confirm
+2. Open the three-dot menu > **Custom repositories**
+3. Add `https://github.com/gio-dot/shutter-matic` with type **Integration**
+4. Search for **Shutter Matic**, click **Download** and confirm
 
 #### Step 2: Restart Home Assistant
 
@@ -136,24 +132,37 @@ CoverAutomatic is listed in the HACS default store, no custom repository needed.
 
 1. Go to **Settings** > **Devices & Services**
 2. Click **+ Add Integration** (bottom right)
-3. Search for **CoverAutomatic**
+3. Search for **Shutter Matic**
 4. Confirm the setup (zero-config, no input needed)
-5. A new **CoverAutomatic** entry appears in the sidebar for full configuration
+5. A new **Shutter Matic** entry appears in the sidebar for full configuration
 
 ---
 
 ### Method 2: Manual Installation
 
 1. Download the latest release from GitHub
-2. Extract and copy the `custom_components/cover_automatic` folder to your Home Assistant `config/custom_components/` directory
+2. Extract and copy the `custom_components/shutter_matic` folder to your Home Assistant `config/custom_components/` directory
 3. Restart Home Assistant
 4. Add the integration via **Settings** > **Devices & Services** > **Add Integration**
 
 ---
 
+## Migrating from CoverAutomatic
+
+Shutter Matic uses its own domain (`shutter_matic`), so it does not read the data of CoverAutomatic automatically. Do not run both on the same covers.
+
+1. In the CoverAutomatic panel, go to **Settings** and export a backup (JSON).
+2. Remove the CoverAutomatic integration and uninstall it.
+3. Install and add Shutter Matic.
+4. In the Shutter Matic panel, go to **Settings** > **Import** and select the backup.
+
+The activity log is not part of the backup. Entities and services get new names (`shutter_matic.*`, `select.shutter_matic_scenario`), so update your automations and dashboards.
+
+---
+
 ## Configuration
 
-After installation, all configuration is done via the **CoverAutomatic** sidebar panel:
+After installation, all configuration is done via the **Shutter Matic** sidebar panel:
 
 1. **Covers** - Add cover entities to manage
 2. **Facades** - Define building facades by cardinal direction (with compass visualization)
@@ -196,7 +205,7 @@ For each facade:
 | `sensor.*_sun_exit` | Time when sun leaves facade today |
 
 Global:
-- `select.cover_automatic_scenario` - Active scenario selector
+- `select.shutter_matic_scenario` - Active scenario selector
 
 Note: The integration controls your original cover entities directly. No wrapper entities are created.
 
@@ -204,13 +213,13 @@ Note: The integration controls your original cover entities directly. No wrapper
 
 | Service | Description |
 |---------|-------------|
-| `cover_automatic.pause` | Pause automation for a cover |
-| `cover_automatic.resume` | Resume automation for a cover |
-| `cover_automatic.pause_all` | Pause all covers |
-| `cover_automatic.resume_all` | Resume all covers |
-| `cover_automatic.set_scenario` | Set active scenario |
-| `cover_automatic.export_config` | Export configuration to YAML |
-| `cover_automatic.import_config` | Import configuration from YAML |
+| `shutter_matic.pause` | Pause automation for a cover |
+| `shutter_matic.resume` | Resume automation for a cover |
+| `shutter_matic.pause_all` | Pause all covers |
+| `shutter_matic.resume_all` | Resume all covers |
+| `shutter_matic.set_scenario` | Set active scenario |
+| `shutter_matic.export_config` | Export configuration to YAML |
+| `shutter_matic.import_config` | Import configuration from YAML |
 
 ---
 
@@ -220,11 +229,11 @@ Most "bugs" turn out to be one of the safety mechanisms below doing its job. Ple
 
 ### Covers don't move right after a Home Assistant restart
 
-By design. After startup, CoverAutomatic waits **120 seconds** before applying any positions. This grace period prevents wrong movements while sensors are still reporting incomplete data (e.g. a Zigbee bridge that hasn't reconnected yet). Automation starts on the first scan after the grace period.
+By design. After startup, Shutter Matic waits **120 seconds** before applying any positions. This grace period prevents wrong movements while sensors are still reporting incomplete data (e.g. a Zigbee bridge that hasn't reconnected yet). Automation starts on the first scan after the grace period.
 
 ### A cover suddenly shows PAUSED
 
-CoverAutomatic detected a **manual override**: the cover was moved by something other than CoverAutomatic itself — a wall switch, a remote, another automation, or the HA UI. Automation for that cover pauses for the configured pause duration (global or per-cover) so your manual choice is respected, then resumes automatically. Resume earlier via the **X** button in the panel or the `cover_automatic.resume` service.
+Shutter Matic detected a **manual override**: the cover was moved by something other than Shutter Matic itself — a wall switch, a remote, another automation, or the HA UI. Automation for that cover pauses for the configured pause duration (global or per-cover) so your manual choice is respected, then resumes automatically. Resume earlier via the **X** button in the panel or the `shutter_matic.resume` service.
 
 ### A rule matches but the cover doesn't move
 
@@ -249,9 +258,9 @@ The panel JS is cache-busted per version, but some browsers hold on to it anyway
 
 ### Enable debug logging
 
-Settings → Devices & Services → **CoverAutomatic** → three-dot menu → **Enable debug logging**. Reproduce the issue, then disable debug logging the same way — Home Assistant offers the captured log as a download. Attach it to your bug report together with an export from `cover_automatic.export_config`.
+Settings → Devices & Services → **Shutter Matic** → three-dot menu → **Enable debug logging**. Reproduce the issue, then disable debug logging the same way — Home Assistant offers the captured log as a download. Attach it to your bug report together with an export from `shutter_matic.export_config`.
 
-Still stuck? [Open a bug report](https://github.com/crandler/CoverAutomatic/issues/new?template=bug_report.yml) — the form asks for everything needed to help you quickly.
+Still stuck? [Open a bug report](https://github.com/gio-dot/shutter-matic/issues/new?template=bug_report.yml) — the form asks for everything needed to help you quickly.
 
 ---
 
@@ -264,19 +273,17 @@ Still stuck? [Open a bug report](https://github.com/crandler/CoverAutomatic/issu
 
 ## Version
 
-1.63.14
+1.0.0 (based on CoverAutomatic 1.63.14)
 
 ## Changelog
 
-Full version history is maintained in [CHANGELOG.md](CHANGELOG.md), formatted per [Keep a Changelog](https://keepachangelog.com/).
-
-Latest release: [v1.63.14](https://github.com/crandler/CoverAutomatic/releases/tag/v1.63.14) (2026-12-02).
+Full version history is maintained in [CHANGELOG.md](CHANGELOG.md), formatted per [Keep a Changelog](https://keepachangelog.com/). Entries before 1.0.0 are the history of CoverAutomatic.
 
 ## License
 
 MIT License
 
-Copyright (c) 2026
+Copyright (c) 2026 Sven Eulberg
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -300,7 +307,9 @@ SOFTWARE.
 
 ## Author
 
-Private project by [@crandler](https://github.com/crandler)
+Private fork maintained by [@gio-dot](https://github.com/gio-dot).
+
+Derivato da [CoverAutomatic](https://github.com/crandler/CoverAutomatic) di crandler, licenza MIT.
 
 **This is not an official product. Use at your own risk.**
 

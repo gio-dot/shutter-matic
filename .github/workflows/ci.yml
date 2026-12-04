@@ -26,12 +26,12 @@ jobs:
       - name: Ruff check
         run: |
           source .venv/bin/activate
-          ruff check custom_components/cover_automatic/ tests/ --output-format=github
+          ruff check custom_components/shutter_matic/ tests/ --output-format=github
 
       - name: Ruff format
         run: |
           source .venv/bin/activate
-          ruff format --check custom_components/cover_automatic/ tests/
+          ruff format --check custom_components/shutter_matic/ tests/
 
   test:
     needs: lint
@@ -56,7 +56,7 @@ jobs:
       - name: Syntax check
         run: |
           source .venv/bin/activate
-          python -m py_compile custom_components/cover_automatic/*.py
+          python -m py_compile custom_components/shutter_matic/*.py
 
       - name: Run tests
         run: |

@@ -1,4 +1,4 @@
-"""Tests for CoverAutomatic config flow."""
+"""Tests for Shutter Matic config flow."""
 
 from __future__ import annotations
 
@@ -6,9 +6,9 @@ from unittest.mock import MagicMock, PropertyMock
 
 import pytest
 
-from custom_components.cover_automatic.config_flow import (
-    CoverAutomaticConfigFlow,
-    CoverAutomaticOptionsFlow,
+from custom_components.shutter_matic.config_flow import (
+    ShutterMaticConfigFlow,
+    ShutterMaticOptionsFlow,
 )
 
 
@@ -23,7 +23,7 @@ class TestConfigFlow:
     @pytest.mark.asyncio
     async def test_step_user_shows_form(self) -> None:
         """Test user step shows confirmation form when no input."""
-        flow = CoverAutomaticConfigFlow()
+        flow = ShutterMaticConfigFlow()
         flow.hass = MagicMock()
 
         result = await flow.async_step_user(None)
@@ -34,21 +34,21 @@ class TestConfigFlow:
     @pytest.mark.asyncio
     async def test_step_user_creates_entry(self) -> None:
         """Test user step creates entry with empty data on confirm."""
-        flow = CoverAutomaticConfigFlow()
+        flow = ShutterMaticConfigFlow()
         flow.hass = MagicMock()
         flow.async_create_entry = MagicMock(return_value={"type": "create_entry"})
 
         result = await flow.async_step_user({})
 
-        flow.async_create_entry.assert_called_once_with(title="CoverAutomatic", data={})
+        flow.async_create_entry.assert_called_once_with(title="Shutter Matic", data={})
         assert result["type"] == "create_entry"
 
     def test_async_get_options_flow_returns_correct_class(self) -> None:
-        """Test async_get_options_flow returns CoverAutomaticOptionsFlow."""
+        """Test async_get_options_flow returns ShutterMaticOptionsFlow."""
         mock_entry = MagicMock()
-        flow = CoverAutomaticConfigFlow.async_get_options_flow(mock_entry)
+        flow = ShutterMaticConfigFlow.async_get_options_flow(mock_entry)
 
-        assert isinstance(flow, CoverAutomaticOptionsFlow)
+        assert isinstance(flow, ShutterMaticOptionsFlow)
 
 
 # ---------------------------------------------------------------------------
@@ -60,9 +60,9 @@ class TestOptionsFlow:
     """Tests for the OptionsFlow (redirect to panel)."""
 
     @pytest.fixture
-    def options_flow(self) -> CoverAutomaticOptionsFlow:
+    def options_flow(self) -> ShutterMaticOptionsFlow:
         """Create OptionsFlow instance with mocked dependencies."""
-        flow = CoverAutomaticOptionsFlow()
+        flow = ShutterMaticOptionsFlow()
         flow.hass = MagicMock()
 
         mock_entry = MagicMock()
@@ -92,7 +92,7 @@ class TestOptionsFlow:
     @pytest.mark.asyncio
     async def test_init_preserves_empty_options(self) -> None:
         """Test init step works with empty options dict."""
-        flow = CoverAutomaticOptionsFlow()
+        flow = ShutterMaticOptionsFlow()
         flow.hass = MagicMock()
 
         mock_entry = MagicMock()

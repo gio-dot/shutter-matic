@@ -1,10 +1,10 @@
-"""Constants for CoverAutomatic integration."""
+"""Constants for Shutter Matic integration."""
 
 from typing import Final
 
 from homeassistant.components.cover import CoverEntityFeature
 
-DOMAIN: Final = "cover_automatic"
+DOMAIN: Final = "shutter_matic"
 
 # Defaults
 DEFAULT_SCAN_INTERVAL: Final = 60  # seconds

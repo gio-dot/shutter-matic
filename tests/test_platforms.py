@@ -1,4 +1,4 @@
-"""Tests for CoverAutomatic platform entities."""
+"""Tests for Shutter Matic platform entities."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.cover_automatic.models import CoverConfig, CoverStatus, Facade, Scenario
+from custom_components.shutter_matic.models import CoverConfig, CoverStatus, Facade, Scenario
 
 
 @pytest.fixture
@@ -45,7 +45,7 @@ class TestSwitchPlatform:
 
     def test_switch_entity_properties(self, mock_coordinator) -> None:
         """Test switch entity has correct properties."""
-        from custom_components.cover_automatic.switch import CoverAutomaticAutoSwitch
+        from custom_components.shutter_matic.switch import ShutterMaticAutoSwitch
 
         mock_cover = CoverConfig(
             entity_id="cover.living_room",
@@ -54,15 +54,15 @@ class TestSwitchPlatform:
         )
         mock_coordinator.storage.covers = {"cover.living_room": mock_cover}
 
-        switch = CoverAutomaticAutoSwitch(mock_coordinator, "cover.living_room", "Living Room")
+        switch = ShutterMaticAutoSwitch(mock_coordinator, "cover.living_room", "Living Room")
         switch.hass = MagicMock()
 
-        assert switch.unique_id == "cover_automatic_cover.living_room_auto"
+        assert switch.unique_id == "shutter_matic_cover.living_room_auto"
         assert switch.is_on is True
 
     def test_switch_is_off_when_disabled(self, mock_coordinator) -> None:
         """Test switch is off when auto_enabled is False."""
-        from custom_components.cover_automatic.switch import CoverAutomaticAutoSwitch
+        from custom_components.shutter_matic.switch import ShutterMaticAutoSwitch
 
         mock_cover = CoverConfig(
             entity_id="cover.test",
@@ -71,7 +71,7 @@ class TestSwitchPlatform:
         )
         mock_coordinator.storage.covers = {"cover.test": mock_cover}
 
-        switch = CoverAutomaticAutoSwitch(mock_coordinator, "cover.test", "Test")
+        switch = ShutterMaticAutoSwitch(mock_coordinator, "cover.test", "Test")
         switch.hass = MagicMock()
 
         assert switch.is_on is False
@@ -79,7 +79,7 @@ class TestSwitchPlatform:
     @pytest.mark.asyncio
     async def test_turn_on_enables_automation(self, mock_coordinator) -> None:
         """Test turning on enables automation."""
-        from custom_components.cover_automatic.switch import CoverAutomaticAutoSwitch
+        from custom_components.shutter_matic.switch import ShutterMaticAutoSwitch
 
         mock_cover = CoverConfig(
             entity_id="cover.test",
@@ -88,7 +88,7 @@ class TestSwitchPlatform:
         )
         mock_coordinator.storage.covers = {"cover.test": mock_cover}
 
-        switch = CoverAutomaticAutoSwitch(mock_coordinator, "cover.test", "Test")
+        switch = ShutterMaticAutoSwitch(mock_coordinator, "cover.test", "Test")
         switch.hass = MagicMock()
         switch.async_write_ha_state = MagicMock()
 
@@ -101,7 +101,7 @@ class TestSwitchPlatform:
     @pytest.mark.asyncio
     async def test_turn_off_disables_automation(self, mock_coordinator) -> None:
         """Test turning off disables automation."""
-        from custom_components.cover_automatic.switch import CoverAutomaticAutoSwitch
+        from custom_components.shutter_matic.switch import ShutterMaticAutoSwitch
 
         mock_cover = CoverConfig(
             entity_id="cover.test",
@@ -110,7 +110,7 @@ class TestSwitchPlatform:
         )
         mock_coordinator.storage.covers = {"cover.test": mock_cover}
 
-        switch = CoverAutomaticAutoSwitch(mock_coordinator, "cover.test", "Test")
+        switch = ShutterMaticAutoSwitch(mock_coordinator, "cover.test", "Test")
         switch.hass = MagicMock()
         switch.async_write_ha_state = MagicMock()
 
@@ -125,18 +125,18 @@ class TestSensorPlatform:
 
     def test_status_sensor_value(self, mock_coordinator) -> None:
         """Test status sensor returns correct value."""
-        from custom_components.cover_automatic.sensor import CoverAutomaticStatusSensor
+        from custom_components.shutter_matic.sensor import ShutterMaticStatusSensor
 
         mock_coordinator.get_cover_status.return_value = CoverStatus.PAUSED
 
-        sensor = CoverAutomaticStatusSensor(mock_coordinator, "cover.test", "Test")
+        sensor = ShutterMaticStatusSensor(mock_coordinator, "cover.test", "Test")
         sensor.hass = MagicMock()
 
         assert sensor.native_value == "paused"
 
     def test_status_sensor_exposes_winning_rule(self, mock_coordinator) -> None:
         """Winning rule and target are attributes, usable in automations."""
-        from custom_components.cover_automatic.sensor import CoverAutomaticStatusSensor
+        from custom_components.shutter_matic.sensor import ShutterMaticStatusSensor
 
         mock_coordinator.get_live_cover = MagicMock(
             return_value={
@@ -147,7 +147,7 @@ class TestSensorPlatform:
             }
         )
 
-        sensor = CoverAutomaticStatusSensor(mock_coordinator, "cover.test", "Test")
+        sensor = ShutterMaticStatusSensor(mock_coordinator, "cover.test", "Test")
         sensor.hass = MagicMock()
 
         assert sensor.extra_state_attributes == {
@@ -159,11 +159,11 @@ class TestSensorPlatform:
 
     def test_status_sensor_attributes_without_rule(self, mock_coordinator) -> None:
         """No winning rule (paused, manual, before first refresh) yields None values."""
-        from custom_components.cover_automatic.sensor import CoverAutomaticStatusSensor
+        from custom_components.shutter_matic.sensor import ShutterMaticStatusSensor
 
         mock_coordinator.get_live_cover = MagicMock(return_value=None)
 
-        sensor = CoverAutomaticStatusSensor(mock_coordinator, "cover.test", "Test")
+        sensor = ShutterMaticStatusSensor(mock_coordinator, "cover.test", "Test")
         sensor.hass = MagicMock()
 
         assert sensor.extra_state_attributes == {
@@ -174,75 +174,75 @@ class TestSensorPlatform:
 
     def test_status_sensor_icon_auto(self, mock_coordinator) -> None:
         """Test status sensor icon for AUTO status."""
-        from custom_components.cover_automatic.sensor import CoverAutomaticStatusSensor
+        from custom_components.shutter_matic.sensor import ShutterMaticStatusSensor
 
         mock_coordinator.get_cover_status.return_value = CoverStatus.AUTO
 
-        sensor = CoverAutomaticStatusSensor(mock_coordinator, "cover.test", "Test")
+        sensor = ShutterMaticStatusSensor(mock_coordinator, "cover.test", "Test")
         sensor.hass = MagicMock()
 
         assert sensor.icon == "mdi:robot"
 
     def test_status_sensor_icon_paused(self, mock_coordinator) -> None:
         """Test status sensor icon for PAUSED status."""
-        from custom_components.cover_automatic.sensor import CoverAutomaticStatusSensor
+        from custom_components.shutter_matic.sensor import ShutterMaticStatusSensor
 
         mock_coordinator.get_cover_status.return_value = CoverStatus.PAUSED
 
-        sensor = CoverAutomaticStatusSensor(mock_coordinator, "cover.test", "Test")
+        sensor = ShutterMaticStatusSensor(mock_coordinator, "cover.test", "Test")
         sensor.hass = MagicMock()
 
         assert sensor.icon == "mdi:pause-circle"
 
     def test_status_sensor_icon_locked(self, mock_coordinator) -> None:
         """Test status sensor icon for LOCKED status."""
-        from custom_components.cover_automatic.sensor import CoverAutomaticStatusSensor
+        from custom_components.shutter_matic.sensor import ShutterMaticStatusSensor
 
         mock_coordinator.get_cover_status.return_value = CoverStatus.LOCKED
 
-        sensor = CoverAutomaticStatusSensor(mock_coordinator, "cover.test", "Test")
+        sensor = ShutterMaticStatusSensor(mock_coordinator, "cover.test", "Test")
         sensor.hass = MagicMock()
 
         assert sensor.icon == "mdi:lock"
 
     def test_status_sensor_icon_manual(self, mock_coordinator) -> None:
         """Test status sensor icon for MANUAL status."""
-        from custom_components.cover_automatic.sensor import CoverAutomaticStatusSensor
+        from custom_components.shutter_matic.sensor import ShutterMaticStatusSensor
 
         mock_coordinator.get_cover_status.return_value = CoverStatus.MANUAL
 
-        sensor = CoverAutomaticStatusSensor(mock_coordinator, "cover.test", "Test")
+        sensor = ShutterMaticStatusSensor(mock_coordinator, "cover.test", "Test")
         sensor.hass = MagicMock()
 
         assert sensor.icon == "mdi:hand-back-right"
 
     def test_status_sensor_icon_venting(self, mock_coordinator) -> None:
         """Test status sensor icon for VENTING status (regression: not help-circle)."""
-        from custom_components.cover_automatic.sensor import CoverAutomaticStatusSensor
+        from custom_components.shutter_matic.sensor import ShutterMaticStatusSensor
 
         mock_coordinator.get_cover_status.return_value = CoverStatus.VENTING
 
-        sensor = CoverAutomaticStatusSensor(mock_coordinator, "cover.test", "Test")
+        sensor = ShutterMaticStatusSensor(mock_coordinator, "cover.test", "Test")
         sensor.hass = MagicMock()
 
         assert sensor.icon == "mdi:window-open-variant"
 
     def test_status_sensor_icon_wind_protected(self, mock_coordinator) -> None:
         """Test status sensor icon for WIND_PROTECTED status (regression: not help-circle)."""
-        from custom_components.cover_automatic.sensor import CoverAutomaticStatusSensor
+        from custom_components.shutter_matic.sensor import ShutterMaticStatusSensor
 
         mock_coordinator.get_cover_status.return_value = CoverStatus.WIND_PROTECTED
 
-        sensor = CoverAutomaticStatusSensor(mock_coordinator, "cover.test", "Test")
+        sensor = ShutterMaticStatusSensor(mock_coordinator, "cover.test", "Test")
         sensor.hass = MagicMock()
 
         assert sensor.icon == "mdi:weather-windy"
 
     def test_status_sensor_all_statuses_have_icons(self, mock_coordinator) -> None:
         """Every CoverStatus must map to a real icon, never the help-circle fallback."""
-        from custom_components.cover_automatic.sensor import CoverAutomaticStatusSensor
+        from custom_components.shutter_matic.sensor import ShutterMaticStatusSensor
 
-        sensor = CoverAutomaticStatusSensor(mock_coordinator, "cover.test", "Test")
+        sensor = ShutterMaticStatusSensor(mock_coordinator, "cover.test", "Test")
         sensor.hass = MagicMock()
         for status in CoverStatus:
             mock_coordinator.get_cover_status.return_value = status
@@ -250,7 +250,7 @@ class TestSensorPlatform:
 
     def test_facade_sun_sensor_on(self, mock_coordinator) -> None:
         """Test facade sun sensor when sun is on facade."""
-        from custom_components.cover_automatic.sensor import FacadeSunSensor
+        from custom_components.shutter_matic.sensor import FacadeSunSensor
 
         mock_coordinator.data = {"facades": {"south": {"sun_on_facade": True}}}
 
@@ -262,7 +262,7 @@ class TestSensorPlatform:
 
     def test_facade_sun_sensor_off(self, mock_coordinator) -> None:
         """Test facade sun sensor when sun is not on facade."""
-        from custom_components.cover_automatic.sensor import FacadeSunSensor
+        from custom_components.shutter_matic.sensor import FacadeSunSensor
 
         mock_coordinator.data = {"facades": {"south": {"sun_on_facade": False}}}
 
@@ -274,7 +274,7 @@ class TestSensorPlatform:
 
     def test_facade_sun_entry_sensor(self, mock_coordinator, mock_hass) -> None:
         """Test facade sun entry time sensor."""
-        from custom_components.cover_automatic.sensor import FacadeSunTimeSensor
+        from custom_components.shutter_matic.sensor import FacadeSunTimeSensor
 
         mock_facade = Facade(
             id="south",
@@ -289,7 +289,7 @@ class TestSensorPlatform:
         sensor.hass = mock_hass
 
         with patch(
-            "custom_components.cover_automatic.sensor.get_facade_sun_times",
+            "custom_components.shutter_matic.sensor.get_facade_sun_times",
             return_value=("10:30", "16:45"),
         ):
             assert sensor.native_value == "10:30"
@@ -297,7 +297,7 @@ class TestSensorPlatform:
 
     def test_facade_sun_exit_sensor(self, mock_coordinator, mock_hass) -> None:
         """Test facade sun exit time sensor."""
-        from custom_components.cover_automatic.sensor import FacadeSunTimeSensor
+        from custom_components.shutter_matic.sensor import FacadeSunTimeSensor
 
         mock_facade = Facade(
             id="south",
@@ -312,7 +312,7 @@ class TestSensorPlatform:
         sensor.hass = mock_hass
 
         with patch(
-            "custom_components.cover_automatic.sensor.get_facade_sun_times",
+            "custom_components.shutter_matic.sensor.get_facade_sun_times",
             return_value=("10:30", "16:45"),
         ):
             assert sensor.native_value == "16:45"
@@ -324,7 +324,7 @@ class TestSelectPlatform:
 
     def test_scenario_select_options(self, mock_coordinator) -> None:
         """Test scenario select returns available options."""
-        from custom_components.cover_automatic.select import ScenarioSelect
+        from custom_components.shutter_matic.select import ScenarioSelect
 
         mock_coordinator.storage.scenarios = {
             "everyday": Scenario(id="everyday", name="Everyday"),
@@ -342,8 +342,8 @@ class TestSelectPlatform:
 
     def test_scenario_select_current_option(self, mock_coordinator) -> None:
         """Test scenario select returns current active scenario."""
-        from custom_components.cover_automatic.models import Scenario
-        from custom_components.cover_automatic.select import ScenarioSelect
+        from custom_components.shutter_matic.models import Scenario
+        from custom_components.shutter_matic.select import ScenarioSelect
 
         mock_coordinator.storage.active_scenario = "summer"
         mock_coordinator.storage.scenarios = {
@@ -359,7 +359,7 @@ class TestSelectPlatform:
     @pytest.mark.asyncio
     async def test_scenario_select_changes_scenario(self, mock_coordinator) -> None:
         """Test selecting a scenario changes active scenario."""
-        from custom_components.cover_automatic.select import ScenarioSelect
+        from custom_components.shutter_matic.select import ScenarioSelect
 
         mock_coordinator.storage.active_scenario = "everyday"
         mock_coordinator.storage.scenarios = {
@@ -380,7 +380,7 @@ class TestSelectPlatform:
     @pytest.mark.asyncio
     async def test_scenario_select_rejects_invalid(self, mock_coordinator) -> None:
         """Test selecting an invalid scenario is rejected."""
-        from custom_components.cover_automatic.select import ScenarioSelect
+        from custom_components.shutter_matic.select import ScenarioSelect
 
         mock_coordinator.storage.active_scenario = "everyday"
         mock_coordinator.storage.scenarios = {
@@ -402,7 +402,7 @@ class TestSelectCurrentOptionFallback:
 
     def test_current_option_fallback_when_active_not_in_options(self, mock_coordinator) -> None:
         """Test current_option falls back to first available when active_scenario is not in options."""
-        from custom_components.cover_automatic.select import ScenarioSelect
+        from custom_components.shutter_matic.select import ScenarioSelect
 
         mock_coordinator.storage.active_scenario = "deleted_scenario"
         mock_coordinator.storage.scenarios = {
@@ -420,7 +420,7 @@ class TestSelectCurrentOptionFallback:
 
     def test_options_empty_returns_everyday_fallback(self, mock_coordinator) -> None:
         """Test options returns ['everyday'] and current_option returns 'everyday' when no scenarios exist."""
-        from custom_components.cover_automatic.select import ScenarioSelect
+        from custom_components.shutter_matic.select import ScenarioSelect
 
         mock_coordinator.storage.scenarios = {}
         mock_coordinator.storage.active_scenario = None
@@ -437,7 +437,7 @@ class TestFacadeSunSensorUnknown:
 
     def test_facade_sun_sensor_unknown_when_no_data(self, mock_coordinator) -> None:
         """Test facade sun sensor returns None when coordinator.data is None."""
-        from custom_components.cover_automatic.sensor import FacadeSunSensor
+        from custom_components.shutter_matic.sensor import FacadeSunSensor
 
         mock_coordinator.data = None
 
@@ -448,7 +448,7 @@ class TestFacadeSunSensorUnknown:
 
     def test_facade_sun_sensor_unknown_when_facade_missing(self, mock_coordinator) -> None:
         """Test facade sun sensor returns None when facade_id is absent from data."""
-        from custom_components.cover_automatic.sensor import FacadeSunSensor
+        from custom_components.shutter_matic.sensor import FacadeSunSensor
 
         mock_coordinator.data = {"facades": {"north": {"sun_on_facade": True}}}
 
@@ -463,7 +463,7 @@ class TestFacadeSunTimeSensorExceptions:
 
     def test_sun_entry_sensor_returns_none_on_exception(self, mock_coordinator, mock_hass) -> None:
         """Test sun entry sensor returns None when get_facade_sun_times raises."""
-        from custom_components.cover_automatic.sensor import FacadeSunTimeSensor
+        from custom_components.shutter_matic.sensor import FacadeSunTimeSensor
 
         mock_facade = Facade(
             id="south",
@@ -478,14 +478,14 @@ class TestFacadeSunTimeSensorExceptions:
         sensor.hass = mock_hass
 
         with patch(
-            "custom_components.cover_automatic.sensor.get_facade_sun_times",
+            "custom_components.shutter_matic.sensor.get_facade_sun_times",
             side_effect=RuntimeError("test error"),
         ):
             assert sensor.native_value is None
 
     def test_sun_exit_sensor_returns_none_on_exception(self, mock_coordinator, mock_hass) -> None:
         """Test sun exit sensor returns None when get_facade_sun_times raises."""
-        from custom_components.cover_automatic.sensor import FacadeSunTimeSensor
+        from custom_components.shutter_matic.sensor import FacadeSunTimeSensor
 
         mock_facade = Facade(
             id="south",
@@ -500,14 +500,14 @@ class TestFacadeSunTimeSensorExceptions:
         sensor.hass = mock_hass
 
         with patch(
-            "custom_components.cover_automatic.sensor.get_facade_sun_times",
+            "custom_components.shutter_matic.sensor.get_facade_sun_times",
             side_effect=RuntimeError("test error"),
         ):
             assert sensor.native_value is None
 
     def test_sun_entry_sensor_returns_none_when_facade_missing(self, mock_coordinator, mock_hass) -> None:
         """Test sun entry sensor returns None when facade is not in storage."""
-        from custom_components.cover_automatic.sensor import FacadeSunTimeSensor
+        from custom_components.shutter_matic.sensor import FacadeSunTimeSensor
 
         mock_coordinator.storage.facades = {}
 
@@ -518,7 +518,7 @@ class TestFacadeSunTimeSensorExceptions:
 
     def test_sun_exit_sensor_returns_none_when_facade_missing(self, mock_coordinator, mock_hass) -> None:
         """Test sun exit sensor returns None when facade is not in storage."""
-        from custom_components.cover_automatic.sensor import FacadeSunTimeSensor
+        from custom_components.shutter_matic.sensor import FacadeSunTimeSensor
 
         mock_coordinator.storage.facades = {}
 

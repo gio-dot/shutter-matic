@@ -1,4 +1,4 @@
-"""Rule evaluation engine for CoverAutomatic."""
+"""Rule evaluation engine for Shutter Matic."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from .sun import get_sun_position, get_sunrise_time, get_sunset_time, is_sun_on_
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
 
-    from .storage import CoverAutomaticStorage
+    from .storage import ShutterMaticStorage
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -42,7 +42,7 @@ _CONTEXT_DEPENDENT_TYPES: frozenset = frozenset({ConditionType.SUN_ON_FACADE, Co
 class RuleEngine:
     """Evaluate rules and determine cover positions."""
 
-    def __init__(self, hass: HomeAssistant, storage: CoverAutomaticStorage) -> None:
+    def __init__(self, hass: HomeAssistant, storage: ShutterMaticStorage) -> None:
         """Initialize rule engine."""
         self.hass = hass
         self.storage = storage

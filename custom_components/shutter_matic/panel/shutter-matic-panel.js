@@ -1,5 +1,5 @@
 /**
- * CoverAutomatic Config Panel
+ * Shutter Matic Config Panel
  * Home Assistant custom panel for intelligent cover/shutter automation.
  * Vanilla web component with Shadow DOM -- no external dependencies.
  */
@@ -31,7 +31,7 @@ const SCENARIO_ICON_CHOICES = [
  * ============================================================ */
 const I18N = {
   en: {
-    title: "CoverAutomatic",
+    title: "Shutter Matic",
     version_link_title: "Open release notes on GitHub",
     update_badge_title: "Update available - open release notes on GitHub",
     tabs: { covers: "Covers", facades: "Facades", rules: "Rules", scenarios: "Scenarios", settings: "Settings", log: "Log" },
@@ -308,7 +308,7 @@ const I18N = {
     settings_export_error: "Export failed",
   },
   de: {
-    title: "CoverAutomatic",
+    title: "Shutter Matic",
     version_link_title: "Release Notes auf GitHub öffnen",
     update_badge_title: "Update verfügbar – Release Notes auf GitHub öffnen",
     tabs: { covers: "Behänge", facades: "Fassaden", rules: "Regeln", scenarios: "Szenarien", settings: "Einstellungen", log: "Protokoll" },
@@ -578,7 +578,7 @@ const I18N = {
     settings_export_error: "Export fehlgeschlagen",
   },
   fr: {
-    title: "CoverAutomatic",
+    title: "Shutter Matic",
     version_link_title: "Ouvrir les notes de version sur GitHub",
     update_badge_title: "Mise à jour disponible – ouvrir les notes de version sur GitHub",
     tabs: { covers: "Volets", facades: "Façades", rules: "Règles", scenarios: "Scénarios", settings: "Paramètres", log: "Journal" },
@@ -2585,7 +2585,7 @@ const PANEL_STYLES = `
 /* ============================================================
  * Main panel component
  * ============================================================ */
-class CoverAutomaticPanel extends HTMLElement {
+class ShutterMaticPanel extends HTMLElement {
   constructor() {
     super();
     this._initialized = false;
@@ -2710,10 +2710,10 @@ class CoverAutomaticPanel extends HTMLElement {
         this._eventDebounce = null;
         this._refreshLiveCovers();
       }, 500);
-    }, "cover_automatic_updated").then((unsub) => {
+    }, "shutter_matic_updated").then((unsub) => {
       this._eventUnsub = unsub;
     }).catch((err) => {
-      console.warn("CoverAutomatic: failed to subscribe to update events", err);
+      console.warn("Shutter Matic: failed to subscribe to update events", err);
     });
   }
 
@@ -2736,7 +2736,7 @@ class CoverAutomaticPanel extends HTMLElement {
       const result = await this._hass.callWS(msg);
       return result;
     } catch (err) {
-      console.error("CoverAutomatic WS error:", type, err);
+      console.error("Shutter Matic WS error:", type, err);
       throw err;
     }
   }
@@ -2745,7 +2745,7 @@ class CoverAutomaticPanel extends HTMLElement {
     this._error = null;
     this._render();
     try {
-      this._config = await this._ws("cover_automatic/config");
+      this._config = await this._ws("shutter_matic/config");
       if (this._activeTab === "covers") this._startLiveRefresh();
       this._render();
       this._checkForUpdate();
@@ -2759,7 +2759,7 @@ class CoverAutomaticPanel extends HTMLElement {
     if (!this._config || !this._config.version) return;
     if (this._config.settings && this._config.settings.update_check_enabled === false) return;
     try {
-      const resp = await fetch("https://api.github.com/repos/crandler/CoverAutomatic/releases/latest", { headers: { Accept: "application/vnd.github.v3+json" } });
+      const resp = await fetch("https://api.github.com/repos/gio-dot/shutter-matic/releases/latest", { headers: { Accept: "application/vnd.github.v3+json" } });
       if (!resp.ok) return;
       const data = await resp.json();
       const latest = (data.tag_name || "").replace(/^v/, "");
@@ -2783,7 +2783,7 @@ class CoverAutomaticPanel extends HTMLElement {
     try {
       const data = { entity_id: entityId };
       data[field] = value;
-      const result = await this._ws("cover_automatic/cover/update", data);
+      const result = await this._ws("shutter_matic/cover/update", data);
       this._updateConfigFromResult(result);
     } catch (e) {
       console.error("Save error:", e);
@@ -2939,10 +2939,10 @@ class CoverAutomaticPanel extends HTMLElement {
     if (this._latestVersion) {
       const v = this._esc(version);
       const latest = this._esc(this._latestVersion);
-      html += ' <a class="update-badge" href="https://github.com/crandler/CoverAutomatic/releases/tag/v' + latest + '" target="_blank" rel="noopener noreferrer" title="' + this._t("update_badge_title") + '">v' + v + ' → v' + latest + '</a>';
+      html += ' <a class="update-badge" href="https://github.com/gio-dot/shutter-matic/releases/tag/v' + latest + '" target="_blank" rel="noopener noreferrer" title="' + this._t("update_badge_title") + '">v' + v + ' → v' + latest + '</a>';
     } else if (version) {
       const v = this._esc(version);
-      html += ' <a class="version-info" href="https://github.com/crandler/CoverAutomatic/releases/tag/v' + v + '" target="_blank" rel="noopener noreferrer" title="' + this._t("version_link_title") + '">v' + v + '</a>';
+      html += ' <a class="version-info" href="https://github.com/gio-dot/shutter-matic/releases/tag/v' + v + '" target="_blank" rel="noopener noreferrer" title="' + this._t("version_link_title") + '">v' + v + '</a>';
     }
     html += '</div><div class="header-right">';
     html += this._renderInfoBarInline();
@@ -4491,7 +4491,7 @@ class CoverAutomaticPanel extends HTMLElement {
 
   async _loadLog() {
     try {
-      const result = await this._ws("cover_automatic/log");
+      const result = await this._ws("shutter_matic/log");
       this._logEntries = result.entries || [];
     } catch (e) {
       this._logEntries = [];
@@ -4656,7 +4656,7 @@ class CoverAutomaticPanel extends HTMLElement {
       return;
     }
     try {
-      const result = await this._ws("cover_automatic/config");
+      const result = await this._ws("shutter_matic/config");
       if (result) {
         if (result.live_covers) this._config.live_covers = result.live_covers;
         if (result.live_facades) this._config.live_facades = result.live_facades;
@@ -4691,7 +4691,7 @@ class CoverAutomaticPanel extends HTMLElement {
     const conditions = rule.conditions.map(c => ({ type: c.type, params: c.params || {} }));
     let result;
     try {
-      result = await this._ws("cover_automatic/rule/preview_conditions", { conditions });
+      result = await this._ws("shutter_matic/rule/preview_conditions", { conditions });
     } catch (e) { return; }
     // The editor may have collapsed or switched tabs during the await.
     if (!result || !Array.isArray(result.results) || this._activeTab !== "rules" || !this._expandedRule) return;
@@ -4996,7 +4996,7 @@ class CoverAutomaticPanel extends HTMLElement {
         break;
       case "log-clear":
         this._showConfirm(this._t("log_clear_confirm"), async () => {
-          await this._ws("cover_automatic/log/clear");
+          await this._ws("shutter_matic/log/clear");
           this._logEntries = [];
           this._render();
         });
@@ -5182,7 +5182,7 @@ class CoverAutomaticPanel extends HTMLElement {
         ids.splice(fromIdx, 1);
         ids.splice(toIdx, 0, draggedId);
         try {
-          const result = await this._ws("cover_automatic/rule/reorder", { rule_ids: ids });
+          const result = await this._ws("shutter_matic/rule/reorder", { rule_ids: ids });
           this._updateConfigFromResult(result);
         } catch (err) { console.error(err); }
       }
@@ -5265,7 +5265,7 @@ class CoverAutomaticPanel extends HTMLElement {
   /* ---------- Action handlers ---------- */
   async _onCoverResume(entityId) {
     try {
-      const result = await this._ws("cover_automatic/cover/resume", { entity_id: entityId });
+      const result = await this._ws("shutter_matic/cover/resume", { entity_id: entityId });
       this._updateConfigFromResult(result);
     } catch (e) { console.error(e); }
   }
@@ -5276,7 +5276,7 @@ class CoverAutomaticPanel extends HTMLElement {
     const ids = Array.from(select.selectedOptions).map(o => o.value);
     if (ids.length === 0) return;
     try {
-      const result = await this._ws("cover_automatic/cover/add", { entity_ids: ids });
+      const result = await this._ws("shutter_matic/cover/add", { entity_ids: ids });
       this._addingCover = false;
       this._updateConfigFromResult(result);
       this._showToast();
@@ -5286,7 +5286,7 @@ class CoverAutomaticPanel extends HTMLElement {
   _onCoverDelete(entityId) {
     this._showConfirm(this._t("confirm_delete"), async () => {
       try {
-        const result = await this._ws("cover_automatic/cover/delete", { entity_id: entityId });
+        const result = await this._ws("shutter_matic/cover/delete", { entity_id: entityId });
         if (this._selectedCover === entityId) { this._selectedCover = null; this._slideOpen = false; }
         this._updateConfigFromResult(result);
       } catch (e) { console.error(e); }
@@ -5305,7 +5305,7 @@ class CoverAutomaticPanel extends HTMLElement {
     const coverIds = [];
     form.querySelectorAll('[data-action="facade-cover-toggle"].selected').forEach(b => coverIds.push(b.dataset.cover));
     try {
-      const result = await this._ws("cover_automatic/facade/add", {
+      const result = await this._ws("shutter_matic/facade/add", {
         name: name.trim(), direction, azimuth_start: azStart, azimuth_end: azEnd, min_elevation: minElev, cover_ids: coverIds
       });
       this._addingFacade = false;
@@ -5326,7 +5326,7 @@ class CoverAutomaticPanel extends HTMLElement {
     const coverIds = [];
     form.querySelectorAll('[data-action="facade-cover-toggle"].selected').forEach(b => coverIds.push(b.dataset.cover));
     try {
-      const result = await this._ws("cover_automatic/facade/update", {
+      const result = await this._ws("shutter_matic/facade/update", {
         facade_id: facadeId, name: name.trim(), direction, azimuth_start: azStart, azimuth_end: azEnd, min_elevation: minElev, cover_ids: coverIds
       });
       this._editingFacade = null;
@@ -5337,7 +5337,7 @@ class CoverAutomaticPanel extends HTMLElement {
   _onFacadeDelete(facadeId) {
     this._showConfirm(this._t("confirm_delete"), async () => {
       try {
-        const result = await this._ws("cover_automatic/facade/delete", { facade_id: facadeId });
+        const result = await this._ws("shutter_matic/facade/delete", { facade_id: facadeId });
         this._updateConfigFromResult(result);
       } catch (e) { console.error(e); }
     });
@@ -5345,7 +5345,7 @@ class CoverAutomaticPanel extends HTMLElement {
 
   async _onRuleToggleEnabled(ruleId, checked) {
     try {
-      const result = await this._ws("cover_automatic/rule/update", { rule_id: ruleId, enabled: checked });
+      const result = await this._ws("shutter_matic/rule/update", { rule_id: ruleId, enabled: checked });
       this._updateConfigFromResult(result);
     } catch (e) { console.error(e); }
   }
@@ -5355,7 +5355,7 @@ class CoverAutomaticPanel extends HTMLElement {
     if (!rule) return;
     const before = new Set(Object.keys(this._config.rules || {}));
     try {
-      const result = await this._ws("cover_automatic/rule/duplicate", {
+      const result = await this._ws("shutter_matic/rule/duplicate", {
         rule_id: ruleId,
         name: `${rule.name} ${this._t("rule_copy_suffix")}`,
       });
@@ -5385,7 +5385,7 @@ class CoverAutomaticPanel extends HTMLElement {
   _onRuleDelete(ruleId) {
     this._showConfirm(this._t("confirm_delete"), async () => {
       try {
-        const result = await this._ws("cover_automatic/rule/delete", { rule_id: ruleId });
+        const result = await this._ws("shutter_matic/rule/delete", { rule_id: ruleId });
         this._expandedRule = null;
         this._updateConfigFromResult(result);
       } catch (e) { console.error(e); }
@@ -5396,7 +5396,7 @@ class CoverAutomaticPanel extends HTMLElement {
     const data = this._collectRuleEditorData(this.shadowRoot, ruleId);
     if (!data) return;
     try {
-      const result = await this._ws("cover_automatic/rule/update", data);
+      const result = await this._ws("shutter_matic/rule/update", data);
       this._updateConfigFromResult(result);
     } catch (e) { console.error(e); }
   }
@@ -5413,7 +5413,7 @@ class CoverAutomaticPanel extends HTMLElement {
     const data = this._collectRuleEditorData(this.shadowRoot, ruleId, nextConditions);
     if (data) {
       try {
-        const result = await this._ws("cover_automatic/rule/update", data);
+        const result = await this._ws("shutter_matic/rule/update", data);
         this._updateConfigFromResult(result);
         this._refreshCondPreview();
       } catch (e) { console.error(e); }
@@ -5432,7 +5432,7 @@ class CoverAutomaticPanel extends HTMLElement {
     const data = this._collectRuleEditorData(this.shadowRoot, ruleId, nextConditions);
     if (data) {
       try {
-        const result = await this._ws("cover_automatic/rule/update", data);
+        const result = await this._ws("shutter_matic/rule/update", data);
         this._updateConfigFromResult(result);
         this._refreshCondPreview();
       } catch (e) { console.error(e); }
@@ -5451,7 +5451,7 @@ class CoverAutomaticPanel extends HTMLElement {
     try {
       const data = { name: name.trim(), target_position: tp };
       if (ttp !== null) data.target_tilt_position = ttp;
-      const result = await this._ws("cover_automatic/rule/add", data);
+      const result = await this._ws("shutter_matic/rule/add", data);
       this._addingRule = false;
       this._updateConfigFromResult(result);
     } catch (e) { console.error(e); }
@@ -5512,7 +5512,7 @@ class CoverAutomaticPanel extends HTMLElement {
 
   async _onScenarioActivate(scenarioId) {
     try {
-      const result = await this._ws("cover_automatic/scenario/update", { scenario_id: scenarioId, activate: true });
+      const result = await this._ws("shutter_matic/scenario/update", { scenario_id: scenarioId, activate: true });
       this._updateConfigFromResult(result);
     } catch (e) { console.error(e); }
   }
@@ -5527,7 +5527,7 @@ class CoverAutomaticPanel extends HTMLElement {
       if (!disabled.includes(ruleId)) disabled.push(ruleId);
     }
     try {
-      const result = await this._ws("cover_automatic/scenario/update", { scenario_id: scenarioId, rules_disabled: disabled });
+      const result = await this._ws("shutter_matic/scenario/update", { scenario_id: scenarioId, rules_disabled: disabled });
       this._updateConfigFromResult(result);
     } catch (e) { console.error(e); }
   }
@@ -5559,7 +5559,7 @@ class CoverAutomaticPanel extends HTMLElement {
     if (!name.trim()) return;
     const icon = this._readScenarioIcon(form, "mdi:home");
     try {
-      const result = await this._ws("cover_automatic/scenario/add", { name: name.trim(), icon: icon });
+      const result = await this._ws("shutter_matic/scenario/add", { name: name.trim(), icon: icon });
       this._addingScenario = false;
       this._updateConfigFromResult(result);
     } catch (e) { console.error(e); }
@@ -5573,7 +5573,7 @@ class CoverAutomaticPanel extends HTMLElement {
     if (!name.trim()) return;
     const icon = this._readScenarioIcon(form, "mdi:home");
     try {
-      const result = await this._ws("cover_automatic/scenario/update", { scenario_id: scenarioId, name: name.trim(), icon: icon });
+      const result = await this._ws("shutter_matic/scenario/update", { scenario_id: scenarioId, name: name.trim(), icon: icon });
       this._editingScenario = null;
       this._updateConfigFromResult(result);
     } catch (e) { console.error(e); }
@@ -5582,7 +5582,7 @@ class CoverAutomaticPanel extends HTMLElement {
   _onScenarioDelete(scenarioId) {
     this._showConfirm(this._t("confirm_delete"), async () => {
       try {
-        const result = await this._ws("cover_automatic/scenario/delete", { scenario_id: scenarioId });
+        const result = await this._ws("shutter_matic/scenario/delete", { scenario_id: scenarioId });
         this._updateConfigFromResult(result);
       } catch (e) { console.error(e); }
     });
@@ -5590,7 +5590,7 @@ class CoverAutomaticPanel extends HTMLElement {
 
   async _onMasterToggle(checked) {
     try {
-      const result = await this._ws("cover_automatic/settings/update", { enabled: checked });
+      const result = await this._ws("shutter_matic/settings/update", { enabled: checked });
       this._updateConfigFromResult(result);
     } catch (e) { console.error(e); }
   }
@@ -5620,20 +5620,20 @@ class CoverAutomaticPanel extends HTMLElement {
       return;
     }
     try {
-      const result = await this._ws("cover_automatic/settings/update", data);
+      const result = await this._ws("shutter_matic/settings/update", data);
       this._updateConfigFromResult(result);
     } catch (e) { console.error(e); }
   }
 
   async _onBackupExport() {
     try {
-      const result = await this._ws("cover_automatic/export", {});
+      const result = await this._ws("shutter_matic/export", {});
       const json = JSON.stringify(result.data, null, 2);
       const blob = new Blob([json], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "cover_automatic_backup.json";
+      a.download = "shutter_matic_backup.json";
       a.click();
       URL.revokeObjectURL(url);
     } catch (e) {
@@ -5657,7 +5657,7 @@ class CoverAutomaticPanel extends HTMLElement {
       }
       if (!confirm(this._t("settings_import_confirm"))) return;
       try {
-        const result = await this._ws("cover_automatic/import", { data });
+        const result = await this._ws("shutter_matic/import", { data });
         this._updateConfigFromResult(result);
         this._showToast();
         alert(this._t("settings_import_success"));
@@ -5714,4 +5714,4 @@ class CoverAutomaticPanel extends HTMLElement {
 
 }
 
-customElements.define("cover-automatic-panel", CoverAutomaticPanel);
+customElements.define("shutter-matic-panel", ShutterMaticPanel);

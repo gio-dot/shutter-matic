@@ -1,4 +1,4 @@
-"""Integration tests for CoverAutomatic coordinator flows."""
+"""Integration tests for Shutter Matic coordinator flows."""
 
 from __future__ import annotations
 
@@ -7,8 +7,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.cover_automatic.coordinator import CoverAutomaticCoordinator
-from custom_components.cover_automatic.models import (
+from custom_components.shutter_matic.coordinator import ShutterMaticCoordinator
+from custom_components.shutter_matic.models import (
     Condition,
     ConditionType,
     CoverConfig,
@@ -17,7 +17,7 @@ from custom_components.cover_automatic.models import (
     Rule,
     Scenario,
 )
-from custom_components.cover_automatic.storage import CoverAutomaticStorage
+from custom_components.shutter_matic.storage import ShutterMaticStorage
 
 
 class MockState:
@@ -50,7 +50,7 @@ def mock_hass():
 @pytest.fixture
 def mock_storage():
     """Create mock storage with realistic data."""
-    storage = MagicMock(spec=CoverAutomaticStorage)
+    storage = MagicMock(spec=ShutterMaticStorage)
 
     # Default data structure
     storage._data = {
@@ -89,8 +89,8 @@ def mock_storage():
 @pytest.fixture
 def coordinator(mock_hass, mock_storage):
     """Create coordinator instance with mocked dependencies."""
-    with patch.object(CoverAutomaticCoordinator, "__init__", lambda self, *args, **kwargs: None):
-        coord = CoverAutomaticCoordinator.__new__(CoverAutomaticCoordinator)
+    with patch.object(ShutterMaticCoordinator, "__init__", lambda self, *args, **kwargs: None):
+        coord = ShutterMaticCoordinator.__new__(ShutterMaticCoordinator)
         coord.hass = mock_hass
         coord.storage = mock_storage
         coord._tracked_entities = set()
@@ -121,7 +121,7 @@ def coordinator(mock_hass, mock_storage):
         coord.async_request_refresh = AsyncMock()
 
         # Create real engine
-        from custom_components.cover_automatic.engine import RuleEngine
+        from custom_components.shutter_matic.engine import RuleEngine
 
         coord.engine = RuleEngine(mock_hass, mock_storage)
 
@@ -176,7 +176,7 @@ class TestStartupSkipIntegration:
         self._setup(coordinator, mock_hass, mock_storage)
         coordinator._startup_skip = True
 
-        with patch("custom_components.cover_automatic.coordinator.time_mod") as mock_time:
+        with patch("custom_components.shutter_matic.coordinator.time_mod") as mock_time:
             # 10s after startup -> within grace period
             mock_time.monotonic.return_value = coordinator._startup_time + 10
             result = await coordinator._async_update_data()
@@ -191,7 +191,7 @@ class TestStartupSkipIntegration:
         self._setup(coordinator, mock_hass, mock_storage)
         coordinator._startup_skip = False
 
-        with patch("custom_components.cover_automatic.coordinator.time_mod") as mock_time:
+        with patch("custom_components.shutter_matic.coordinator.time_mod") as mock_time:
             # 90s after startup -> still within 120s grace period
             mock_time.monotonic.return_value = coordinator._startup_time + 90
             await coordinator._async_update_data()
@@ -204,7 +204,7 @@ class TestStartupSkipIntegration:
         self._setup(coordinator, mock_hass, mock_storage)
         coordinator._startup_skip = False
 
-        with patch("custom_components.cover_automatic.coordinator.time_mod") as mock_time:
+        with patch("custom_components.shutter_matic.coordinator.time_mod") as mock_time:
             mock_time.monotonic.return_value = coordinator._startup_time + 200
             with patch("homeassistant.util.dt.now") as mock_now:
                 mock_now.return_value.timestamp.return_value = 1000
@@ -373,7 +373,7 @@ class TestStateTransitionIntegration:
         old_state = MockState("open", {"current_position": 30})
         new_state = MockState("open", {"current_position": 80})  # Manual change
 
-        with patch("custom_components.cover_automatic.coordinator.time_mod") as mock_time:
+        with patch("custom_components.shutter_matic.coordinator.time_mod") as mock_time:
             mock_time.monotonic.return_value = 9999.0  # Well past SETTLE_TIME
             coordinator._handle_cover_state_change("cover.test", old_state, new_state)
 
@@ -400,7 +400,7 @@ class TestStateTransitionIntegration:
 
         coordinator._cover_states["cover.test"] = CoverStatus.PAUSED
 
-        with patch("custom_components.cover_automatic.coordinator.dt_util") as mock_dt:
+        with patch("custom_components.shutter_matic.coordinator.dt_util") as mock_dt:
             mock_dt.now.return_value.timestamp.return_value = 1000.0  # After pause_until
             coordinator._sync_cover_statuses()
             status = coordinator.get_cover_status("cover.test")
@@ -429,7 +429,7 @@ class TestStateTransitionIntegration:
         old_state = MockState("off")
         new_state = MockState("on")  # Window opened
 
-        with patch("custom_components.cover_automatic.coordinator.dt_util") as mock_dt:
+        with patch("custom_components.shutter_matic.coordinator.dt_util") as mock_dt:
             mock_dt.now.return_value.timestamp.return_value = 1000.0
             coordinator._handle_contact_sensor_change(
                 "binary_sensor.window",
@@ -502,7 +502,7 @@ class TestStateTransitionIntegration:
         old_state = MockState("off")
         new_state = MockState("on")
 
-        with patch("custom_components.cover_automatic.coordinator.dt_util") as mock_dt:
+        with patch("custom_components.shutter_matic.coordinator.dt_util") as mock_dt:
             mock_dt.now.return_value.timestamp.return_value = 1000.0
             coordinator._handle_contact_sensor_change(
                 "binary_sensor.vent",
@@ -646,7 +646,7 @@ class TestHysteresisIntegration:
 
         mock_hass.states.get.return_value = MockState("open", {"current_position": 100})
 
-        with patch("custom_components.cover_automatic.coordinator.dt_util") as mock_dt:
+        with patch("custom_components.shutter_matic.coordinator.dt_util") as mock_dt:
             mock_dt.now.return_value.timestamp.return_value = 1000.0  # Only 100s since last change
             await coordinator._async_update_data()
 
@@ -693,7 +693,7 @@ class TestHysteresisIntegration:
 
         mock_hass.states.get.return_value = MockState("open", {"current_position": 100})
 
-        with patch("custom_components.cover_automatic.coordinator.dt_util") as mock_dt:
+        with patch("custom_components.shutter_matic.coordinator.dt_util") as mock_dt:
             mock_dt.now.return_value.timestamp.return_value = 1000.0  # 500s since last change
             await coordinator._async_update_data()
 
@@ -1014,7 +1014,7 @@ class TestSetupEntryVersionResolution:
     @pytest.mark.asyncio
     async def test_version_comes_from_cached_manifest(self) -> None:
         """Setup pulls the version from async_get_integration, not from disk."""
-        from custom_components.cover_automatic import async_setup_entry
+        from custom_components.shutter_matic import async_setup_entry
 
         hass = MagicMock()
         hass.data = {}
@@ -1029,12 +1029,12 @@ class TestSetupEntryVersionResolution:
         integration = MagicMock()
         integration.manifest = {"version": "9.9.9"}
 
-        mod = "custom_components.cover_automatic"
+        mod = "custom_components.shutter_matic"
         with (
             patch(f"{mod}.async_get_integration", AsyncMock(return_value=integration)) as get_integration,
-            patch(f"{mod}.CoverAutomaticStorage") as storage_cls,
+            patch(f"{mod}.ShutterMaticStorage") as storage_cls,
             patch(f"{mod}.ActivityLogStorage") as log_cls,
-            patch(f"{mod}.CoverAutomaticCoordinator") as coord_cls,
+            patch(f"{mod}.ShutterMaticCoordinator") as coord_cls,
             patch(f"{mod}.async_setup_services", AsyncMock()),
             patch(f"{mod}.async_setup_api") as setup_api,
             patch(f"{mod}.async_register_built_in_panel") as register_panel,
@@ -1050,7 +1050,7 @@ class TestSetupEntryVersionResolution:
             await async_setup_entry(hass, entry)
 
         get_integration.assert_awaited_once()
-        assert get_integration.await_args.args[1] == "cover_automatic"
+        assert get_integration.await_args.args[1] == "shutter_matic"
 
         # Version reaches the WebSocket API ...
         assert setup_api.call_args.kwargs["version"] == "9.9.9"
@@ -1061,7 +1061,7 @@ class TestSetupEntryVersionResolution:
     @pytest.mark.asyncio
     async def test_missing_version_falls_back(self) -> None:
         """A manifest without a version must not break setup."""
-        from custom_components.cover_automatic import async_setup_entry
+        from custom_components.shutter_matic import async_setup_entry
 
         hass = MagicMock()
         hass.data = {}
@@ -1076,12 +1076,12 @@ class TestSetupEntryVersionResolution:
         integration = MagicMock()
         integration.manifest = {}
 
-        mod = "custom_components.cover_automatic"
+        mod = "custom_components.shutter_matic"
         with (
             patch(f"{mod}.async_get_integration", AsyncMock(return_value=integration)),
-            patch(f"{mod}.CoverAutomaticStorage") as storage_cls,
+            patch(f"{mod}.ShutterMaticStorage") as storage_cls,
             patch(f"{mod}.ActivityLogStorage") as log_cls,
-            patch(f"{mod}.CoverAutomaticCoordinator") as coord_cls,
+            patch(f"{mod}.ShutterMaticCoordinator") as coord_cls,
             patch(f"{mod}.async_setup_services", AsyncMock()),
             patch(f"{mod}.async_setup_api") as setup_api,
             patch(f"{mod}.async_register_built_in_panel"),
@@ -1102,14 +1102,14 @@ class TestSetupEntryVersionResolution:
 class TestSetupEntryReload:
     """Reloading the config entry must not re-register the panel's static path.
 
-    aiohttp routes cannot be removed, so registering /cover_automatic/panel.js
+    aiohttp routes cannot be removed, so registering /shutter_matic/panel.js
     in every async_setup_entry made the second setup (a reload) fail with
     "RuntimeError: Added route will never be executed" -- GitHub issue #3.
     The router here is a real aiohttp one driven by Home Assistant's own
     registration code, so a duplicate registration fails exactly as in HA.
     """
 
-    PANEL_URL = "/cover_automatic/panel.js"
+    PANEL_URL = "/shutter_matic/panel.js"
 
     @staticmethod
     def _make_hass(app):
@@ -1136,7 +1136,7 @@ class TestSetupEntryReload:
         from aiohttp import web
         from homeassistant.helpers.http import KEY_ALLOW_CONFIGURED_CORS
 
-        from custom_components.cover_automatic import (
+        from custom_components.shutter_matic import (
             async_setup,
             async_setup_entry,
             async_unload_entry,
@@ -1154,12 +1154,12 @@ class TestSetupEntryReload:
         integration = MagicMock()
         integration.manifest = {"version": "1.0.0"}
 
-        mod = "custom_components.cover_automatic"
+        mod = "custom_components.shutter_matic"
         with (
             patch(f"{mod}.async_get_integration", AsyncMock(return_value=integration)),
-            patch(f"{mod}.CoverAutomaticStorage") as storage_cls,
+            patch(f"{mod}.ShutterMaticStorage") as storage_cls,
             patch(f"{mod}.ActivityLogStorage") as log_cls,
-            patch(f"{mod}.CoverAutomaticCoordinator") as coord_cls,
+            patch(f"{mod}.ShutterMaticCoordinator") as coord_cls,
             patch(f"{mod}.async_setup_services", AsyncMock()),
             patch(f"{mod}.async_unload_services", AsyncMock()),
             patch(f"{mod}.async_setup_api"),
@@ -1207,8 +1207,8 @@ async def _real_instance(tmp_path, cover_ids, facade_ids):
     from homeassistant.helpers import entity_registry as er
     from homeassistant.helpers.entity_platform import EntityPlatform
 
-    from custom_components.cover_automatic import sensor, switch
-    from custom_components.cover_automatic.const import DOMAIN
+    from custom_components.shutter_matic import sensor, switch
+    from custom_components.shutter_matic.const import DOMAIN
 
     hass = HomeAssistant(str(tmp_path))
     loader.async_setup(hass)
@@ -1222,7 +1222,7 @@ async def _real_instance(tmp_path, cover_ids, facade_ids):
         domain=DOMAIN,
         data={},
         options={},
-        title="CoverAutomatic",
+        title="Shutter Matic",
         source="user",
         version=1,
         minor_version=1,
@@ -1232,14 +1232,14 @@ async def _real_instance(tmp_path, cover_ids, facade_ids):
     )
     hass.config_entries._entries[entry.entry_id] = entry
 
-    storage = CoverAutomaticStorage(hass)
+    storage = ShutterMaticStorage(hass)
     await storage.async_load()
     for cover_id in cover_ids:
         await storage.async_add_cover(CoverConfig(entity_id=cover_id, name=cover_id))
     for facade_id in facade_ids:
         await storage.async_add_facade(Facade(id=facade_id, name=facade_id, azimuth_start=135.0, azimuth_end=225.0))
 
-    coordinator = CoverAutomaticCoordinator(hass, storage, 60, config_entry=entry)
+    coordinator = ShutterMaticCoordinator(hass, storage, 60, config_entry=entry)
     entry.runtime_data = SimpleNamespace(coordinator=coordinator, storage=storage)
 
     for domain, module in (("sensor", sensor), ("switch", switch)):
@@ -1262,11 +1262,11 @@ async def _real_instance(tmp_path, cover_ids, facade_ids):
 
 
 def _device_entities(hass, entry, identifier):
-    """Return (device, entity ids) for a CoverAutomatic device identifier."""
+    """Return (device, entity ids) for a Shutter Matic device identifier."""
     from homeassistant.helpers import device_registry as dr
     from homeassistant.helpers import entity_registry as er
 
-    from custom_components.cover_automatic.const import DOMAIN
+    from custom_components.shutter_matic.const import DOMAIN
 
     device = next(
         (
@@ -1291,7 +1291,7 @@ class TestDeleteRemovesDevice:
 
     @pytest.mark.asyncio
     async def test_cover_delete_removes_device_entities_and_states(self, tmp_path) -> None:
-        from custom_components.cover_automatic.api import ws_cover_delete
+        from custom_components.shutter_matic.api import ws_cover_delete
 
         async with _real_instance(tmp_path, ["cover.a", "cover.b"], []) as (
             hass,
@@ -1316,7 +1316,7 @@ class TestDeleteRemovesDevice:
 
     @pytest.mark.asyncio
     async def test_facade_delete_removes_device_and_entities(self, tmp_path) -> None:
-        from custom_components.cover_automatic.api import ws_facade_delete
+        from custom_components.shutter_matic.api import ws_facade_delete
 
         async with _real_instance(tmp_path, ["cover.a"], ["south", "west"]) as (
             hass,
@@ -1344,7 +1344,7 @@ class TestRemoveConfigEntryDevice:
 
     @pytest.mark.asyncio
     async def test_only_orphaned_devices_are_removable(self, tmp_path) -> None:
-        from custom_components.cover_automatic import async_remove_config_entry_device
+        from custom_components.shutter_matic import async_remove_config_entry_device
 
         async with _real_instance(tmp_path, ["cover.a", "cover.gone"], ["south"]) as (
             hass,
@@ -1376,7 +1376,7 @@ class TestEntitiesFollowStorage:
 
     @pytest.mark.asyncio
     async def test_cover_add_creates_device_and_entities(self, tmp_path) -> None:
-        from custom_components.cover_automatic.api import ws_cover_add
+        from custom_components.shutter_matic.api import ws_cover_add
 
         async with _real_instance(tmp_path, ["cover.a"], []) as (
             hass,
@@ -1396,7 +1396,7 @@ class TestEntitiesFollowStorage:
 
     @pytest.mark.asyncio
     async def test_facade_add_creates_device_and_entities(self, tmp_path) -> None:
-        from custom_components.cover_automatic.api import ws_facade_add
+        from custom_components.shutter_matic.api import ws_facade_add
 
         async with _real_instance(tmp_path, [], ["south"]) as (
             hass,
@@ -1416,7 +1416,7 @@ class TestEntitiesFollowStorage:
 
     @pytest.mark.asyncio
     async def test_cover_readded_after_delete_gets_entities_again(self, tmp_path) -> None:
-        from custom_components.cover_automatic.api import ws_cover_add, ws_cover_delete
+        from custom_components.shutter_matic.api import ws_cover_add, ws_cover_delete
 
         async with _real_instance(tmp_path, ["cover.a"], []) as (
             hass,
@@ -1435,7 +1435,7 @@ class TestEntitiesFollowStorage:
 
     @pytest.mark.asyncio
     async def test_import_adds_and_removes_devices(self, tmp_path) -> None:
-        from custom_components.cover_automatic.api import ws_import_config
+        from custom_components.shutter_matic.api import ws_import_config
 
         async with _real_instance(tmp_path, ["cover.a", "cover.b"], ["south"]) as (
             hass,
@@ -1501,7 +1501,7 @@ class TestPanelAutoToggleUpdatesEntities:
 
     @pytest.mark.asyncio
     async def test_disable_updates_switch_and_status_sensor(self, tmp_path) -> None:
-        from custom_components.cover_automatic.api import ws_cover_update
+        from custom_components.shutter_matic.api import ws_cover_update
 
         async with _real_instance(tmp_path, ["cover.a"], []) as (
             hass,
@@ -1525,7 +1525,7 @@ class TestPanelAutoToggleUpdatesEntities:
 
     @pytest.mark.asyncio
     async def test_enable_updates_switch_and_status_sensor(self, tmp_path) -> None:
-        from custom_components.cover_automatic.api import ws_cover_update
+        from custom_components.shutter_matic.api import ws_cover_update
 
         async with _real_instance(tmp_path, ["cover.a"], []) as (
             hass,
@@ -1557,7 +1557,7 @@ class TestPanelAutoToggleUpdatesEntities:
         set_cover_manual() notifies via async_set_updated_data, which also
         cancels the debouncer cooldown, so the requested refresh is not deferred.
         """
-        from custom_components.cover_automatic.api import ws_cover_update
+        from custom_components.shutter_matic.api import ws_cover_update
 
         async with _real_instance(tmp_path, ["cover.a"], []) as (
             hass,
@@ -1586,7 +1586,7 @@ class _LockSensorScenario:
     @pytest.fixture(autouse=True)
     def _instant_save(self, monkeypatch) -> None:
         """Skip the 2 s save debounce that async_block_till_done would wait for."""
-        monkeypatch.setattr("custom_components.cover_automatic.storage.SAVE_DEBOUNCE_DELAY", 0)
+        monkeypatch.setattr("custom_components.shutter_matic.storage.SAVE_DEBOUNCE_DELAY", 0)
 
     async def _setup(self, hass, storage, window_state: str = "on", *, wind: bool = False):
         """Cover at 100 % with a window sensor and a rule closing it to 0 %.
@@ -1635,7 +1635,7 @@ class _LockSensorScenario:
 
     def _restart(self, hass, entry, storage):
         """A fresh coordinator on the stored state, as after an HA restart."""
-        restarted = CoverAutomaticCoordinator(hass, storage, 60, config_entry=entry)
+        restarted = ShutterMaticCoordinator(hass, storage, 60, config_entry=entry)
         restarted._restore_cover_states()
         return self._start(restarted)
 
@@ -1941,7 +1941,7 @@ class TestWindowClosedDuringLockMove(_LockSensorScenario):
 
         now = [1000.0]
         monkeypatch.setattr(
-            "custom_components.cover_automatic.coordinator.time_mod",
+            "custom_components.shutter_matic.coordinator.time_mod",
             SimpleNamespace(monotonic=lambda: now[0]),
         )
         return now
@@ -2210,7 +2210,7 @@ class TestDeleteKeepsRuleScope:
 
     @pytest.mark.asyncio
     async def test_cover_delete_disables_rule_that_lost_its_last_cover(self, tmp_path) -> None:
-        from custom_components.cover_automatic.api import ws_cover_delete
+        from custom_components.shutter_matic.api import ws_cover_delete
 
         async with _real_instance(tmp_path, ["cover.a", "cover.b"], []) as (
             hass,
@@ -2229,7 +2229,7 @@ class TestDeleteKeepsRuleScope:
 
     @pytest.mark.asyncio
     async def test_facade_delete_disables_rule_that_lost_its_last_facade(self, tmp_path) -> None:
-        from custom_components.cover_automatic.api import ws_facade_delete
+        from custom_components.shutter_matic.api import ws_facade_delete
 
         async with _real_instance(tmp_path, ["cover.a"], ["south"]) as (
             hass,
@@ -2247,7 +2247,7 @@ class TestDeleteKeepsRuleScope:
 
     @pytest.mark.asyncio
     async def test_rule_with_remaining_targets_stays_enabled(self, tmp_path) -> None:
-        from custom_components.cover_automatic.api import ws_cover_delete, ws_facade_delete
+        from custom_components.shutter_matic.api import ws_cover_delete, ws_facade_delete
 
         async with _real_instance(tmp_path, ["cover.a", "cover.b"], ["south"]) as (
             hass,
@@ -2272,7 +2272,7 @@ class TestDeleteKeepsRuleScope:
     @pytest.mark.asyncio
     async def test_global_rule_is_left_alone(self, tmp_path) -> None:
         """A rule that was global on purpose is not touched by a delete."""
-        from custom_components.cover_automatic.api import ws_cover_delete
+        from custom_components.shutter_matic.api import ws_cover_delete
 
         async with _real_instance(tmp_path, ["cover.a", "cover.b"], []) as (
             hass,
@@ -2300,11 +2300,11 @@ class TestImportKeepsSettingsUsable:
     @pytest.fixture(autouse=True)
     def _instant_save(self, monkeypatch) -> None:
         """Skip the 2 s save debounce that async_block_till_done would wait for."""
-        monkeypatch.setattr("custom_components.cover_automatic.storage.SAVE_DEBOUNCE_DELAY", 0)
+        monkeypatch.setattr("custom_components.shutter_matic.storage.SAVE_DEBOUNCE_DELAY", 0)
 
     @staticmethod
     async def _export(hass, storage, coordinator) -> dict:
-        from custom_components.cover_automatic.api import ws_export_config
+        from custom_components.shutter_matic.api import ws_export_config
 
         connection = MagicMock()
         await ws_export_config(hass, connection, {"id": 1}, storage, coordinator)
@@ -2312,7 +2312,7 @@ class TestImportKeepsSettingsUsable:
 
     @staticmethod
     async def _import(hass, storage, coordinator, data: dict) -> None:
-        from custom_components.cover_automatic.api import ws_import_config
+        from custom_components.shutter_matic.api import ws_import_config
 
         await ws_import_config(hass, MagicMock(), {"id": 2, "data": data}, storage, coordinator)
         await hass.async_block_till_done()
@@ -2399,7 +2399,7 @@ class TestImportKeepsSettingsUsable:
             )
             await storage._store.async_save(raw)
 
-            reloaded = CoverAutomaticStorage(hass)
+            reloaded = ShutterMaticStorage(hass)
             await reloaded.async_load()
 
             assert reloaded.enabled is False
@@ -2423,11 +2423,11 @@ class TestImportKeepsRuntimeStatus:
     @pytest.fixture(autouse=True)
     def _instant_save(self, monkeypatch) -> None:
         """Skip the 2 s save debounce that async_block_till_done would wait for."""
-        monkeypatch.setattr("custom_components.cover_automatic.storage.SAVE_DEBOUNCE_DELAY", 0)
+        monkeypatch.setattr("custom_components.shutter_matic.storage.SAVE_DEBOUNCE_DELAY", 0)
 
     @staticmethod
     async def _import(hass, storage, coordinator, data: dict) -> None:
-        from custom_components.cover_automatic.api import ws_import_config
+        from custom_components.shutter_matic.api import ws_import_config
 
         await ws_import_config(hass, MagicMock(), {"id": 1, "data": data}, storage, coordinator)
         await hass.async_block_till_done()
@@ -2502,7 +2502,7 @@ class TestImportKeepsRuntimeStatus:
                 ),
             )
 
-            restarted = CoverAutomaticCoordinator(hass, storage, 60, config_entry=entry)
+            restarted = ShutterMaticCoordinator(hass, storage, 60, config_entry=entry)
             restarted._restore_cover_states()
             await restarted.async_refresh()
 
@@ -2521,7 +2521,7 @@ def _disk_calls_from_services_on_loop():
     import posixpath
     import sys
 
-    from custom_components.cover_automatic import services
+    from custom_components.shutter_matic import services
 
     calls = []
 
@@ -2555,15 +2555,15 @@ class TestFileServicesOffTheEventLoop:
 
     @pytest.mark.asyncio
     async def test_export_and_import_keep_disk_access_off_the_loop(self, tmp_path) -> None:
-        from custom_components.cover_automatic.const import DOMAIN
-        from custom_components.cover_automatic.services import (
+        from custom_components.shutter_matic.const import DOMAIN
+        from custom_components.shutter_matic.services import (
             EXPORT_SUBDIR,
             async_setup_services,
         )
 
         async with _real_instance(tmp_path, ["cover.a"], []) as (hass, _, storage, _):
             await async_setup_services(hass)
-            backup = tmp_path / EXPORT_SUBDIR / "cover_automatic_backup.yaml"
+            backup = tmp_path / EXPORT_SUBDIR / "shutter_matic_backup.yaml"
 
             with _disk_calls_from_services_on_loop() as calls:
                 await hass.services.async_call(DOMAIN, "export_config", {}, blocking=True)
@@ -2591,7 +2591,7 @@ class TestRuleEntitiesTriggerEvaluation:
     @pytest.fixture(autouse=True)
     def _instant_save(self, monkeypatch) -> None:
         """Skip the 2 s save debounce that async_block_till_done would wait for."""
-        monkeypatch.setattr("custom_components.cover_automatic.storage.SAVE_DEBOUNCE_DELAY", 0)
+        monkeypatch.setattr("custom_components.shutter_matic.storage.SAVE_DEBOUNCE_DELAY", 0)
 
     @staticmethod
     def _record_moves(hass) -> list[dict]:
@@ -2672,7 +2672,7 @@ class TestRuleEntitiesTriggerEvaluation:
 
     @pytest.mark.asyncio
     async def test_rule_added_in_panel_reacts_to_its_entity(self, tmp_path) -> None:
-        from custom_components.cover_automatic.api import ws_rule_add
+        from custom_components.shutter_matic.api import ws_rule_add
 
         async with _real_instance(tmp_path, ["cover.a"], []) as (hass, _, storage, coordinator):
             calls = self._record_moves(hass)
@@ -2698,7 +2698,7 @@ class TestRuleEntitiesTriggerEvaluation:
 
     @pytest.mark.asyncio
     async def test_rule_edited_in_panel_reacts_to_its_new_entity(self, tmp_path) -> None:
-        from custom_components.cover_automatic.api import ws_rule_update
+        from custom_components.shutter_matic.api import ws_rule_update
 
         async with _real_instance(tmp_path, ["cover.a"], []) as (hass, _, storage, coordinator):
             calls = self._record_moves(hass)

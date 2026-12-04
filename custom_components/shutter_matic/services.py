@@ -1,4 +1,4 @@
-"""Service handlers for CoverAutomatic."""
+"""Service handlers for Shutter Matic."""
 
 from __future__ import annotations
 
@@ -24,14 +24,14 @@ if TYPE_CHECKING:
 _LOGGER = logging.getLogger(__name__)
 
 # Exports are confined to this subdirectory below the HA config dir
-EXPORT_SUBDIR = "cover_automatic"
+EXPORT_SUBDIR = "shutter_matic"
 EXPORT_ALLOWED_SUFFIXES = (".yaml", ".yml")
 
 
 def _validate_export_path(path: str, config_dir: str) -> Path | None:
     """Validate an export target path.
 
-    Exports must be YAML files inside <config>/cover_automatic/ so the
+    Exports must be YAML files inside <config>/shutter_matic/ so the
     service can never overwrite HA core files like configuration.yaml.
     Relative paths resolve inside the export directory.
 
@@ -130,7 +130,7 @@ def _read_import_file(path: str, config_dir: str) -> Any:
 
 
 async def async_setup_services(hass: HomeAssistant) -> None:
-    """Set up services for CoverAutomatic."""
+    """Set up services for Shutter Matic."""
     # Only register services once
     if hass.services.has_service(DOMAIN, "pause"):
         return
@@ -211,11 +211,11 @@ async def async_setup_services(hass: HomeAssistant) -> None:
     async def handle_export_config(call: ServiceCall) -> None:
         """Handle export_config service call."""
         await _require_admin(call)
-        path_str = call.data.get("path") or hass.config.path(EXPORT_SUBDIR, "cover_automatic_backup.yaml")
+        path_str = call.data.get("path") or hass.config.path(EXPORT_SUBDIR, "shutter_matic_backup.yaml")
 
         for entry_data in _get_entries().values():
             data = entry_data.storage.get_raw_data()
-            # Confine exports to <config>/cover_automatic/ with YAML extension
+            # Confine exports to <config>/shutter_matic/ with YAML extension
             try:
                 written_path = await hass.async_add_executor_job(
                     _write_export_file, path_str, hass.config.config_dir, data

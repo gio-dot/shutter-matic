@@ -1,10 +1,10 @@
-"""Pytest fixtures for CoverAutomatic tests."""
+"""Pytest fixtures for Shutter Matic tests."""
 
 from __future__ import annotations
 
 import pytest
 
-from custom_components.cover_automatic.models import (
+from custom_components.shutter_matic.models import (
     Condition,
     ConditionType,
     CoverConfig,

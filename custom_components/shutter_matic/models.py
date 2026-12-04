@@ -1,4 +1,4 @@
-"""Data models for CoverAutomatic."""
+"""Data models for Shutter Matic."""
 
 from __future__ import annotations
 

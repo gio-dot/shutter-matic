@@ -1,4 +1,4 @@
-"""Sun position calculations for CoverAutomatic."""
+"""Sun position calculations for Shutter Matic."""
 
 from __future__ import annotations
 

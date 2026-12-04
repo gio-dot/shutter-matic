@@ -2,19 +2,19 @@
   "config": {
     "step": {
       "user": {
-        "title": "CoverAutomatic",
-        "description": "CoverAutomatic Integration hinzufügen. Konfiguration erfolgt im CoverAutomatic Panel (Seitenleiste) nach der Einrichtung."
+        "title": "Shutter Matic",
+        "description": "Shutter Matic Integration hinzufügen. Konfiguration erfolgt im Shutter Matic Panel (Seitenleiste) nach der Einrichtung."
       }
     },
     "abort": {
-      "already_configured": "CoverAutomatic ist bereits konfiguriert."
+      "already_configured": "Shutter Matic ist bereits konfiguriert."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "CoverAutomatic Konfiguration",
-        "description": "Verwende das CoverAutomatic Panel in der Seitenleiste, um die Integration zu konfigurieren."
+        "title": "Shutter Matic Konfiguration",
+        "description": "Verwende das Shutter Matic Panel in der Seitenleiste, um die Integration zu konfigurieren."
       }
     }
   },
@@ -24,7 +24,7 @@
         "name": "Automatik"
       },
       "master_enabled": {
-        "name": "CoverAutomatic"
+        "name": "Shutter Matic"
       }
     },
     "sensor": {

@@ -1,4 +1,4 @@
-"""Tests for CoverAutomatic coordinator."""
+"""Tests for Shutter Matic coordinator."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.cover_automatic.models import CoverStatus
+from custom_components.shutter_matic.models import CoverStatus
 
 
 class MockState:
@@ -70,16 +70,16 @@ def mock_storage():
 @pytest.fixture
 def coordinator(mock_hass, mock_storage):
     """Create coordinator instance with mocked parent class."""
-    from custom_components.cover_automatic.coordinator import CoverAutomaticCoordinator
+    from custom_components.shutter_matic.coordinator import ShutterMaticCoordinator
 
     with (
-        patch("custom_components.cover_automatic.coordinator.async_track_state_change_event"),
+        patch("custom_components.shutter_matic.coordinator.async_track_state_change_event"),
         patch(
             "homeassistant.helpers.update_coordinator.DataUpdateCoordinator.__init__",
             return_value=None,
         ),
     ):
-        coord = CoverAutomaticCoordinator.__new__(CoverAutomaticCoordinator)
+        coord = ShutterMaticCoordinator.__new__(ShutterMaticCoordinator)
         # Manually set attributes that __init__ would set
         coord.hass = mock_hass
         coord.storage = mock_storage
@@ -105,7 +105,7 @@ def coordinator(mock_hass, mock_storage):
         coord.log_storage = None
         coord.data = {}
         coord.logger = MagicMock()
-        coord.name = "cover_automatic"
+        coord.name = "shutter_matic"
         coord.update_interval = timedelta(seconds=60)
         coord.async_request_refresh = AsyncMock()
         # Additional attributes needed by parent class
@@ -201,7 +201,7 @@ class TestCoverStatus:
         mock_hass.states.get.return_value = MockState("on")
         mock_hass.async_create_task = MagicMock()
 
-        with patch("custom_components.cover_automatic.coordinator.dt_util") as mock_dt:
+        with patch("custom_components.shutter_matic.coordinator.dt_util") as mock_dt:
             mock_dt.now.return_value.timestamp.return_value = 1000.0
             coordinator._sync_cover_statuses()
 
@@ -226,7 +226,7 @@ class TestCoverStatus:
         mock_hass.states.get.return_value = MockState("on")
         mock_hass.async_create_task = MagicMock()
 
-        with patch("custom_components.cover_automatic.coordinator.dt_util") as mock_dt:
+        with patch("custom_components.shutter_matic.coordinator.dt_util") as mock_dt:
             mock_dt.now.return_value.timestamp.return_value = 1000.0
             coordinator._sync_cover_statuses()
 
@@ -261,7 +261,7 @@ class TestCoverStatus:
         }
         mock_storage.get_cover_raw.return_value = mock_storage._data["covers"]["cover.test"]
 
-        with patch("custom_components.cover_automatic.coordinator.dt_util") as mock_dt:
+        with patch("custom_components.shutter_matic.coordinator.dt_util") as mock_dt:
             mock_dt.now.return_value.timestamp.return_value = 1000
 
             coordinator._sync_cover_statuses()
@@ -325,7 +325,7 @@ class TestContactSensorHandling:
         mock_hass.async_create_task = MagicMock()
         mock_storage.get_cover_raw.return_value = {"inverted": False}
 
-        with patch("custom_components.cover_automatic.coordinator.time_mod"):
+        with patch("custom_components.shutter_matic.coordinator.time_mod"):
             coordinator._lock_cover("cover.test", 100)
 
         assert coordinator._cover_states["cover.test"] == CoverStatus.LOCKED
@@ -610,7 +610,7 @@ class TestStateTracking:
         """Test state tracking includes sun entity."""
         mock_storage._data = {"covers": {}, "rules": {}}
 
-        with patch("custom_components.cover_automatic.coordinator.async_track_state_change_event") as mock_track:
+        with patch("custom_components.shutter_matic.coordinator.async_track_state_change_event") as mock_track:
             coordinator._setup_state_tracking()
 
             # Should track sun.sun
@@ -644,7 +644,7 @@ class TestStateTracking:
         coordinator._pending_settle.update({orphan, keep})
         coordinator._post_protective_exit.update({orphan, keep})
 
-        with patch("custom_components.cover_automatic.coordinator.async_track_state_change_event"):
+        with patch("custom_components.shutter_matic.coordinator.async_track_state_change_event"):
             coordinator.refresh_state_tracking()
 
         for d in per_entity_dicts:
@@ -664,7 +664,7 @@ class TestStateTracking:
         mock_storage._data = {"covers": {"cover.test": {"vent_sensor": "binary_sensor.vent"}}, "rules": {}}
         coordinator._contact_open = {"binary_sensor.vent": True, "binary_sensor.old_window": True}
 
-        with patch("custom_components.cover_automatic.coordinator.async_track_state_change_event"):
+        with patch("custom_components.shutter_matic.coordinator.async_track_state_change_event"):
             coordinator.refresh_state_tracking()
 
         assert coordinator._contact_open == {"binary_sensor.vent": True}
@@ -684,7 +684,7 @@ class TestStateTracking:
         mock_storage.indoor_temp_sensor = "sensor.indoor_temp"
         mock_storage.weather_entity = "weather.home"
 
-        with patch("custom_components.cover_automatic.coordinator.async_track_state_change_event") as mock_track:
+        with patch("custom_components.shutter_matic.coordinator.async_track_state_change_event") as mock_track:
             coordinator._setup_state_tracking()
 
             call_args = mock_track.call_args
@@ -708,7 +708,7 @@ class TestStateTracking:
         }
         mock_storage.indoor_temp_sensor = None
 
-        with patch("custom_components.cover_automatic.coordinator.async_track_state_change_event") as mock_track:
+        with patch("custom_components.shutter_matic.coordinator.async_track_state_change_event") as mock_track:
             coordinator._setup_state_tracking()
 
             call_args = mock_track.call_args
@@ -731,7 +731,7 @@ class TestStateTracking:
         coordinator._unsub_state_change = [mock_unsub1, mock_unsub2]
         coordinator._tracked_entities = {"sun.sun", "cover.old"}
 
-        with patch("custom_components.cover_automatic.coordinator.async_track_state_change_event") as mock_track:
+        with patch("custom_components.shutter_matic.coordinator.async_track_state_change_event") as mock_track:
             mock_track.return_value = MagicMock()
             coordinator._setup_state_tracking(full_refresh=True)
 
@@ -752,7 +752,7 @@ class TestStateTracking:
         coordinator._unsub_state_change = [mock_unsub]
         coordinator._tracked_entities = {"sun.sun"}
 
-        with patch("custom_components.cover_automatic.coordinator.async_track_state_change_event") as mock_track:
+        with patch("custom_components.shutter_matic.coordinator.async_track_state_change_event") as mock_track:
             mock_track.return_value = MagicMock()
             coordinator._setup_state_tracking(full_refresh=False)
 
@@ -859,7 +859,7 @@ class TestUnlockCoverRestore:
         mock_storage.get_cover_raw.return_value = {"pause_until": 9999999999.0}
         coordinator.hass.states.get.return_value = MockState("open", {"current_position": 45})
 
-        with patch("custom_components.cover_automatic.coordinator.dt_util") as mock_dt:
+        with patch("custom_components.shutter_matic.coordinator.dt_util") as mock_dt:
             mock_dt.now.return_value.timestamp.return_value = 1000.0
             coordinator._unlock_cover("cover.test")
 
@@ -876,7 +876,7 @@ class TestUnlockCoverRestore:
         mock_storage.get_cover_raw.return_value = {"pause_until": 500.0}
         coordinator.hass.states.get.return_value = MockState("open", {"current_position": 45})
 
-        with patch("custom_components.cover_automatic.coordinator.dt_util") as mock_dt:
+        with patch("custom_components.shutter_matic.coordinator.dt_util") as mock_dt:
             mock_dt.now.return_value.timestamp.return_value = 1000.0
             coordinator._unlock_cover("cover.test")
 
@@ -935,7 +935,7 @@ class TestManualOverrideDetection:
 
     def _make_cover(self):
         """Return a minimal CoverConfig mock."""
-        from custom_components.cover_automatic.models import CoverConfig
+        from custom_components.shutter_matic.models import CoverConfig
 
         cover = MagicMock(spec=CoverConfig)
         cover.entity_id = "cover.test"
@@ -954,7 +954,7 @@ class TestManualOverrideDetection:
         for bad_state in ("unavailable", "unknown"):
             new_state = MockState(bad_state, {"current_position": 0})
             with patch.object(coordinator, "pause_cover") as mock_pause:
-                with patch("custom_components.cover_automatic.coordinator.time_mod") as mock_time:
+                with patch("custom_components.shutter_matic.coordinator.time_mod") as mock_time:
                     mock_time.monotonic.return_value = 9999.0
                     coordinator._handle_cover_state_change("cover.test", None, new_state)
                 mock_pause.assert_not_called()
@@ -971,7 +971,7 @@ class TestManualOverrideDetection:
         for moving_state in ("opening", "closing"):
             new_state = MockState(moving_state, {"current_position": 40})
             with patch.object(coordinator, "pause_cover") as mock_pause:
-                with patch("custom_components.cover_automatic.coordinator.time_mod") as mock_time:
+                with patch("custom_components.shutter_matic.coordinator.time_mod") as mock_time:
                     mock_time.monotonic.return_value = 9999.0
                     coordinator._handle_cover_state_change("cover.test", None, new_state)
                 mock_pause.assert_not_called()
@@ -987,7 +987,7 @@ class TestManualOverrideDetection:
         new_state = MockState("open", {"current_position": 40})
 
         with patch.object(coordinator, "pause_cover") as mock_pause:
-            with patch("custom_components.cover_automatic.coordinator.time_mod") as mock_time:
+            with patch("custom_components.shutter_matic.coordinator.time_mod") as mock_time:
                 # Only 5 seconds elapsed, well within SETTLE_TIME (30)
                 mock_time.monotonic.return_value = 1005.0
                 coordinator._handle_cover_state_change("cover.test", None, new_state)
@@ -1005,7 +1005,7 @@ class TestManualOverrideDetection:
         new_state = MockState("open", {"current_position": 40})
 
         with patch.object(coordinator, "pause_cover") as mock_pause:
-            with patch("custom_components.cover_automatic.coordinator.time_mod") as mock_time:
+            with patch("custom_components.shutter_matic.coordinator.time_mod") as mock_time:
                 mock_time.monotonic.return_value = 9999.0
                 coordinator._handle_cover_state_change("cover.test", None, new_state)
             mock_pause.assert_called_once_with(cover)
@@ -1015,7 +1015,7 @@ class TestManualOverrideInApplyCycle:
     """Tests for manual override detection in async_apply_positions."""
 
     def _make_cover(self):
-        from custom_components.cover_automatic.models import CoverConfig
+        from custom_components.shutter_matic.models import CoverConfig
 
         cover = MagicMock(spec=CoverConfig)
         cover.entity_id = "cover.test"
@@ -1047,7 +1047,7 @@ class TestManualOverrideInApplyCycle:
         # Cover manually moved to 79% (deviation 21 > tolerance 2)
         mock_hass.states.get.return_value = MockState("open", {"current_position": 79})
 
-        with patch("custom_components.cover_automatic.coordinator.time_mod") as mock_time:
+        with patch("custom_components.shutter_matic.coordinator.time_mod") as mock_time:
             mock_time.monotonic.return_value = 9999.0
             with patch.object(coordinator, "pause_cover") as mock_pause:
                 await coordinator.async_apply_positions()
@@ -1080,7 +1080,7 @@ class TestManualOverrideInApplyCycle:
         }
         mock_hass.states.get.return_value = MockState("open", {"current_position": 79})
 
-        with patch("custom_components.cover_automatic.coordinator.time_mod") as mock_time:
+        with patch("custom_components.shutter_matic.coordinator.time_mod") as mock_time:
             mock_time.monotonic.return_value = 9995.0  # 5s after command, within settle
             with patch.object(coordinator, "pause_cover") as mock_pause:
                 with patch("homeassistant.util.dt.now") as mock_now:
@@ -1120,7 +1120,7 @@ class TestManualOverrideInApplyCycle:
             coordinator._pending_settle.add("cover.test")
             # Hardware still reports the old position (33%) while travelling
             mock_hass.states.get.return_value = MockState(moving_state, {"current_position": 33})
-            with patch("custom_components.cover_automatic.coordinator.time_mod") as mock_time:
+            with patch("custom_components.shutter_matic.coordinator.time_mod") as mock_time:
                 mock_time.monotonic.return_value = 9999.0  # well beyond settle
                 with patch.object(coordinator, "pause_cover") as mock_pause:
                     await coordinator.async_apply_positions()
@@ -1154,7 +1154,7 @@ class TestManualOverrideInApplyCycle:
         # Cover is unavailable (position attrs cleared -> default 0)
         mock_hass.states.get.return_value = MockState("unavailable", {})
 
-        with patch("custom_components.cover_automatic.coordinator.time_mod") as mock_time:
+        with patch("custom_components.shutter_matic.coordinator.time_mod") as mock_time:
             mock_time.monotonic.return_value = 9999.0
             with patch.object(coordinator, "pause_cover") as mock_pause:
                 await coordinator.async_apply_positions()
@@ -1167,7 +1167,7 @@ class TestPendingSettleSync:
     """Tests for post-settle position sync to prevent false overrides."""
 
     def _make_cover(self):
-        from custom_components.cover_automatic.models import CoverConfig
+        from custom_components.shutter_matic.models import CoverConfig
 
         cover = MagicMock(spec=CoverConfig)
         cover.entity_id = "cover.test"
@@ -1189,7 +1189,7 @@ class TestPendingSettleSync:
         new_state = MockState("open", {"current_position": 97})
 
         with patch.object(coordinator, "pause_cover") as mock_pause:
-            with patch("custom_components.cover_automatic.coordinator.time_mod") as mock_time:
+            with patch("custom_components.shutter_matic.coordinator.time_mod") as mock_time:
                 mock_time.monotonic.return_value = 9999.0
                 coordinator._handle_cover_state_change("cover.test", None, new_state)
             mock_pause.assert_not_called()
@@ -1211,7 +1211,7 @@ class TestPendingSettleSync:
         new_state = MockState("open", {"current_position": 50})
 
         with patch.object(coordinator, "pause_cover") as mock_pause:
-            with patch("custom_components.cover_automatic.coordinator.time_mod") as mock_time:
+            with patch("custom_components.shutter_matic.coordinator.time_mod") as mock_time:
                 mock_time.monotonic.return_value = 9999.0
                 coordinator._handle_cover_state_change("cover.test", None, new_state)
             mock_pause.assert_called_once_with(cover)
@@ -1240,7 +1240,7 @@ class TestPendingSettleSync:
         }
         mock_hass.states.get.return_value = MockState("open", {"current_position": 97})
 
-        with patch("custom_components.cover_automatic.coordinator.time_mod") as mock_time:
+        with patch("custom_components.shutter_matic.coordinator.time_mod") as mock_time:
             mock_time.monotonic.return_value = 9999.0
             with patch.object(coordinator, "pause_cover") as mock_pause:
                 await coordinator.async_apply_positions()
@@ -1318,7 +1318,7 @@ class TestLockCoverInverted:
         mock_storage.get_cover_raw.return_value = {"inverted": True}
         mock_hass.async_create_task = MagicMock()
 
-        with patch("custom_components.cover_automatic.coordinator.time_mod"):
+        with patch("custom_components.shutter_matic.coordinator.time_mod"):
             coordinator._lock_cover("cover.test", 100)
 
         assert coordinator._last_positions["cover.test"] == 0  # 100 - 100
@@ -1348,7 +1348,7 @@ class TestOrphanCleanup:
         coordinator._last_command_time["cover.gone"] = 123.0
         coordinator._last_command_time["cover.active"] = 456.0
 
-        with patch("custom_components.cover_automatic.coordinator.async_track_state_change_event") as mock_track:
+        with patch("custom_components.shutter_matic.coordinator.async_track_state_change_event") as mock_track:
             mock_track.return_value = MagicMock()
             coordinator._setup_state_tracking(full_refresh=True)
 
@@ -1667,7 +1667,7 @@ class TestTiltHandling:
         }
         mock_hass.async_create_task = MagicMock()
 
-        with patch("custom_components.cover_automatic.coordinator.time_mod"):
+        with patch("custom_components.shutter_matic.coordinator.time_mod"):
             coordinator._lock_cover("cover.test", 100, lock_tilt=0)
 
         assert coordinator._last_tilt_positions["cover.test"] == 0
@@ -1683,7 +1683,7 @@ class TestTiltHandling:
         }
         mock_hass.async_create_task = MagicMock()
 
-        with patch("custom_components.cover_automatic.coordinator.time_mod"):
+        with patch("custom_components.shutter_matic.coordinator.time_mod"):
             coordinator._lock_cover("cover.test", 100, lock_tilt=None)
 
         assert "cover.test" not in coordinator._last_tilt_positions
@@ -1699,7 +1699,7 @@ class TestTiltHandling:
         }
         mock_hass.async_create_task = MagicMock()
 
-        with patch("custom_components.cover_automatic.coordinator.time_mod"):
+        with patch("custom_components.shutter_matic.coordinator.time_mod"):
             coordinator._lock_cover("cover.test", 100, lock_tilt=30)
 
         # 100 - 30 = 70
@@ -1721,7 +1721,7 @@ class TestTiltHandling:
 
     def test_manual_override_tilt_mismatch(self, coordinator, mock_storage) -> None:
         """Test tilt mismatch triggers manual override detection."""
-        from custom_components.cover_automatic.models import CoverConfig
+        from custom_components.shutter_matic.models import CoverConfig
 
         cover = MagicMock(spec=CoverConfig)
         cover.entity_id = "cover.test"
@@ -1738,7 +1738,7 @@ class TestTiltHandling:
         new_state = MockState("open", {"current_position": 50, "current_tilt_position": 20})
 
         with patch.object(coordinator, "pause_cover") as mock_pause:
-            with patch("custom_components.cover_automatic.coordinator.time_mod") as mock_time:
+            with patch("custom_components.shutter_matic.coordinator.time_mod") as mock_time:
                 mock_time.monotonic.return_value = 9999.0
                 coordinator._handle_cover_state_change("cover.test", None, new_state)
             mock_pause.assert_called_once_with(cover)
@@ -1957,7 +1957,7 @@ class TestVentSensorWithTilt:
 
         coordinator._cover_states["cover.test"] = CoverStatus.AUTO
 
-        with patch("custom_components.cover_automatic.coordinator.time_mod"):
+        with patch("custom_components.shutter_matic.coordinator.time_mod"):
             coordinator._handle_contact_sensor_change(
                 "binary_sensor.vent",
                 [],
@@ -1984,7 +1984,7 @@ class TestVentSensorWithTilt:
 
         coordinator._cover_states["cover.test"] = CoverStatus.AUTO
 
-        with patch("custom_components.cover_automatic.coordinator.time_mod"):
+        with patch("custom_components.shutter_matic.coordinator.time_mod"):
             coordinator._handle_contact_sensor_change(
                 "binary_sensor.vent",
                 [],
@@ -2015,7 +2015,7 @@ class TestVentSensorWithTilt:
         mock_hass.async_create_task = MagicMock()
         coordinator._cover_states["cover.test"] = CoverStatus.VENTING
 
-        with patch("custom_components.cover_automatic.coordinator.time_mod"):
+        with patch("custom_components.shutter_matic.coordinator.time_mod"):
             coordinator._handle_contact_sensor_change(
                 "binary_sensor.vent",
                 [],
@@ -2040,7 +2040,7 @@ class TestVentSensorWithTilt:
         mock_hass.async_create_task = MagicMock()
         coordinator._cover_states["cover.test"] = CoverStatus.VENTING
 
-        with patch("custom_components.cover_automatic.coordinator.time_mod"):
+        with patch("custom_components.shutter_matic.coordinator.time_mod"):
             coordinator._handle_contact_sensor_change(
                 "binary_sensor.vent",
                 [],
@@ -2098,7 +2098,7 @@ class TestVentSensorWithTilt:
         }.get(eid)
         mock_hass.async_create_task = MagicMock()
 
-        with patch("custom_components.cover_automatic.coordinator.time_mod"):
+        with patch("custom_components.shutter_matic.coordinator.time_mod"):
             coordinator._handle_contact_sensor_change(
                 "binary_sensor.window",
                 ["cover.test"],
@@ -2321,7 +2321,7 @@ class TestPauseCoverDuration:
 
     def test_pause_duration_zero_uses_zero_not_global(self, coordinator, mock_storage) -> None:
         """Test that pause_duration=0 on cover uses 0, not global default."""
-        from custom_components.cover_automatic.models import CoverConfig
+        from custom_components.shutter_matic.models import CoverConfig
 
         mock_storage.pause_duration = 10
         cover = CoverConfig(entity_id="cover.test", name="Test", pause_duration=0)
@@ -2340,7 +2340,7 @@ class TestPauseCoverDuration:
 
     def test_pause_duration_none_uses_global(self, coordinator, mock_storage) -> None:
         """Test that pause_duration=None on cover falls back to global."""
-        from custom_components.cover_automatic.models import CoverConfig
+        from custom_components.shutter_matic.models import CoverConfig
 
         mock_storage.pause_duration = 10
         cover = CoverConfig(entity_id="cover.test", name="Test", pause_duration=None)
@@ -2492,7 +2492,7 @@ class TestManualOverrideDuringVenting:
     """Tests for manual override detection during VENTING status."""
 
     def _make_cover(self):
-        from custom_components.cover_automatic.models import CoverConfig
+        from custom_components.shutter_matic.models import CoverConfig
 
         cover = MagicMock(spec=CoverConfig)
         cover.entity_id = "cover.test"
@@ -2511,7 +2511,7 @@ class TestManualOverrideDuringVenting:
         new_state = MockState("open", {"current_position": 80})
 
         with patch.object(coordinator, "pause_cover") as mock_pause:
-            with patch("custom_components.cover_automatic.coordinator.time_mod") as mock_time:
+            with patch("custom_components.shutter_matic.coordinator.time_mod") as mock_time:
                 mock_time.monotonic.return_value = 9999.0
                 coordinator._handle_cover_state_change("cover.test", None, new_state)
             mock_pause.assert_called_once_with(cover)
@@ -2540,7 +2540,7 @@ class TestManualOverrideDuringVenting:
         }
         mock_hass.states.get.return_value = MockState("open", {"current_position": 80})
 
-        with patch("custom_components.cover_automatic.coordinator.time_mod") as mock_time:
+        with patch("custom_components.shutter_matic.coordinator.time_mod") as mock_time:
             mock_time.monotonic.return_value = 9999.0
             with patch.object(coordinator, "pause_cover") as mock_pause:
                 await coordinator.async_apply_positions()
@@ -2605,7 +2605,7 @@ class TestManualOverrideDuringVenting:
         mock_storage.get_cover_raw.return_value = cover_raw
         mock_hass.states.get.return_value = MockState("open", {"current_position": 80})
 
-        with patch("custom_components.cover_automatic.coordinator.time_mod"):
+        with patch("custom_components.shutter_matic.coordinator.time_mod"):
             coordinator._handle_contact_sensor_change(
                 "binary_sensor.vent",
                 [],
@@ -2633,7 +2633,7 @@ class TestManualOverrideDuringVenting:
         # Cover at 80% (user's manual position, above vent_min)
         mock_hass.states.get.return_value = MockState("open", {"current_position": 80})
 
-        with patch("custom_components.cover_automatic.coordinator.time_mod"):
+        with patch("custom_components.shutter_matic.coordinator.time_mod"):
             with patch.object(coordinator, "_cover_val", return_value=30):
                 coordinator._handle_contact_sensor_change(
                     "binary_sensor.vent",
@@ -2667,7 +2667,7 @@ class TestManualOverrideDuringVenting:
         mock_hass.states.get.return_value = MockState("on", {"current_position": 0})
         mock_hass.async_create_task = MagicMock()
 
-        with patch("custom_components.cover_automatic.coordinator.time_mod"):
+        with patch("custom_components.shutter_matic.coordinator.time_mod"):
             coordinator._handle_contact_sensor_change(
                 "binary_sensor.vent",
                 [],
@@ -2759,7 +2759,7 @@ class TestManualOverrideDuringVenting:
         # Cover at 60% (user moved during LOCKED, above vent_min)
         mock_hass.states.get.return_value = MockState("on", {"current_position": 60})
 
-        with patch("custom_components.cover_automatic.coordinator.time_mod") as mock_time:
+        with patch("custom_components.shutter_matic.coordinator.time_mod") as mock_time:
             mock_time.monotonic.return_value = 9999.0  # long after the lock command
             with patch.object(coordinator, "_cover_val", return_value=30):
                 with patch.object(coordinator, "_get_current_position", return_value=60):
@@ -2780,7 +2780,7 @@ class TestSettleDuringVenting:
     """Tests for pending_settle during vent moves to prevent false automation."""
 
     def _make_cover(self):
-        from custom_components.cover_automatic.models import CoverConfig
+        from custom_components.shutter_matic.models import CoverConfig
 
         cover = MagicMock(spec=CoverConfig)
         cover.entity_id = "cover.test"
@@ -2801,7 +2801,7 @@ class TestSettleDuringVenting:
         mock_hass.async_create_task = MagicMock()
         coordinator._cover_states["cover.test"] = CoverStatus.AUTO
 
-        with patch("custom_components.cover_automatic.coordinator.time_mod") as mock_time:
+        with patch("custom_components.shutter_matic.coordinator.time_mod") as mock_time:
             mock_time.monotonic.return_value = 100.0
             with patch.object(coordinator, "_cover_val", return_value=30):
                 coordinator._handle_contact_sensor_change(
@@ -2840,7 +2840,7 @@ class TestSettleDuringVenting:
         # User manually moved to 80% during settle
         mock_hass.states.get.return_value = MockState("open", {"current_position": 80})
 
-        with patch("custom_components.cover_automatic.coordinator.time_mod") as mock_time:
+        with patch("custom_components.shutter_matic.coordinator.time_mod") as mock_time:
             mock_time.monotonic.return_value = 9995.0  # within settle
             await coordinator.async_apply_positions()
 
@@ -2875,7 +2875,7 @@ class TestSettleDuringVenting:
         # User at 80% (large deviation from vent target 30%)
         mock_hass.states.get.return_value = MockState("open", {"current_position": 80})
 
-        with patch("custom_components.cover_automatic.coordinator.time_mod") as mock_time:
+        with patch("custom_components.shutter_matic.coordinator.time_mod") as mock_time:
             mock_time.monotonic.return_value = 9995.0  # settle passed (35s)
             with patch.object(coordinator, "pause_cover") as mock_pause:
                 await coordinator.async_apply_positions()
@@ -2907,7 +2907,7 @@ class TestSettleDuringVenting:
         # Actuator settled at 29% (small deviation, normal)
         mock_hass.states.get.return_value = MockState("open", {"current_position": 29})
 
-        with patch("custom_components.cover_automatic.coordinator.time_mod") as mock_time:
+        with patch("custom_components.shutter_matic.coordinator.time_mod") as mock_time:
             mock_time.monotonic.return_value = 9995.0  # settle passed
             await coordinator.async_apply_positions()
 
@@ -2921,7 +2921,7 @@ class TestStartupGraceOverrideProtection:
 
     def test_state_change_ignored_during_grace_period(self, coordinator, mock_hass, mock_storage) -> None:
         """State changes during startup grace period should not trigger override."""
-        from custom_components.cover_automatic.models import CoverConfig
+        from custom_components.shutter_matic.models import CoverConfig
 
         cover = MagicMock(spec=CoverConfig)
         cover.entity_id = "cover.test"
@@ -2931,7 +2931,7 @@ class TestStartupGraceOverrideProtection:
         coordinator._last_positions["cover.test"] = 60
 
         # Simulate being within startup grace period
-        with patch("custom_components.cover_automatic.coordinator.time_mod") as mock_time:
+        with patch("custom_components.shutter_matic.coordinator.time_mod") as mock_time:
             mock_time.monotonic.return_value = coordinator._startup_time + 10
             coordinator._handle_cover_state_change(
                 "cover.test",
@@ -2944,7 +2944,7 @@ class TestStartupGraceOverrideProtection:
 
     def test_state_change_detected_after_grace_period(self, coordinator, mock_hass, mock_storage) -> None:
         """State changes after grace period should trigger override normally."""
-        from custom_components.cover_automatic.models import CoverConfig
+        from custom_components.shutter_matic.models import CoverConfig
 
         cover = MagicMock(spec=CoverConfig)
         cover.entity_id = "cover.test"
@@ -2957,7 +2957,7 @@ class TestStartupGraceOverrideProtection:
         coordinator._last_command_time["cover.test"] = 0.0
 
         # Simulate being past startup grace period and settle time
-        with patch("custom_components.cover_automatic.coordinator.time_mod") as mock_time:
+        with patch("custom_components.shutter_matic.coordinator.time_mod") as mock_time:
             mock_time.monotonic.return_value = 200.0
             coordinator._handle_cover_state_change(
                 "cover.test",
@@ -2974,7 +2974,7 @@ class TestTiltSyncOnPositionSync:
 
     def test_post_settle_syncs_tilt_in_state_handler(self, coordinator, mock_hass, mock_storage) -> None:
         """Post-settle sync in state handler should also sync tilt."""
-        from custom_components.cover_automatic.models import CoverConfig
+        from custom_components.shutter_matic.models import CoverConfig
 
         cover = MagicMock(spec=CoverConfig)
         cover.entity_id = "cover.test"
@@ -2989,7 +2989,7 @@ class TestTiltSyncOnPositionSync:
         coordinator._pending_settle.add("cover.test")
         coordinator._last_command_time["cover.test"] = 100.0
 
-        with patch("custom_components.cover_automatic.coordinator.time_mod") as mock_time:
+        with patch("custom_components.shutter_matic.coordinator.time_mod") as mock_time:
             mock_time.monotonic.return_value = 135.0  # past settle
             coordinator._handle_cover_state_change(
                 "cover.test",
@@ -3006,7 +3006,7 @@ class TestTiltSyncOnPositionSync:
     @pytest.mark.asyncio
     async def test_hysteresis_skip_syncs_tilt(self, coordinator, mock_hass, mock_storage) -> None:
         """Hysteresis skip should sync tilt to prevent false tilt override."""
-        from custom_components.cover_automatic.models import CoverConfig
+        from custom_components.shutter_matic.models import CoverConfig
 
         cover = MagicMock(spec=CoverConfig)
         cover.entity_id = "cover.test"
@@ -3030,7 +3030,7 @@ class TestTiltSyncOnPositionSync:
         }
         mock_hass.states.get.return_value = MockState("open", {"current_position": 50, "current_tilt_position": 70})
 
-        with patch("custom_components.cover_automatic.coordinator.time_mod") as mock_time:
+        with patch("custom_components.shutter_matic.coordinator.time_mod") as mock_time:
             mock_time.monotonic.return_value = 9999.0
             await coordinator.async_apply_positions()
 
@@ -3041,7 +3041,7 @@ class TestTiltSyncOnPositionSync:
     @pytest.mark.asyncio
     async def test_no_move_syncs_tilt(self, coordinator, mock_hass, mock_storage) -> None:
         """No-move sync should also sync tilt."""
-        from custom_components.cover_automatic.models import CoverConfig
+        from custom_components.shutter_matic.models import CoverConfig
 
         cover = MagicMock(spec=CoverConfig)
         cover.entity_id = "cover.test"
@@ -3065,7 +3065,7 @@ class TestTiltSyncOnPositionSync:
         }
         mock_hass.states.get.return_value = MockState("open", {"current_position": 50, "current_tilt_position": 80})
 
-        with patch("custom_components.cover_automatic.coordinator.time_mod") as mock_time:
+        with patch("custom_components.shutter_matic.coordinator.time_mod") as mock_time:
             mock_time.monotonic.return_value = 9999.0
             await coordinator.async_apply_positions()
 
@@ -3080,27 +3080,27 @@ class TestLogbookHelper:
     def test_logbook_calls_async_log_entry_when_enabled(self, coordinator, mock_storage, mock_hass) -> None:
         """_logbook calls async_log_entry when setting is enabled."""
         mock_storage.logbook_enabled = True
-        with patch("custom_components.cover_automatic.coordinator.async_log_entry") as mock_log:
+        with patch("custom_components.shutter_matic.coordinator.async_log_entry") as mock_log:
             coordinator._logbook("moved 50% -> 80%", "cover.test")
         mock_log.assert_called_once_with(
             mock_hass,
-            "Cover Automatic",
+            "Shutter Matic",
             "moved 50% -> 80%",
-            domain="cover_automatic",
+            domain="shutter_matic",
             entity_id="cover.test",
         )
 
     def test_logbook_skips_when_disabled(self, coordinator, mock_storage) -> None:
         """_logbook does nothing when logbook_enabled is False."""
         mock_storage.logbook_enabled = False
-        with patch("custom_components.cover_automatic.coordinator.async_log_entry") as mock_log:
+        with patch("custom_components.shutter_matic.coordinator.async_log_entry") as mock_log:
             coordinator._logbook("moved 50% -> 80%", "cover.test")
         mock_log.assert_not_called()
 
     def test_logbook_allows_global_message_without_entity(self, coordinator, mock_storage, mock_hass) -> None:
         """_logbook passes entity_id=None for global events (e.g. wind)."""
         mock_storage.logbook_enabled = True
-        with patch("custom_components.cover_automatic.coordinator.async_log_entry") as mock_log:
+        with patch("custom_components.shutter_matic.coordinator.async_log_entry") as mock_log:
             coordinator._logbook("wind protection activated")
         mock_log.assert_called_once()
         _, kwargs = mock_log.call_args
@@ -3118,7 +3118,7 @@ class TestProtectiveStatusExitFreshApply:
     """
 
     def _make_cover(self):
-        from custom_components.cover_automatic.models import CoverConfig
+        from custom_components.shutter_matic.models import CoverConfig
 
         cover = MagicMock(spec=CoverConfig)
         cover.entity_id = "cover.test"
@@ -3248,9 +3248,9 @@ class TestProtectiveStatusExitFreshApply:
         mock_storage.get_cover_raw.return_value = cover_raw
         mock_hass.states.get.return_value = MockState("open", {"current_position": 15})
 
-        with patch("custom_components.cover_automatic.coordinator.dt_util") as mock_dt:
+        with patch("custom_components.shutter_matic.coordinator.dt_util") as mock_dt:
             mock_dt.now.return_value.timestamp.return_value = now_wall
-            with patch("custom_components.cover_automatic.coordinator.time_mod") as mock_time:
+            with patch("custom_components.shutter_matic.coordinator.time_mod") as mock_time:
                 mock_time.monotonic.return_value = 9999.0
                 await coordinator.async_apply_positions()
 
@@ -3304,9 +3304,9 @@ class TestProtectiveStatusExitFreshApply:
         mock_storage.get_cover_raw.return_value = cover_raw
         mock_hass.states.get.return_value = MockState("open", {"current_position": 60})
 
-        with patch("custom_components.cover_automatic.coordinator.dt_util") as mock_dt:
+        with patch("custom_components.shutter_matic.coordinator.dt_util") as mock_dt:
             mock_dt.now.return_value.timestamp.return_value = now_wall
-            with patch("custom_components.cover_automatic.coordinator.time_mod") as mock_time:
+            with patch("custom_components.shutter_matic.coordinator.time_mod") as mock_time:
                 mock_time.monotonic.return_value = 9999.0
                 await coordinator.async_apply_positions()
 
@@ -3358,7 +3358,7 @@ class TestGetLiveCover:
     """get_live_cover returns one cover's live data, as get_live_cover_data does for all."""
 
     def test_resolves_rule_name(self, coordinator, mock_storage) -> None:
-        from custom_components.cover_automatic.models import Rule
+        from custom_components.shutter_matic.models import Rule
 
         coordinator.engine = MagicMock()
         coordinator.engine._last_comfort_mode = {}
