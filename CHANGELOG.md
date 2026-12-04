@@ -11,6 +11,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 - Rules can set a different position and tilt position for single covers. The target position of the rule stays the default.
 
+### Changed
+
+- New logo and sidebar icon (`mdi:window-shutter-cog`).
+
 
 ## [1.0.0] - 2026-12-04
 

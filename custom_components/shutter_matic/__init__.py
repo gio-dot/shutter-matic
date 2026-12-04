@@ -139,7 +139,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ShutterMaticConfigEntry)
         hass,
         component_name="custom",
         sidebar_title="Shutter Matic",
-        sidebar_icon="mdi:blinds",
+        sidebar_icon="mdi:window-shutter-cog",
         frontend_url_path="shutter-matic",
         require_admin=True,
         config={
