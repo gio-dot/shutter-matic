@@ -548,6 +548,7 @@ class ShutterMaticStorage:
             self._cache_facades = None
             # Clean up rule references
             for rule_data in self._data.get("rules", {}).values():
+                (rule_data.get("cover_positions") or {}).pop(entity_id, None)
                 cids = rule_data.get("cover_ids", [])
                 if entity_id in cids:
                     cids.remove(entity_id)

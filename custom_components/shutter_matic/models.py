@@ -121,6 +121,24 @@ class Condition:
         )
 
 
+def _parse_cover_positions(raw: Any) -> dict[str, dict[str, int]]:
+    """Keep only valid per-cover overrides (integers from 0 to 100)."""
+    if not isinstance(raw, dict):
+        return {}
+    result: dict[str, dict[str, int]] = {}
+    for entity_id, values in raw.items():
+        if not isinstance(values, dict):
+            continue
+        entry = {
+            key: value
+            for key in ("position", "tilt_position")
+            if type(value := values.get(key)) is int and 0 <= value <= 100
+        }
+        if entry:
+            result[entity_id] = entry
+    return result
+
+
 @dataclass(slots=True)
 class Rule:
     """Automation rule with conditions and action."""
@@ -135,6 +153,8 @@ class Rule:
     conditions: list[Condition] = field(default_factory=list)
     target_position: int = 0
     target_tilt_position: int | None = None
+    # Per-cover overrides: {entity_id: {"position": int, "tilt_position": int}}
+    cover_positions: dict[str, dict[str, int]] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         """Convert to dictionary."""
@@ -149,6 +169,7 @@ class Rule:
             "conditions": [c.to_dict() for c in self.conditions],
             "target_position": self.target_position,
             "target_tilt_position": self.target_tilt_position,
+            "cover_positions": self.cover_positions,
         }
 
     @classmethod
@@ -172,6 +193,7 @@ class Rule:
             conditions=conditions,
             target_position=data.get("target_position", 0),
             target_tilt_position=data.get("target_tilt_position"),
+            cover_positions=_parse_cover_positions(data.get("cover_positions")),
         )
 
 

@@ -469,7 +469,7 @@ async def ws_rule_add(
         return
 
     unknown_f = _missing_ids(msg.get("facade_ids", []), storage.facades)
-    unknown_c = _missing_ids(msg.get("cover_ids", []), storage.covers)
+    unknown_c = _missing_ids([*msg.get("cover_ids", []), *msg.get("cover_positions", {})], storage.covers)
     if unknown_f or unknown_c:
         connection.send_error(msg["id"], "not_found", _unknown_refs_msg(unknown_f, unknown_c))
         return
@@ -485,6 +485,7 @@ async def ws_rule_add(
         conditions=conditions,
         target_position=msg.get("target_position", 0),
         target_tilt_position=msg.get("target_tilt_position"),
+        cover_positions={k: v for k, v in msg.get("cover_positions", {}).items() if v},
     )
     await storage.async_add_rule(rule)
     coordinator.refresh_state_tracking()
@@ -515,7 +516,7 @@ async def ws_rule_update(
             return
 
     unknown_f = _missing_ids(msg["facade_ids"], storage.facades) if "facade_ids" in msg else []
-    unknown_c = _missing_ids(msg["cover_ids"], storage.covers) if "cover_ids" in msg else []
+    unknown_c = _missing_ids([*msg.get("cover_ids", []), *msg.get("cover_positions", {})], storage.covers)
     if unknown_f or unknown_c:
         connection.send_error(msg["id"], "not_found", _unknown_refs_msg(unknown_f, unknown_c))
         return
@@ -531,6 +532,7 @@ async def ws_rule_update(
         conditions=conditions,
         target_position=msg.get("target_position", existing.target_position),
         target_tilt_position=msg.get("target_tilt_position", existing.target_tilt_position),
+        cover_positions={k: v for k, v in msg.get("cover_positions", existing.cover_positions).items() if v},
     )
     await storage.async_add_rule(updated)
     coordinator.refresh_state_tracking()
@@ -852,6 +854,14 @@ async def ws_import_config(
 # ---------------------------------------------------------------------------
 
 
+_COVER_POSITIONS_SCHEMA = {
+    str: {
+        vol.Optional("position"): vol.All(int, vol.Range(min=0, max=100)),
+        vol.Optional("tilt_position"): vol.All(int, vol.Range(min=0, max=100)),
+    }
+}
+
+
 def async_setup_api(
     hass: HomeAssistant,
     storage: ShutterMaticStorage,
@@ -958,6 +968,7 @@ def async_setup_api(
                 vol.Optional("conditions"): list,
                 vol.Optional("target_position"): vol.All(int, vol.Range(min=0, max=100)),
                 vol.Optional("target_tilt_position"): vol.Any(vol.All(int, vol.Range(min=0, max=100)), None),
+                vol.Optional("cover_positions"): _COVER_POSITIONS_SCHEMA,
             },
         ),
         (
@@ -974,6 +985,7 @@ def async_setup_api(
                 vol.Optional("conditions"): list,
                 vol.Optional("target_position"): vol.All(int, vol.Range(min=0, max=100)),
                 vol.Optional("target_tilt_position"): vol.Any(vol.All(int, vol.Range(min=0, max=100)), None),
+                vol.Optional("cover_positions"): _COVER_POSITIONS_SCHEMA,
             },
         ),
         (

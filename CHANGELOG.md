@@ -5,6 +5,13 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [1.1.0] - 2026-12-04
+
+### Added
+
+- Rules can set a different position and tilt position for single covers. The target position of the rule stays the default.
+
+
 ## [1.0.0] - 2026-12-04
 
 First release of Shutter Matic, a personal fork of [CoverAutomatic](https://github.com/crandler/CoverAutomatic) by crandler (MIT license), based on version 1.63.14. Entries below this one are the history of CoverAutomatic.

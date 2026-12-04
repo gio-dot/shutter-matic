@@ -1171,3 +1171,27 @@ class TestPauseDurationMigrationRunsOnce:
             await self._set_pause(hass, storage, 120)
             storage = await _restart(hass)
             assert storage.covers["cover.a"].pause_duration == 120
+
+
+class TestRemoveCoverDropsCoverPositions:
+    """Removing a cover also removes its per-cover rule values."""
+
+    @pytest.mark.asyncio
+    async def test_override_removed(self, storage, mock_store) -> None:
+        storage._data = {
+            "facades": {},
+            "covers": {"cover.a": {"entity_id": "cover.a", "name": "A"}},
+            "rules": {
+                "r1": {
+                    "id": "r1",
+                    "name": "R",
+                    "cover_positions": {"cover.a": {"position": 1}, "cover.b": {"position": 2}},
+                },
+                "r2": {"id": "r2", "name": "Old rule without the key"},
+            },
+            "scenarios": {},
+        }
+
+        await storage.async_remove_cover("cover.a")
+
+        assert storage._data["rules"]["r1"]["cover_positions"] == {"cover.b": {"position": 2}}

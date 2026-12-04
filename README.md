@@ -4,13 +4,14 @@
 
 Derivato da [CoverAutomatic](https://github.com/crandler/CoverAutomatic) di crandler, licenza MIT.
 
-This is a personal fork based on CoverAutomatic 1.63.14. It does not follow upstream updates. Current version: **1.0.0**.
+This is a personal fork based on CoverAutomatic 1.63.14. It does not follow upstream updates. Current version: **1.1.0**.
 
-> **Use at your own risk.** This is a private hobby project, provided "as is" without warranty or liability. Wrong cover positions can affect the security or climate of your home: test the behaviour on your own installation. Version 1.0.0 has automated tests but has not yet been verified on a real Home Assistant installation.
+> **Use at your own risk.** This is a private hobby project, provided "as is" without warranty or liability. Wrong cover positions can affect the security or climate of your home: test the behaviour on your own installation.
 
 ## Features
 
 - **Pause to next event** - after a manual command, a cover can stay paused until its winning rule changes
+- **Positions per cover** - one rule can open each cover differently
 - **Time schedules** - fixed times or relative to sunrise and sunset, weekdays and workdays
 - **Sun-based shading** - react when the sun hits a facade, with entry and exit times per facade
 - **Temperature and weather** - indoor and outdoor thresholds, comfort range, weather and solar radiation
@@ -72,6 +73,10 @@ All configuration is done in the sidebar panel:
 5. **Settings** - sensors, comfort temperatures, pause duration, wind protection and more
 
 When several rules match a cover, the one with the highest priority wins.
+
+### Positions per cover
+
+In the rule editor, **Positions per cover** lists the covers the rule applies to. A value entered there replaces the target position (or tilt position) of the rule for that cover only; an empty field uses the value of the rule. Tilt fields appear for covers with tilt support. Changes are stored with **Save**. When a cover is no longer part of the rule, its own values are dropped on the next save.
 
 ## Manual override and pause
 

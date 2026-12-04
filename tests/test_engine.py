@@ -2041,3 +2041,33 @@ class TestSolarHysteresis:
         assert engine._eval_numeric_state(condition) is True
         assert engine._check_solar_intensity() is False
         assert engine._eval_numeric_state(condition) is True
+
+
+class TestCoverPositions:
+    """A rule can override position and tilt for single covers."""
+
+    @pytest.mark.parametrize(
+        ("override", "expected"),
+        [
+            (None, (40, 50)),
+            ({"position": 0}, (0, 50)),
+            ({"tilt_position": 0}, (40, 0)),
+            ({"position": 80, "tilt_position": 20}, (80, 20)),
+        ],
+    )
+    def test_override_replaces_rule_value(self, engine, mock_storage, test_cover, override, expected) -> None:
+        rule = Rule(
+            id="r1",
+            name="Evening",
+            cover_ids=[test_cover.entity_id],
+            target_position=40,
+            target_tilt_position=50,
+            cover_positions={test_cover.entity_id: override} if override else {"cover.other": {"position": 1}},
+        )
+        mock_storage.rules = {"r1": rule}
+
+        with patch.object(RuleEngine, "_evaluate_conditions", return_value=True):
+            result = engine.evaluate_cover(test_cover)
+
+        assert (result.position, result.tilt_position) == expected
+        assert result.rule_id == "r1"

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 
 from custom_components.shutter_matic.models import (
     ComfortMode,
@@ -531,3 +532,22 @@ class TestRuleTiltField:
         rule = Rule(id="r1", name="R1", target_tilt_position=42)
         restored = Rule.from_dict(rule.to_dict())
         assert restored.target_tilt_position == 42
+
+
+class TestRuleCoverPositions:
+    """Serialization of per-cover overrides."""
+
+    def test_round_trip(self) -> None:
+        positions = {"cover.a": {"position": 0}, "cover.b": {"position": 30, "tilt_position": 100}}
+        rule = Rule(id="r", name="R", cover_positions=positions)
+        assert Rule.from_dict(rule.to_dict()).cover_positions == positions
+
+    def test_missing_in_old_data(self) -> None:
+        assert Rule.from_dict({"id": "r", "name": "R"}).cover_positions == {}
+
+    @pytest.mark.parametrize(
+        "raw",
+        [None, [], {"cover.a": 5}, {"cover.a": {}}, {"cover.a": {"position": 101}}, {"cover.a": {"position": "10"}}],
+    )
+    def test_invalid_entries_dropped(self, raw) -> None:
+        assert Rule.from_dict({"id": "r", "name": "R", "cover_positions": raw}).cover_positions == {}

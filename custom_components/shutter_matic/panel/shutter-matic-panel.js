@@ -130,6 +130,11 @@ const I18N = {
     rule_target_pos: "Target position",
     rule_target_pos_hint: "Cover position when this rule matches (0 = closed, 100 = fully open).",
     rule_target_tilt: "Target tilt position",
+    rule_cover_positions: "Positions per cover",
+    rule_cover_positions_hint: "Leave empty to use the target position of the rule.",
+    rule_cover_positions_count: "with own position",
+    rule_cover_pos_label: "Position",
+    rule_cover_tilt_label: "Tilt",
     rule_operator: "Condition operator",
     rule_operator_hint: "AND = all conditions must match. OR = any condition is enough.",
     rule_operator_and: "AND (all must match)",
@@ -404,6 +409,11 @@ const I18N = {
     rule_target_pos: "Zielposition",
     rule_target_pos_hint: "Position bei Regelübereinstimmung (0 = geschlossen, 100 = offen).",
     rule_target_tilt: "Ziel-Tiltposition",
+    rule_cover_positions: "Positionen pro Behang",
+    rule_cover_positions_hint: "Leer lassen, um die Zielposition der Regel zu verwenden.",
+    rule_cover_positions_count: "mit eigener Position",
+    rule_cover_pos_label: "Position",
+    rule_cover_tilt_label: "Neigung",
     rule_operator: "Bedingungsoperator",
     rule_operator_hint: "UND = alle Bedingungen müssen zutreffen. ODER = eine reicht.",
     rule_operator_and: "UND (alle müssen zutreffen)",
@@ -677,6 +687,11 @@ const I18N = {
     rule_target_pos: "Position cible",
     rule_target_pos_hint: "Position du volet lorsque cette règle s'applique (0 = fermé, 100 = entièrement ouvert).",
     rule_target_tilt: "Inclinaison cible",
+    rule_cover_positions: "Positions par volet",
+    rule_cover_positions_hint: "Laisser vide pour utiliser la position cible de la règle.",
+    rule_cover_positions_count: "avec position propre",
+    rule_cover_pos_label: "Position",
+    rule_cover_tilt_label: "Inclinaison",
     rule_operator: "Opérateur des conditions",
     rule_operator_hint: "ET = toutes les conditions doivent être remplies. OU = une seule condition suffit.",
     rule_operator_and: "ET (toutes requises)",
@@ -2016,6 +2031,10 @@ const PANEL_STYLES = `
     transition: max-height 0.4s ease, padding 0.3s ease;
     padding: 0 16px;
   }
+  .cover-pos-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .cover-pos-row[hidden] { display: none; }
+  .cover-pos-name { flex: 1; min-width: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .form-group .cover-pos-row input[type="number"] { width: 90px; flex: none; }
   .rule-editor.expanded {
     max-height: 2000px;
     padding: 16px;
@@ -3625,6 +3644,10 @@ class ShutterMaticPanel extends HTMLElement {
       if (r.target_tilt_position != null) {
         html += `<span class="rule-target">${this._t("rule_target_tilt")}:${this._posBar(r.target_tilt_position, "compact")}</span>`;
       }
+      const ownCount = Object.keys(r.cover_positions || {}).length;
+      if (ownCount) {
+        html += `<span>${ownCount} ${this._t("rule_cover_positions_count")}</span>`;
+      }
       html += '</div>';
       // Condition chips
       if (r.conditions && r.conditions.length > 0) {
@@ -3719,6 +3742,8 @@ class ShutterMaticPanel extends HTMLElement {
     html += '</div></div>';
     html += this._hint("rule_assignment_hint");
 
+    html += this._renderRuleCoverPositions(rule);
+
     // Conditions
     html += `<div class="rule-conditions-label">${this._t("rule_conditions")}</div>`;
 
@@ -3809,6 +3834,48 @@ class ShutterMaticPanel extends HTMLElement {
 
     html += '</div>';
     return html;
+  }
+
+  // Covers a rule applies to; without any assignment it applies to all of them
+  _ruleCoverApplies(cover, facadeIds, coverIds) {
+    if (!facadeIds.length && !coverIds.length) return true;
+    return coverIds.includes(cover.entity_id) || facadeIds.includes(cover.facade_id);
+  }
+
+  _renderRuleCoverPositions(rule) {
+    const covers = Object.values(this._config.covers || {});
+    if (!covers.length) return "";
+    const own = rule.cover_positions || {};
+    const input = (cover, key, value, fallback, label) => `<input type="number" min="0" max="100" value="${this._num(value)}" placeholder="${this._num(fallback, this._t("none"))}" aria-label="${this._esc(cover.name)} - ${label}" title="${label}" data-cover-pos="${key}" data-rule="${this._esc(rule.id)}">`;
+
+    let html = `<div class="form-group">
+      <label>${this._t("rule_cover_positions")}</label>`;
+    for (const c of covers) {
+      const values = own[c.entity_id] || {};
+      const hidden = this._ruleCoverApplies(c, rule.facade_ids || [], rule.cover_ids || []) ? "" : " hidden";
+      html += `<div class="cover-pos-row" data-cover-pos-row="${this._esc(c.entity_id)}" data-rule="${this._esc(rule.id)}"${hidden}>`;
+      html += `<span class="cover-pos-name">${this._esc(c.name)}</span>`;
+      html += input(c, "position", values.position, rule.target_position, this._t("rule_cover_pos_label"));
+      if (c.supports_tilt || values.tilt_position != null) {
+        html += input(c, "tilt_position", values.tilt_position, rule.target_tilt_position, this._t("rule_cover_tilt_label"));
+      }
+      html += '</div>';
+    }
+    html += this._hint("rule_cover_positions_hint");
+    html += '</div>';
+    return html;
+  }
+
+  // Facade and cover chips change without a re-render: show matching rows
+  _refreshCoverPosRows(ruleId) {
+    const root = this.shadowRoot;
+    const selected = (action, key) => Array.from(root.querySelectorAll(`[data-action="${action}"][data-rule="${ruleId}"].selected`), el => el.dataset[key]);
+    const facadeIds = selected("rule-facade-toggle", "facade");
+    const coverIds = selected("rule-cover-toggle", "cover");
+    root.querySelectorAll(`[data-cover-pos-row][data-rule="${ruleId}"]`).forEach(row => {
+      const cover = (this._config.covers || {})[row.dataset.coverPosRow];
+      row.hidden = !cover || !this._ruleCoverApplies(cover, facadeIds, coverIds);
+    });
   }
 
   _renderRuleAddForm() {
@@ -4972,8 +5039,11 @@ class ShutterMaticPanel extends HTMLElement {
       case "rule-duplicate": this._onRuleDuplicate(actionEl.dataset.id); break;
       case "rule-save": this._onRuleSave(actionEl.dataset.id); break;
       case "rule-delete-condition": this._onRuleDeleteCondition(actionEl.dataset.rule, actionEl.dataset.idx); break;
-      case "rule-facade-toggle": actionEl.classList.toggle("selected"); break;
-      case "rule-cover-toggle": actionEl.classList.toggle("selected"); break;
+      case "rule-facade-toggle":
+      case "rule-cover-toggle":
+        actionEl.classList.toggle("selected");
+        this._refreshCoverPosRows(actionEl.dataset.rule);
+        break;
       case "rule-add-start": this._addingRule = true; this._render(); break;
       case "rule-add-cancel": this._addingRule = false; this._render(); break;
       case "rule-add-save": this._onRuleAddSave(actionEl); break;
@@ -5696,6 +5766,17 @@ class ShutterMaticPanel extends HTMLElement {
       coverIds.push(el.dataset.cover);
     });
 
+    // Per-cover positions: only rows of covers the rule applies to are kept
+    const coverPositions = {};
+    root.querySelectorAll(`[data-cover-pos-row][data-rule="${ruleId}"]:not([hidden])`).forEach(row => {
+      const entry = {};
+      row.querySelectorAll("[data-cover-pos]").forEach(el => {
+        const value = this._parsePos(el.value, null);
+        if (value !== null) entry[el.dataset.coverPos] = value;
+      });
+      if (Object.keys(entry).length) coverPositions[row.dataset.coverPosRow] = entry;
+    });
+
     // Conditions from override (pending add/delete) or local state
     const source = overrideConditions ?? (rule.conditions || []);
     const conditions = source.map(c => ({ type: c.type, params: c.params || {} }));
@@ -5708,6 +5789,7 @@ class ShutterMaticPanel extends HTMLElement {
       condition_operator: op,
       facade_ids: facadeIds,
       cover_ids: coverIds,
+      cover_positions: coverPositions,
       conditions: conditions
     };
   }

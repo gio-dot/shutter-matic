@@ -2114,3 +2114,64 @@ class TestVersionHandling:
         source = inspect.getsource(api_mod)
         assert "read_text(" not in source
         assert "open(" not in source
+
+
+class TestRuleCoverPositions:
+    """rule/add and rule/update store per-cover overrides."""
+
+    @pytest.mark.asyncio
+    async def test_add_stores_overrides(self) -> None:
+        from custom_components.shutter_matic.api import ws_rule_add
+
+        storage = _make_storage(covers={"cover.a": CoverConfig(entity_id="cover.a", name="A")})
+        msg = {"id": 1, "name": "Day", "cover_positions": {"cover.a": {"position": 30}}}
+
+        await ws_rule_add(_make_hass(), _make_connection(), msg, storage, _make_coordinator())
+
+        assert storage.async_add_rule.call_args[0][0].cover_positions == {"cover.a": {"position": 30}}
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        ("fields", "expected"),
+        [
+            ({}, {"cover.a": {"position": 30}}),
+            ({"cover_positions": {}}, {}),
+            ({"cover_positions": {"cover.a": {"tilt_position": 10}}}, {"cover.a": {"tilt_position": 10}}),
+        ],
+    )
+    async def test_update(self, fields, expected) -> None:
+        from custom_components.shutter_matic.api import ws_rule_update
+
+        rule = Rule(id="r1", name="R", cover_positions={"cover.a": {"position": 30}})
+        storage = _make_storage(rules={"r1": rule}, covers={"cover.a": CoverConfig(entity_id="cover.a", name="A")})
+
+        await ws_rule_update(
+            _make_hass(), _make_connection(), {"id": 1, "rule_id": "r1", **fields}, storage, _make_coordinator()
+        )
+
+        assert storage.async_add_rule.call_args[0][0].cover_positions == expected
+
+    @pytest.mark.asyncio
+    async def test_unknown_cover_rejected(self) -> None:
+        from custom_components.shutter_matic.api import ws_rule_update
+
+        storage = _make_storage(rules={"r1": Rule(id="r1", name="R")})
+        conn = _make_connection()
+        msg = {"id": 1, "rule_id": "r1", "cover_positions": {"cover.nope": {"position": 1}}}
+
+        await ws_rule_update(_make_hass(), conn, msg, storage, _make_coordinator())
+
+        assert conn.send_error.call_args[0][1] == "not_found"
+        storage.async_add_rule.assert_not_awaited()
+
+    @pytest.mark.parametrize(("command", "base"), _RULE_COMMANDS)
+    def test_schema(self, command, base) -> None:
+        import voluptuous as vol
+
+        schema = _registered_schema(command)
+        msg = {"id": 1, "type": f"shutter_matic/{command}", **base}
+
+        schema({**msg, "cover_positions": {"cover.a": {"position": 0, "tilt_position": 100}}})
+        for bad in ({"position": 101}, {"tilt_position": -1}, {"other": 1}):
+            with pytest.raises(vol.Invalid):
+                schema({**msg, "cover_positions": {"cover.a": bad}})

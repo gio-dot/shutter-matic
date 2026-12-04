@@ -82,16 +82,18 @@ class RuleEngine:
         # Sort by priority desc, then by rule ID asc for deterministic order
         matching_rules.sort(key=lambda x: (-x[0], x[1]))
         winner = matching_rules[0][2]
+        override = winner.cover_positions.get(cover.entity_id, {})
+        position = override.get("position", winner.target_position)
         _LOGGER.debug(
             "[%s] Rule '%s' (P%d) -> position %d",
             cover.entity_id,
             winner.name,
             winner.priority,
-            winner.target_position,
+            position,
         )
         return CoverTarget(
-            position=winner.target_position,
-            tilt_position=winner.target_tilt_position,
+            position=position,
+            tilt_position=override.get("tilt_position", winner.target_tilt_position),
             rule_id=winner.id,
             rule_name=winner.name,
         )
