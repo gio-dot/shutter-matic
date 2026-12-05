@@ -11,7 +11,7 @@ import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.helpers import config_validation as cv
 
-from .const import DOMAIN, FACADE_PRESETS
+from .const import ACCENT_COLOR_PATTERN, DOMAIN, FACADE_PRESETS
 from .models import Condition, CoverConfig, Facade, Rule, Scenario
 
 # Integration version shown in the panel. Set once by async_setup_api() from
@@ -74,6 +74,8 @@ _SETTINGS_FIELDS = (
     "wind_speed_threshold",
     "wind_speed_hysteresis",
     "command_stagger",
+    "slider_step",
+    "accent_color",
     "solar_sensor",
     "solar_threshold",
     "solar_hysteresis",
@@ -154,6 +156,8 @@ def _build_config_response(
             "wind_speed_threshold": storage.wind_speed_threshold,
             "wind_speed_hysteresis": storage.wind_speed_hysteresis,
             "command_stagger": storage.command_stagger,
+            "slider_step": storage.slider_step,
+            "accent_color": storage.accent_color,
             "solar_sensor": storage.solar_sensor,
             "solar_threshold": storage.solar_threshold,
             "solar_hysteresis": storage.solar_hysteresis,
@@ -779,6 +783,24 @@ async def ws_settings_update(
     connection.send_result(msg["id"], _build_config_response(storage, hass, coordinator))
 
 
+async def ws_rule_run(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    storage: ShutterMaticStorage,
+    coordinator: ShutterMaticCoordinator,
+) -> None:
+    """Handle shutter_matic/rule/run: apply a rule once, conditions ignored."""
+    rule_id = msg["rule_id"]
+    if rule_id not in storage.rules:
+        connection.send_error(msg["id"], "not_found", f"Rule '{rule_id}' not found")
+        return
+
+    run = await coordinator.async_run_rule(rule_id)
+    await coordinator.async_request_refresh()
+    connection.send_result(msg["id"], {**_build_config_response(storage, hass, coordinator), "run": run})
+
+
 async def ws_cover_resume(
     hass: HomeAssistant,
     connection: websocket_api.ActiveConnection,
@@ -1027,6 +1049,13 @@ def async_setup_api(
             },
         ),
         (
+            f"{DOMAIN}/rule/run",
+            ws_rule_run,
+            {
+                vol.Required("rule_id"): str,
+            },
+        ),
+        (
             f"{DOMAIN}/rule/duplicate",
             ws_rule_duplicate,
             {
@@ -1105,6 +1134,8 @@ def async_setup_api(
                 vol.Optional("solar_threshold"): vol.All(vol.Coerce(float), vol.Range(min=0)),
                 vol.Optional("solar_hysteresis"): vol.All(vol.Coerce(float), vol.Range(min=0)),
                 vol.Optional("logbook_enabled"): bool,
+                vol.Optional("slider_step"): vol.All(vol.Coerce(int), vol.Range(min=1, max=25)),
+                vol.Optional("accent_color"): vol.Any(None, vol.All(str, vol.Match(ACCENT_COLOR_PATTERN))),
                 vol.Optional("update_check_enabled"): bool,
             },
         ),

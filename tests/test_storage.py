@@ -1287,6 +1287,8 @@ class TestBackupRoundTrip:
             "solar_threshold": 500.0,
             "solar_hysteresis": 50.0,
             "command_stagger": 0.5,
+            "slider_step": 10,
+            "accent_color": "#8e24aa",
             "logbook_enabled": False,
             "update_check_enabled": False,
             "cover_sort": {"key": "manual", "dir": "desc"},
@@ -1324,3 +1326,35 @@ class TestBackupRoundTrip:
         assert restored == original
         assert storage.rules["r1"].to_dict() == original["rules"]["r1"]
         assert storage.covers["cover.a"].auto_enabled is False
+
+
+class TestSliderStep:
+    """The resolution of the panel sliders is a stored setting."""
+
+    @pytest.mark.parametrize(("value", "expected"), [(1, 1), (10, 10), (25, 25), (0, 1), (80, 25), (7.0, 7)])
+    def test_value_is_kept_between_1_and_25(self, storage, value, expected) -> None:
+        storage._data = {}
+        assert storage.slider_step == 1
+
+        storage.slider_step = value
+
+        assert storage.slider_step == expected
+
+
+class TestAccentColor:
+    """The accent colour of the panel is a stored setting."""
+
+    @pytest.mark.parametrize(
+        ("stored", "expected"),
+        [("#8e24aa", "#8e24aa"), ("#8E24AA", "#8E24AA"), (None, None), ("", None), ("red; x: y", None), (7, None)],
+    )
+    def test_only_a_hex_colour_is_returned(self, storage, stored, expected) -> None:
+        storage._data = {"accent_color": stored}
+
+        assert storage.accent_color == expected
+
+    def test_empty_means_theme_colour(self, storage) -> None:
+        storage._data = {}
+        storage.accent_color = ""
+
+        assert storage.accent_color is None

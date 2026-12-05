@@ -3553,3 +3553,138 @@ class TestLiveRuleData:
         coordinator.engine.rule_forecast = MagicMock(return_value={"next_at": 1.0})
 
         assert coordinator.get_live_rule_data() == {"on": {"next_at": 1.0}, "other": {"scenario_off": True}}
+
+
+class TestRunRule:
+    """A rule run by hand moves its covers even though its conditions do not match."""
+
+    @staticmethod
+    def _setup(coordinator, mock_storage, mock_hass, covers, rule, winner=None, states=None):
+        raws = {c.entity_id: c.to_dict() for c in covers}
+        mock_storage.covers = {c.entity_id: c for c in covers}
+        mock_storage.rules = {rule.id: rule}
+        mock_storage._data["covers"] = raws
+        mock_storage.get_cover_raw = MagicMock(side_effect=raws.get)
+        mock_storage.pause_duration = 10
+        mock_storage.vent_position = 30
+        states = states or {}
+        mock_hass.states.get = MagicMock(
+            side_effect=lambda eid: states.get(eid, MockState("open", {"current_position": 100}))
+        )
+        coordinator._winning_rule_id = MagicMock(return_value=winner)
+        return raws
+
+    @staticmethod
+    def _moves(mock_hass):
+        return [
+            (c.args[2]["entity_id"], c.args[2]["position"])
+            for c in mock_hass.services.async_call.call_args_list
+            if c.args[1] == "set_cover_position"
+        ]
+
+    @pytest.mark.asyncio
+    async def test_moves_assigned_covers_and_pauses_them(self, coordinator, mock_storage, mock_hass) -> None:
+        from custom_components.shutter_matic.models import CoverConfig, Rule
+
+        covers = [
+            CoverConfig(entity_id="cover.a", name="A", facade_id="south"),
+            CoverConfig(entity_id="cover.b", name="B"),
+            CoverConfig(entity_id="cover.other", name="Other"),
+        ]
+        rule = Rule(
+            id="night",
+            name="Night",
+            enabled=False,
+            facade_ids=["south"],
+            cover_ids=["cover.b"],
+            target_position=20,
+            cover_positions={"cover.b": {"position": 55}},
+        )
+        self._setup(coordinator, mock_storage, mock_hass, covers, rule, winner="day")
+
+        result = await coordinator.async_run_rule("night")
+
+        assert self._moves(mock_hass) == [("cover.a", 20), ("cover.b", 55)]
+        assert result == {"applied": ["cover.a", "cover.b"], "skipped": {}}
+        assert coordinator._cover_states == {"cover.a": CoverStatus.PAUSED, "cover.b": CoverStatus.PAUSED}
+
+    @pytest.mark.asyncio
+    async def test_winning_rule_does_not_pause(self, coordinator, mock_storage, mock_hass) -> None:
+        from custom_components.shutter_matic.models import CoverConfig, Rule
+
+        covers = [CoverConfig(entity_id="cover.a", name="A")]
+        rule = Rule(id="day", name="Day", target_position=40)
+        self._setup(coordinator, mock_storage, mock_hass, covers, rule, winner="day")
+
+        await coordinator.async_run_rule("day")
+
+        # No assignment: every cover
+        assert self._moves(mock_hass) == [("cover.a", 40)]
+        assert coordinator._cover_states.get("cover.a") != CoverStatus.PAUSED
+        assert coordinator._last_positions["cover.a"] == 40
+
+    @pytest.mark.asyncio
+    async def test_protections_win(self, coordinator, mock_storage, mock_hass) -> None:
+        from custom_components.shutter_matic.models import CoverConfig, Rule
+
+        covers = [
+            CoverConfig(entity_id="cover.window", name="W", lock_sensor="binary_sensor.window"),
+            CoverConfig(entity_id="cover.off", name="Off", auto_enabled=False),
+            CoverConfig(entity_id="cover.gone", name="Gone"),
+        ]
+        rule = Rule(id="night", name="Night", target_position=0)
+        self._setup(
+            coordinator,
+            mock_storage,
+            mock_hass,
+            covers,
+            rule,
+            states={"binary_sensor.window": MockState("on"), "cover.gone": MockState("unavailable")},
+        )
+
+        result = await coordinator.async_run_rule("night")
+
+        assert self._moves(mock_hass) == []
+        assert result["applied"] == []
+        assert result["skipped"] == {
+            "cover.window": "locked",
+            "cover.off": "automation_off",
+            "cover.gone": "unavailable",
+        }
+        assert coordinator._cover_states == {}
+
+    @pytest.mark.asyncio
+    async def test_wind_protection_blocks_every_cover(self, coordinator, mock_storage, mock_hass) -> None:
+        from custom_components.shutter_matic.models import CoverConfig, Rule
+
+        covers = [CoverConfig(entity_id="cover.a", name="A")]
+        self._setup(coordinator, mock_storage, mock_hass, covers, Rule(id="night", name="Night", target_position=0))
+        coordinator._wind_protected = True
+
+        result = await coordinator.async_run_rule("night")
+
+        assert result == {"applied": [], "skipped": {"cover.a": "wind"}}
+        assert self._moves(mock_hass) == []
+
+    @pytest.mark.asyncio
+    async def test_vent_minimum_and_inverted_cover(self, coordinator, mock_storage, mock_hass) -> None:
+        from custom_components.shutter_matic.models import CoverConfig, Rule
+
+        covers = [
+            CoverConfig(
+                entity_id="cover.a", name="A", vent_sensor="binary_sensor.tilted", vent_position=30, inverted=True
+            )
+        ]
+        self._setup(
+            coordinator,
+            mock_storage,
+            mock_hass,
+            covers,
+            Rule(id="night", name="Night", target_position=0),
+            states={"binary_sensor.tilted": MockState("on")},
+        )
+
+        await coordinator.async_run_rule("night")
+
+        # Held at the 30% vent minimum, sent inverted
+        assert self._moves(mock_hass) == [("cover.a", 70)]

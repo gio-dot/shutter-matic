@@ -5,6 +5,21 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [1.3.0] - 2026-12-05
+
+### Added
+
+- **Run now** button under the switch of every rule: after a confirmation it moves the covers of the rule once, without checking its conditions. Open windows, wind protection and covers with automation off are respected.
+- Static weather symbols in the cover cards for rain, snow, fog and thunderstorm, shown by day and by night.
+- **Settings** > **General** with the resolution of the position sliders in the covers tab, from 1 to 25, and an accent colour for sliders, switches, buttons, tabs, links and position bars of the panel.
+
+### Changed
+
+- The weather symbol in the cover cards takes the place of the sun or moon, no longer drifts and is shown at night too. With partly cloudy weather the sun or moon peeks out behind the cloud.
+- More contrast in the cover cards: dark grey window frame, shutter and bottom bar, lighter grey at night. The glass is tinted a less greenish yellow while the sun is on the facade.
+- The warning for saving a rule without conditions and without facade or cover now says that automation never applies it.
+
+
 ## [1.2.0] - 2026-12-05
 
 ### Changed

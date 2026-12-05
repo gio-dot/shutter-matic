@@ -181,6 +181,23 @@ const I18N = {
     rule_assignment_hint: "Limit this rule to specific facades/covers. Empty = applies to all covers.",
     rule_add: "Add rule",
     rule_new: "New rule",
+    rule_run: "Run now",
+    rule_run_confirm: "Run the rule “{name}” now?",
+    rule_run_ignores: "Conditions are not checked.",
+    rule_run_targets: "Moves: {list}",
+    rule_run_pause_timed: "Covers the automation would move elsewhere are paused for {minutes} min.",
+    rule_run_pause_event: "Covers the automation would move elsewhere are paused to the next event.",
+    rule_run_protections: "Open windows, wind protection and covers with automation off are respected.",
+    rule_run_unsaved: "Unsaved changes are not included.",
+    rule_run_skipped: "Not moved:",
+    rule_run_failed: "The rule could not be run: ",
+    rule_run_pause_own: "Covers the automation would move elsewhere are paused as after manual operation (some have their own pause duration).",
+    rule_run_no_covers: "This rule has no cover to move.",
+    rule_run_reason_wind: "wind protection",
+    rule_run_reason_locked: "window open",
+    rule_run_reason_automation_off: "automation off",
+    rule_run_reason_unavailable: "unavailable",
+    rule_warn_matches_none: "No conditions and no facade or cover selected: automation never applies this rule.",
     rule_name_required: "Please enter a name for the rule.",
     rule_save_applies: "The rule takes effect right away and can move covers.",
     rule_warn_no_conditions: "No conditions: the rule applies at all times.",
@@ -256,6 +273,12 @@ const I18N = {
     settings_house_rotation: "House rotation (degrees)",
     settings_house_rotation_hint: "Offset from true north (-180 to 180, positive = clockwise). Applied automatically when selecting a facade direction. Drag the house in the compass, hold Shift to snap to 45°.",
     settings_house_rotation_reset: "Reset",
+    settings_section_general: "General",
+    settings_accent_color: "Accent colour",
+    settings_accent_color_hint: "Colour of sliders, switches, buttons, tabs and links in this panel. Status colours stay as they are.",
+    settings_accent_theme: "Theme colour",
+    settings_slider_step: "Sliders resolution (%)",
+    settings_slider_step_hint: "Step of the position sliders in the Covers tab, from 1 to 25. 0% and 100% can always be selected.",
     settings_section_house: "House",
     settings_section_facades: "Facades",
     param_duration: "Duration (min)",
@@ -513,6 +536,23 @@ const I18N = {
     rule_assignment_hint: "Regel auf bestimmte Fassaden/Behänge beschränken. Leer = gilt für alle.",
     rule_add: "Regel hinzufügen",
     rule_new: "Neue Regel",
+    rule_run: "Jetzt ausführen",
+    rule_run_confirm: "Regel „{name}“ jetzt ausführen?",
+    rule_run_ignores: "Bedingungen werden nicht geprüft.",
+    rule_run_targets: "Fährt: {list}",
+    rule_run_pause_timed: "Rollläden, die die Automatik anders stellen würde, pausieren {minutes} Min.",
+    rule_run_pause_event: "Rollläden, die die Automatik anders stellen würde, pausieren bis zum nächsten Ereignis.",
+    rule_run_protections: "Offene Fenster, Windschutz und Rollläden ohne Automatik werden beachtet.",
+    rule_run_unsaved: "Nicht gespeicherte Änderungen zählen nicht.",
+    rule_run_skipped: "Nicht gefahren:",
+    rule_run_failed: "Die Regel konnte nicht ausgeführt werden: ",
+    rule_run_pause_own: "Rollläden, die die Automatik anders stellen würde, pausieren wie nach manueller Bedienung (einige mit eigener Dauer).",
+    rule_run_no_covers: "Diese Regel hat keinen Rollladen zum Fahren.",
+    rule_run_reason_wind: "Windschutz",
+    rule_run_reason_locked: "Fenster offen",
+    rule_run_reason_automation_off: "Automatik aus",
+    rule_run_reason_unavailable: "nicht verfügbar",
+    rule_warn_matches_none: "Keine Bedingungen und weder Fassade noch Rollladen gewählt: Die Automatik wendet diese Regel nie an.",
     rule_name_required: "Bitte einen Namen für die Regel eingeben.",
     rule_save_applies: "Die Regel gilt sofort und kann Rollläden bewegen.",
     rule_warn_no_conditions: "Keine Bedingungen: Die Regel gilt immer.",
@@ -584,6 +624,12 @@ const I18N = {
     settings_house_rotation: "Hausrotation (Grad)",
     settings_house_rotation_hint: "Abweichung von exakt Nord (-180 bis 180, positiv = im Uhrzeigersinn). Wird automatisch bei der Fassaden-Richtungswahl angewendet. Haus im Kompass ziehen, mit Shift auf 45° einrasten.",
     settings_house_rotation_reset: "Zurücksetzen",
+    settings_section_general: "Allgemein",
+    settings_accent_color: "Akzentfarbe",
+    settings_accent_color_hint: "Farbe der Regler, Schalter, Tasten, Tabs und Links in diesem Panel. Statusfarben bleiben unverändert.",
+    settings_accent_theme: "Farbe des Designs",
+    settings_slider_step: "Schrittweite der Regler (%)",
+    settings_slider_step_hint: "Schrittweite der Positionsregler im Tab Rollläden, von 1 bis 25. 0 % und 100 % sind immer wählbar.",
     settings_section_house: "Haus",
     settings_section_facades: "Fassaden",
     param_duration: "Dauer (Min.)",
@@ -844,6 +890,23 @@ const I18N = {
     rule_assignment_hint: "Limite cette règle à certaines façades/volets. Vide = s'applique à tous les volets.",
     rule_add: "Ajouter une règle",
     rule_new: "Nouvelle règle",
+    rule_run: "Exécuter maintenant",
+    rule_run_confirm: "Exécuter la règle « {name} » maintenant ?",
+    rule_run_ignores: "Les conditions ne sont pas vérifiées.",
+    rule_run_targets: "Déplace : {list}",
+    rule_run_pause_timed: "Les volets que l’automatisme placerait ailleurs sont mis en pause pendant {minutes} min.",
+    rule_run_pause_event: "Les volets que l’automatisme placerait ailleurs sont mis en pause jusqu’au prochain événement.",
+    rule_run_protections: "Fenêtres ouvertes, protection vent et volets sans automatisme sont respectés.",
+    rule_run_unsaved: "Les modifications non enregistrées sont ignorées.",
+    rule_run_skipped: "Non déplacés :",
+    rule_run_failed: "La règle n’a pas pu être exécutée : ",
+    rule_run_pause_own: "Les volets que l’automatisme placerait ailleurs sont mis en pause comme après une commande manuelle (certains avec leur propre durée).",
+    rule_run_no_covers: "Cette règle n’a aucun volet à déplacer.",
+    rule_run_reason_wind: "protection vent",
+    rule_run_reason_locked: "fenêtre ouverte",
+    rule_run_reason_automation_off: "automatisme désactivé",
+    rule_run_reason_unavailable: "indisponible",
+    rule_warn_matches_none: "Aucune condition, ni façade ni volet choisi : l’automatisme n’applique jamais cette règle.",
     rule_name_required: "Veuillez donner un nom à la règle.",
     rule_save_applies: "La règle s’applique immédiatement et peut déplacer des volets.",
     rule_warn_no_conditions: "Aucune condition : la règle s’applique en permanence.",
@@ -919,6 +982,12 @@ const I18N = {
     settings_house_rotation: "Rotation de la maison (degrés)",
     settings_house_rotation_hint: "Décalage par rapport au nord géographique (-180 à 180, positif = sens horaire). Appliqué automatiquement lors du choix d'une orientation de façade. Faites glisser la maison sur la boussole, maintenez Maj pour aligner par pas de 45°.",
     settings_house_rotation_reset: "Réinitialiser",
+    settings_section_general: "Général",
+    settings_accent_color: "Couleur d’accent",
+    settings_accent_color_hint: "Couleur des curseurs, interrupteurs, boutons, onglets et liens de ce panneau. Les couleurs d’état ne changent pas.",
+    settings_accent_theme: "Couleur du thème",
+    settings_slider_step: "Résolution des curseurs (%)",
+    settings_slider_step_hint: "Pas des curseurs de position dans l’onglet Volets, de 1 à 25. 0 % et 100 % restent toujours possibles.",
     settings_section_house: "Maison",
     settings_section_facades: "Façades",
     param_duration: "Durée (min)",
@@ -1102,6 +1171,7 @@ const PANEL_STYLES = `
     font-family: var(--paper-font-body1_-_font-family, Roboto, Noto, sans-serif);
     color: var(--primary-text-color, #212121);
     --ca-primary: var(--primary-color, #03a9f4);
+    accent-color: var(--ca-primary);
     /* Semantic role aliases (do not change values, just clarify intent at call site):
        --ca-action  = interactive UI (buttons, tabs, toggles, links) -> follows HA theme primary
        --ca-active  = "this is running right now" status (active rule, active scenario) -> green
@@ -1793,7 +1863,7 @@ const PANEL_STYLES = `
     display: block;
     height: 100%;
     border-radius: 3px;
-    background: #5bb8f5;
+    background: var(--ca-primary);
     transition: width 0.3s ease;
   }
   .pos-bar-label {
@@ -2154,6 +2224,17 @@ const PANEL_STYLES = `
   }
   .rule-row.dragging { opacity: 0.4; }
   .rule-info { flex: 1; min-width: 0; }
+  .accent-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .accent-row input[type="color"] { width: 56px; height: 36px; padding: 2px; border: 1px solid var(--ca-border); border-radius: 8px; background: transparent; cursor: pointer; }
+  .accent-value { font-size: 13px; color: var(--ca-secondary-text); }
+  .rule-switch { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .rule-play {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 36px; height: 28px; padding: 0; cursor: pointer;
+    border: 1px solid var(--ca-border); border-radius: 14px;
+    background: transparent; color: var(--ca-active);
+  }
+  .rule-play:hover { background: color-mix(in srgb, var(--ca-active) 14%, transparent); }
   .rule-next { margin-top: 4px; font-size: 13px; color: var(--ca-secondary-text); }
   .rule-next:empty { display: none; }
   .rule-next strong { color: var(--primary-text-color, #212121); font-weight: 500; }
@@ -2222,28 +2303,42 @@ const PANEL_STYLES = `
   .cc-target { display: inline-block; font-size: 13px; font-weight: 400; color: var(--ca-secondary-text); }
   .cc-temp { font-size: 13px; font-weight: 600; }
   .cc-scene { position: relative; display: block; width: 100%; min-height: 112px; padding: 0; border: 0; border-radius: 10px; overflow: hidden; cursor: pointer; }
+  .cc-scene { --cc-frame: #424242; --cc-slat: #757575; --cc-slat-shade: #616161; --cc-slat-gap: #2b2b2b; }
+  .cc-scene.night { --cc-frame: #9e9e9e; --cc-slat: #a6a6a6; --cc-slat-shade: #8c8c8c; --cc-slat-gap: #555; }
   .cc-scene.day { background: linear-gradient(#6fb8f0, #cfeaff); }
   .cc-scene.day.cloudy { background: linear-gradient(#8fa3b5, #d3dde6); }
   .cc-scene.night { background: linear-gradient(#0b1433, #2a3a68); }
   .cc-scene > span, .cc-window > span { position: absolute; display: block; }
-  .cc-window { left: 14%; right: 28%; top: 22px; bottom: 10px; border: 4px solid #eceff1; border-radius: 4px; overflow: hidden; background: rgba(255,255,255,0.18); }
-  .cc-glass { inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,0.35) 45%, transparent 56%), linear-gradient(90deg, transparent calc(50% - 2px), #eceff1 calc(50% - 2px), #eceff1 calc(50% + 2px), transparent calc(50% + 2px)); }
-  .cc-scene.facade-sun .cc-glass { background-color: rgba(255,200,60,0.28); }
-  .cc-box { left: calc(14% - 4px); right: calc(28% - 4px); top: 12px; height: 13px; border-radius: 4px; background: #546e7a; }
-  .cc-shutter { left: 0; right: 0; top: 0; background: repeating-linear-gradient(#cfd8dc 0 7px, #b0bec5 7px 9px, #78909c 9px 10px); border-bottom: 4px solid #546e7a; transition: height 1.2s ease; }
-  .cc-scene.night .cc-shutter { filter: brightness(0.75); }
+  .cc-window { left: 14%; right: 28%; top: 22px; bottom: 10px; border: 4px solid var(--cc-frame); border-radius: 4px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255,255,255,0.55); }
+  .cc-glass { inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,0.35) 45%, transparent 56%), linear-gradient(90deg, transparent calc(50% - 2px), var(--cc-frame) calc(50% - 2px), var(--cc-frame) calc(50% + 2px), transparent calc(50% + 2px)); background-color: rgba(255,255,255,0.18); }
+  .cc-scene.night .cc-glass { background-color: rgba(25,80,130,0.22); }
+  .cc-scene.facade-sun:not(.cloudy) .cc-glass { background-color: rgba(255,215,75,0.62); }
+  .cc-box { left: calc(14% - 4px); right: calc(28% - 4px); top: 12px; height: 13px; border-radius: 4px; background: var(--cc-frame); box-shadow: 0 0 0 1px rgba(255,255,255,0.55); }
+  .cc-shutter { left: 0; right: 0; top: 0; background: repeating-linear-gradient(var(--cc-slat) 0 7px, var(--cc-slat-shade) 7px 9px, var(--cc-slat-gap) 9px 10px); border-bottom: 5px solid var(--cc-slat-gap); transition: height 1.2s ease; }
   .cc-scene.moving .cc-shutter { animation: cc-slats 0.6s linear infinite; }
   .cc-scene.moving .cc-box { animation: cc-blink 0.8s ease-in-out infinite alternate; }
-  .cc-sun, .cc-moon, .cc-cloud, .cc-stars { opacity: 0; transition: opacity 1s; }
+  .cc-sun, .cc-moon, .cc-stars { opacity: 0; transition: opacity 1s; }
   .cc-sun { top: 8px; left: calc(86% - 9px); width: 22px; height: 22px; border-radius: 50%; background: #ffc928; animation: cc-glow 3s ease-in-out infinite; }
   .cc-scene.facade-sun .cc-sun { opacity: 1; }
   .cc-moon { top: 12px; left: calc(86% - 4px); width: 18px; height: 18px; border-radius: 50%; box-shadow: -7px 5px 0 0 #f1f3d8; transform: translate(4px, -4px); }
   .cc-scene.night .cc-moon { opacity: 1; }
   .cc-stars { inset: 0; background-image: radial-gradient(1.5px 1.5px at 8% 30%, #fff 99%, transparent), radial-gradient(1px 1px at 15% 68%, #fff 99%, transparent), radial-gradient(1.5px 1.5px at 88% 55%, #fff 99%, transparent), radial-gradient(1px 1px at 93% 82%, #fff 99%, transparent), radial-gradient(1px 1px at 6% 88%, #fff 99%, transparent); }
   .cc-scene.night .cc-stars { opacity: 1; animation: cc-blink 2.5s ease-in-out infinite alternate; }
-  .cc-cloud { top: 46px; left: 3%; width: 36px; height: 12px; border-radius: 12px; background: #fff; box-shadow: 8px -6px 0 -1px #fff; animation: cc-drift 7s ease-in-out infinite alternate; }
-  .cc-scene.day.cloudy .cc-cloud { opacity: 0.9; }
-  .cc-slider { width: 100%; margin: 0; accent-color: var(--ca-primary); cursor: pointer; }
+  .cc-scene.weather .cc-sun, .cc-scene.weather .cc-moon, .cc-scene.weather:not(.w-peek) .cc-stars { display: none; }
+  .cc-weather { top: 10px; left: calc(86% - 16px); width: 32px; height: 36px; pointer-events: none; filter: drop-shadow(0 0 1px rgba(10,25,45,0.9)); }
+  .cc-weather svg { display: block; }
+  .cc-weather g { display: none; }
+  .cc-scene.w-cloud .w-sym-cloud, .cc-scene.w-rain .w-sym-rain, .cc-scene.w-snow .w-sym-snow, .cc-scene.w-fog .w-sym-fog, .cc-scene.w-storm .w-sym-storm, .cc-scene.w-peek .w-sym-peek { display: inline; }
+  .cc-scene.w-peek .w-sym-cloud { transform: translate(3px, 6px); }
+  .cc-scene.day .w-peek-moon, .cc-scene.night .w-peek-sun { display: none; }
+  /* Drawn here: a native slider turns its empty track white for some accent colours */
+  .cc-slider { -webkit-appearance: none; appearance: none; width: 100%; height: 20px; margin: 0; background: transparent; cursor: pointer; --cc-track: rgba(127,127,127,0.35); }
+  .cc-slider::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--ca-primary) var(--fill, 0%), var(--cc-track) var(--fill, 0%)); }
+  .cc-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -5px; border: 0; border-radius: 50%; background: var(--ca-primary); }
+  .cc-slider::-moz-range-track { height: 8px; border-radius: 4px; background: var(--cc-track); }
+  .cc-slider::-moz-range-progress { height: 8px; border-radius: 4px; background: var(--ca-primary); }
+  .cc-slider::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: var(--ca-primary); }
+  .cc-slider:focus-visible { outline: 2px solid var(--ca-primary); outline-offset: 2px; border-radius: 4px; }
   .cc-slider:disabled { opacity: 0.4; cursor: default; }
   .cc-rules { display: flex; flex-direction: column; gap: 4px; padding-top: 8px; border-top: 1px solid var(--ca-border); font-size: 12px; }
   .cc-rule-row { display: flex; gap: 8px; }
@@ -2253,7 +2348,6 @@ const PANEL_STYLES = `
   .cc-when { color: var(--ca-secondary-text); }
   .cc-note { color: var(--ca-secondary-text); font-style: italic; }
   @keyframes cc-glow { 0%, 100% { box-shadow: 0 0 6px 3px rgba(255,201,40,0.55); } 50% { box-shadow: 0 0 14px 8px rgba(255,201,40,0.35); } }
-  @keyframes cc-drift { from { transform: translateX(0); } to { transform: translateX(14px); } }
   @keyframes cc-blink { from { opacity: 1; } to { opacity: 0.45; } }
   @keyframes cc-slats { from { background-position-y: 0; } to { background-position-y: 10px; } }
   @media (prefers-reduced-motion: reduce) { .cc-scene *, .cc-scene { animation: none !important; transition: none !important; } }
@@ -2859,8 +2953,37 @@ const PANEL_STYLES = `
 /* ============================================================
  * Main panel component
  * ============================================================ */
+// A stored accent colour, as the colour picker writes it
+const ACCENT_COLOR = /^#[0-9a-f]{6}$/i;
+
 // Id of a rule that exists only in the panel until its first Save
 const NEW_RULE_ID = "__new__";
+
+// Symbol taking the place of sun and moon in a cover scene, per Home Assistant
+// weather state. "peek" = the sun or moon shows behind the cloud.
+const WEATHER_SYMBOLS = {
+  cloudy: ["cloud"],
+  partlycloudy: ["peek", "cloud"],
+  "windy-variant": ["peek", "cloud"],
+  rainy: ["cloud", "rain"],
+  pouring: ["cloud", "rain"],
+  snowy: ["cloud", "snow"],
+  hail: ["cloud", "snow"],
+  "snowy-rainy": ["cloud", "rain", "snow"],
+  lightning: ["cloud", "storm"],
+  "lightning-rainy": ["cloud", "rain", "storm"],
+  fog: ["fog"],
+};
+
+// All symbols are drawn once, the classes of the scene decide which ones show
+const WEATHER_SVG = '<svg width="32" height="36" viewBox="0 0 32 36" overflow="visible">'
+  + '<g class="w-sym-peek"><circle class="w-peek-sun" cx="9" cy="3" r="9" fill="#ffc928"/><path class="w-peek-moon" fill="#f1f3d8" d="M10-7a10 10 0 1 0 10 14 8 8 0 0 1-10-14z"/></g>'
+  + '<g class="w-sym-cloud" fill="#fff"><path d="M8 17a6 6 0 0 1-.6-12 8.500 8.500 0 0 1 16 1.500A5.300 5.300 0 0 1 24 17z"/></g>'
+  + '<g class="w-sym-rain" stroke="#3d9be9" stroke-width="2.600" stroke-linecap="round"><path d="M8 21l-2 6M26 21l-2 6M12 29l-1.500 5M22 29l-1.500 5"/></g>'
+  + '<g class="w-sym-snow" stroke="#fff" stroke-width="1.600" stroke-linecap="round"><path d="M10 21v7M7 22.800l6 3.400M13 22.800l-6 3.400M22 27v7M19 28.800l6 3.400M25 28.800l-6 3.400"/></g>'
+  + '<g class="w-sym-storm" fill="#ffc928"><path d="M17 16l-6 10h4.500l-2 9 8.500-12h-5l3-7z"/></g>'
+  + '<g class="w-sym-fog" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M4 8h20M8 15h21M3 22h19M9 29h19"/></g>'
+  + '</svg>';
 
 class ShutterMaticPanel extends HTMLElement {
   constructor() {
@@ -2896,7 +3019,7 @@ class ShutterMaticPanel extends HTMLElement {
     this._eventUnsub = null;
     this._eventDebounce = null;
     this._expandedSections = { base: true, sensors: true, advanced: false, tilt: false };
-    this._activeSettingsSection = "house";
+    this._activeSettingsSection = "general";
     this._keydownListener = (e) => this._handleKeyDown(e);
 
 
@@ -3284,6 +3407,7 @@ class ShutterMaticPanel extends HTMLElement {
   /* ---------- Main render ---------- */
   _render({ keepFocusedField = false } = {}) {
     const root = this.shadowRoot;
+    this._applyAccent();
 
     // Full render when no shell exists, loading/error, or shell has no regions yet
     const shell = root.querySelector(".panel-container");
@@ -3300,6 +3424,49 @@ class ShutterMaticPanel extends HTMLElement {
     this._updateRegion(shell, "content", this._renderContent());
     this._updateSlideOut(shell, keepFocusedField);
     this._updateRegion(shell, "confirm", this._renderConfirmDialog());
+  }
+
+  // Replaces the theme's primary colour inside this panel only. Everything
+  // coloured with it follows, also the Home Assistant elements in the panel.
+  _applyAccent() {
+    const color = this._config?.settings?.accent_color;
+    if (ACCENT_COLOR.test(color || "")) {
+      const rgb = [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16)).join(", ");
+      this.style.setProperty("--primary-color", color);
+      this.style.setProperty("--rgb-primary-color", rgb);
+    } else {
+      this.style.removeProperty("--primary-color");
+      this.style.removeProperty("--rgb-primary-color");
+    }
+  }
+
+  _themeColor() {
+    const color = getComputedStyle(document.documentElement).getPropertyValue("--primary-color").trim();
+    return ACCENT_COLOR.test(color) ? color : "#03a9f4";
+  }
+
+  // The hidden field carries the setting: empty = follow the theme
+  _renderAccentField(stored, hint) {
+    const color = ACCENT_COLOR.test(stored || "") ? stored : "";
+    return `<div class="form-group">
+          <label>${this._t("settings_accent_color")}</label>
+          <div class="accent-row">
+            <input type="color" value="${color || this._themeColor()}" data-action="accent-pick" aria-label="${this._t("settings_accent_color")}">
+            <span class="accent-value">${color}</span>
+            <button type="button" class="btn btn-secondary btn-sm" data-action="accent-theme">${this._t("settings_accent_theme")}</button>
+            <input type="hidden" value="${color}" data-settings-field="accent_color">
+          </div>
+          ${hint(this._t("settings_accent_color_hint"))}
+        </div>`;
+  }
+
+  // Only the form changes here; the panel takes the colour over on Save
+  _setAccentDraft(color) {
+    const field = this.shadowRoot.querySelector('[data-settings-field="accent_color"]');
+    if (!field) return;
+    field.value = color;
+    this.shadowRoot.querySelector('[data-action="accent-pick"]').value = color || this._themeColor();
+    this.shadowRoot.querySelector(".accent-value").textContent = color;
   }
 
   _updateRegion(shell, name, html) {
@@ -3544,6 +3711,7 @@ class ShutterMaticPanel extends HTMLElement {
       info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
       calendar: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
       sliders: '<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>',
+      play: '<polygon points="6 3 20 12 6 21 6 3" fill="currentColor"/>',
       copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
       move_vertical: '<polyline points="8 18 12 22 16 18"/><polyline points="8 6 12 2 16 6"/><line x1="12" x2="12" y1="2" y2="22"/>',
       facades: '<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8 7h3"/><path d="M13 7h3"/><path d="M8 11h3"/><path d="M13 11h3"/><path d="M10 21v-5h4v5"/>',
@@ -3772,7 +3940,7 @@ class ShutterMaticPanel extends HTMLElement {
     html += '</div>';
     html += '<div class="cc-body">';
     html += `<button class="${view.sceneClass}" data-action="select-cover" data-id="${id}" data-live-scene="${id}" aria-label="${this._esc(c.name)}">
-      <span class="cc-stars"></span><span class="cc-moon"></span><span class="cc-sun"></span><span class="cc-cloud"></span>
+      <span class="cc-stars"></span><span class="cc-moon"></span><span class="cc-sun"></span><span class="cc-weather">${WEATHER_SVG}</span>
       <span class="cc-window"><span class="cc-glass"></span><span class="cc-shutter" style="height:${100 - (pos ?? 100)}%"></span></span>
       <span class="cc-box"></span>
     </button>`;
@@ -3782,7 +3950,8 @@ class ShutterMaticPanel extends HTMLElement {
     html += `<div class="cc-pos" data-live-position="${id}">${view.positionHtml}</div>`;
     html += `<div class="cc-temp" data-live-temp="${id}" title="${this._esc(view.tempTitle)}" style="color:${view.tempColor}">${view.temp}</div>`;
     html += '</div></div>';
-    html += `<input class="cc-slider" type="range" min="0" max="100" step="1" value="${pos ?? 0}"${view.canMove ? "" : " disabled"} data-cover-slider="${id}" aria-label="${this._esc(c.name)} - ${this._t("cover_position")}" title="${this._t("cover_slider_hint")}">`;
+    const steps = this._sliderSteps();
+    html += `<input class="cc-slider" type="range" min="0" max="${steps.length - 1}" step="1" value="${this._sliderIndex(pos ?? 0)}" style="--fill: ${this._sliderIndex(pos ?? 0) / (steps.length - 1) * 100}%"${view.canMove ? "" : " disabled"} data-cover-slider="${id}" aria-label="${this._esc(c.name)} - ${this._t("cover_position")}" title="${this._t("cover_slider_hint")}">`;
     html += `<div class="cc-rules" data-live-rule="${id}">${view.ruleHtml}</div>`;
     html += '</article>';
     return html;
@@ -3802,6 +3971,14 @@ class ShutterMaticPanel extends HTMLElement {
     return c.inverted ? 100 - value : value;
   }
 
+  // Scene classes for the weather: a symbol instead of sun and moon, and a grey
+  // sky unless one of them still peeks out
+  _weatherClasses(weather) {
+    const symbols = WEATHER_SYMBOLS[weather];
+    if (!symbols) return [];
+    return ["weather", ...(symbols.includes("peek") ? [] : ["cloudy"]), ...symbols.map(name => "w-" + name)];
+  }
+
   // Everything a card shows that can change while the panel is open
   _coverView(c) {
     const live = (this._config.live_covers || {})[c.entity_id] || {};
@@ -3816,7 +3993,7 @@ class ShutterMaticPanel extends HTMLElement {
     const weather = weatherId && this._hass?.states ? this._hass.states[weatherId]?.state : "";
     const sceneClass = ["cc-scene", night ? "night" : "day",
       !night && facade.sun_on_facade ? "facade-sun" : "",
-      /cloud|rain|pour|snow|fog|lightning/.test(weather || "") ? "cloudy" : "",
+      ...this._weatherClasses(weather),
       state?.state === "opening" || state?.state === "closing" ? "moving" : ""].filter(Boolean).join(" ");
 
     const temp = this._coverTemp(c);
@@ -3924,10 +4101,37 @@ class ShutterMaticPanel extends HTMLElement {
   }
 
   // Preview while dragging; the cover only moves when the slider is released
+  // Positions a cover slider can take: multiples of the resolution, always ending at 100.
+  // The slider itself counts through this list, so 0 and 100 stay reachable with any value.
+  _sliderSteps() {
+    const step = Math.min(25, Math.max(1, Math.round(this._num(this._config?.settings?.slider_step, 1))));
+    const values = [];
+    for (let value = 0; value < 100; value += step) values.push(value);
+    values.push(100);
+    return values;
+  }
+
+  _sliderIndex(position) {
+    const steps = this._sliderSteps();
+    let best = 0;
+    steps.forEach((value, i) => { if (Math.abs(value - position) < Math.abs(steps[best] - position)) best = i; });
+    return best;
+  }
+
+  _sliderPosition(el) {
+    return this._sliderSteps()[Number(el.value)] ?? 0;
+  }
+
+  // Filled part of the track, which the styles cannot read from the value
+  _paintSlider(el) {
+    el.style.setProperty("--fill", (Number(el.value) / Number(el.max) * 100) + "%");
+  }
+
   _onCoverSliderInput(el) {
     const id = el.dataset.coverSlider;
     this._slidingCover = id;
-    const value = Number(el.value);
+    const value = this._sliderPosition(el);
+    this._paintSlider(el);
     const shutter = this.shadowRoot.querySelector(`[data-live-scene="${id}"] .cc-shutter`);
     if (shutter) shutter.style.height = (100 - value) + "%";
     const label = this.shadowRoot.querySelector(`[data-live-position="${id}"]`);
@@ -3939,7 +4143,7 @@ class ShutterMaticPanel extends HTMLElement {
     const cover = (this._config.covers || {})[id];
     this._slidingCover = null;
     if (!cover) return;
-    const value = Number(el.value);
+    const value = this._sliderPosition(el);
     try {
       await this._hass.callService("cover", "set_cover_position", { entity_id: id, position: cover.inverted ? 100 - value : value });
     } catch (e) {
@@ -4380,11 +4584,12 @@ class ShutterMaticPanel extends HTMLElement {
       }
       html += '</div>'; // rule-info
 
-      // Enable toggle
-      html += `<label class="toggle">
+      // Enable toggle, with "run now" underneath
+      html += `<div class="rule-switch"><label class="toggle">
         <input type="checkbox" ${r.enabled ? "checked" : ""} data-action="rule-toggle-enabled" data-id="${this._esc(r.id)}">
         <span class="toggle-slider"></span>
-      </label>`;
+      </label>
+      <button class="rule-play" data-action="rule-run" data-id="${this._esc(r.id)}" title="${this._t("rule_run")}" aria-label="${this._t("rule_run")}">${this._lucideIcon("play", 14)}</button></div>`;
 
       html += `<button class="btn-icon" data-action="rule-duplicate" data-id="${this._esc(r.id)}" title="${this._t("rule_duplicate")}" aria-label="${this._t("rule_duplicate")}">${this._lucideIcon("copy", 16)}</button>`;
       html += `<button class="btn-icon" data-action="rule-delete" data-id="${this._esc(r.id)}" title="${this._t("delete")}">&#10005;</button>`;
@@ -4963,9 +5168,10 @@ class ShutterMaticPanel extends HTMLElement {
     const s = this._config.settings || {};
     const hint = (text) => `<div class="settings-hint">${text}</div>`;
     const hintIntro = (text) => `<div class="settings-hint-intro">${text}</div>`;
-    const active = this._activeSettingsSection || "house";
+    const active = this._activeSettingsSection || "general";
 
     const sections = [
+      { id: "general", labelKey: "settings_section_general", icon: this._lucideIcon("sliders", 16) },
       { id: "house", labelKey: "settings_section_house", icon: this._lucideIcon("house", 16) },
       { id: "facades", labelKey: "settings_section_facades", icon: this._lucideIcon("facades", 16) },
       { id: "sensors", labelKey: "settings_section_sensors", icon: this._lucideIcon("gauge", 16) },
@@ -4992,6 +5198,21 @@ class ShutterMaticPanel extends HTMLElement {
 
     // Content column
     html += '<div class="settings-content"><div class="settings-stack">';
+
+    // General section: behaviour of the panel itself
+    if (active === "general") {
+      html += `<div class="card">
+      <div class="card-header">${this._lucideIcon("sliders")} ${this._t("settings_section_general")}</div>
+      <div class="card-body">
+        <div class="form-group">
+          <label>${this._t("settings_slider_step")}</label>
+          <input type="number" step="1" min="1" max="25" value="${this._num(s.slider_step, 1)}" data-settings-field="slider_step">
+          ${hint(this._t("settings_slider_step_hint"))}
+        </div>
+        ${this._renderAccentField(s.accent_color, hint)}
+      </div>
+    </div>`;
+    }
 
     // House section
     if (active === "house") {
@@ -5324,7 +5545,8 @@ class ShutterMaticPanel extends HTMLElement {
       const slider = card.querySelector("[data-cover-slider]");
       slider.disabled = !view.canMove;
       if (this._slidingCover === id) continue;
-      slider.value = view.position ?? 0;
+      slider.value = this._sliderIndex(view.position ?? 0);
+      this._paintSlider(slider);
       card.querySelector(".cc-shutter").style.height = (100 - (view.position ?? 100)) + "%";
       setHtml(card.querySelector("[data-live-position]"), view.positionHtml);
     }
@@ -5713,6 +5935,7 @@ class ShutterMaticPanel extends HTMLElement {
         this._refreshCoverPosRows(actionEl.dataset.rule);
         break;
       case "rule-add-start": this._startNewRule(); break;
+      case "rule-run": this._onRuleRun(actionEl.dataset.id); break;
       case "rule-add-cancel": this._cancelNewRule(); break;
       case "scenario-add-start": this._addingScenario = true; this._render(); break;
       case "scenario-add-cancel": this._addingScenario = false; this._render(); break;
@@ -5729,6 +5952,7 @@ class ShutterMaticPanel extends HTMLElement {
       case "scenario-delete": this._onScenarioDelete(actionEl.dataset.id); break;
       case "scenario-icon-pick": this._onScenarioIconPick(actionEl); break;
       case "settings-save": this._onSettingsSave(); break;
+      case "accent-theme": this._setAccentDraft(""); break;
       case "backup-export": this._onBackupExport(); break;
       case "backup-import": { const fi = this.shadowRoot.querySelector('[data-action="backup-file"]'); if (fi) fi.click(); break; }
       case "backup-file": this._onBackupFileSelected(actionEl); break;
@@ -5768,6 +5992,10 @@ class ShutterMaticPanel extends HTMLElement {
     }
 
     // Master toggle
+    if (el.matches('[data-action="accent-pick"]')) {
+      this._setAccentDraft(el.value);
+      return;
+    }
     if (el.matches('[data-action="master-toggle"]')) {
       this._onMasterToggle(el.checked);
       return;
@@ -6095,6 +6323,58 @@ class ShutterMaticPanel extends HTMLElement {
     } catch (e) { console.error(e); }
   }
 
+  // Covers a rule moves when run by hand: its assignments, or all without any
+  _ruleRunTargets(rule) {
+    const facades = rule.facade_ids || [];
+    const ids = rule.cover_ids || [];
+    return Object.values(this._config.covers || {}).filter(c =>
+      (!facades.length && !ids.length) || ids.includes(c.entity_id) || facades.includes(c.facade_id));
+  }
+
+  _onRuleRun(ruleId) {
+    const rule = (this._config.rules || {})[ruleId];
+    if (!rule) return;
+    const targets = this._ruleRunTargets(rule);
+    if (!targets.length) {
+      alert(this._t("rule_run_no_covers"));
+      return;
+    }
+    const list = targets.map(c => {
+      const position = rule.cover_positions?.[c.entity_id]?.position ?? rule.target_position;
+      return `${c.name} \u2192 ${this._num(position)}%`;
+    }).join(", ");
+    const minutes = this._num(this._config.settings?.pause_duration, 0);
+    const ownDuration = targets.some(c => c.pause_duration != null && c.pause_duration !== minutes);
+    let pauseLine = minutes > 0 ? this._t("rule_run_pause_timed").replace("{minutes}", minutes) : this._t("rule_run_pause_event");
+    if (ownDuration) pauseLine = this._t("rule_run_pause_own");
+    const lines = [
+      this._t("rule_run_ignores"),
+      this._t("rule_run_targets").replace("{list}", list),
+      pauseLine,
+      this._t("rule_run_protections"),
+    ];
+    if (this._ruleDraft?.id === ruleId && JSON.stringify(this._ruleDraft) !== JSON.stringify(rule)) {
+      lines.push(this._t("rule_run_unsaved"));
+    }
+    this._showConfirm(this._t("rule_run_confirm").replace("{name}", rule.name), () => this._runRule(ruleId),
+      { okLabel: this._t("rule_run"), okClass: "btn-primary", lines });
+  }
+
+  async _runRule(ruleId) {
+    try {
+      const result = await this._ws("shutter_matic/rule/run", { rule_id: ruleId });
+      this._updateConfigFromResult(result);
+      const skipped = Object.entries(result?.run?.skipped || {});
+      if (!skipped.length) return;
+      const names = skipped.map(([entityId, reason]) =>
+        `${this._config.covers?.[entityId]?.name || entityId}: ${this._t("rule_run_reason_" + reason)}`);
+      alert(`${this._t("rule_run_skipped")}\n${names.join("\n")}`);
+    } catch (e) {
+      console.error(e);
+      alert(this._t("rule_run_failed") + (e?.message || e));
+    }
+  }
+
   async _onRuleDuplicate(ruleId) {
     const rule = (this._config.rules || {})[ruleId];
     if (!rule) return;
@@ -6147,8 +6427,15 @@ class ShutterMaticPanel extends HTMLElement {
     const isNew = ruleId === NEW_RULE_ID;
     const lines = [];
     if (isNew || (this._config.rules || {})[ruleId]?.enabled) lines.push(this._t("rule_save_applies"));
-    if (!data.conditions.length) lines.push(this._t("rule_warn_no_conditions"));
-    if (!data.facade_ids.length && !data.cover_ids.length) lines.push(this._t("rule_warn_all_covers"));
+    const unassigned = !data.facade_ids.length && !data.cover_ids.length;
+    if (unassigned && !data.conditions.length) {
+      lines.length = 0;
+      lines.push(this._t("rule_warn_matches_none"));
+    } else if (!data.conditions.length) {
+      lines.push(this._t("rule_warn_no_conditions"));
+    } else if (unassigned) {
+      lines.push(this._t("rule_warn_all_covers"));
+    }
     const { rule_id, ...fields } = data;
     this._confirmSave(
       this._t("rule_save_confirm").replace("{name}", data.name),
@@ -6349,6 +6636,11 @@ class ShutterMaticPanel extends HTMLElement {
         const fallback = field.endsWith("_tilt_position") ? null : this._config?.settings?.[field] ?? null;
         val = this._parsePos(input.value, fallback);
         input.value = val === null ? "" : String(val);
+      } else if (field === "slider_step") {
+        // Whole number from 1 to 25, empty keeps the stored value
+        const entered = parseFloat(input.value);
+        val = Number.isFinite(entered) ? Math.min(25, Math.max(1, Math.round(entered))) : this._num(this._config?.settings?.slider_step, 1);
+        input.value = String(val);
       } else if (input.type === "number") {
         val = input.value === "" ? null : parseFloat(input.value);
       } else {

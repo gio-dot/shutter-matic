@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import copy
 import logging
+import re
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.helpers.storage import Store
@@ -12,6 +13,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    ACCENT_COLOR_PATTERN,
     LOG_RETENTION_DAYS,
     LOG_STORAGE_KEY,
     STORAGE_KEY,
@@ -57,6 +59,8 @@ _GLOBAL_KEYS = (
     "solar_threshold",
     "solar_hysteresis",
     "command_stagger",
+    "slider_step",
+    "accent_color",
     "logbook_enabled",
     "update_check_enabled",
     "cover_sort",
@@ -83,6 +87,7 @@ _NUMERIC_GLOBALS = (
     "solar_threshold",
     "solar_hysteresis",
     "command_stagger",
+    "slider_step",
 )
 
 
@@ -483,6 +488,30 @@ class ShutterMaticStorage:
     def command_stagger(self, value: float) -> None:
         """Set command stagger delay in seconds."""
         self._data["command_stagger"] = max(0.0, float(value))
+
+    @property
+    def slider_step(self) -> int:
+        """Get the step of the position sliders in the panel."""
+        return self._data.get("slider_step", 1)
+
+    @slider_step.setter
+    def slider_step(self, value: int) -> None:
+        """Set the step of the position sliders, from 1 to 25."""
+        self._data["slider_step"] = min(25, max(1, int(value)))
+
+    @property
+    def accent_color(self) -> str | None:
+        """Get the accent colour of the panel, None = colour of the theme."""
+        value = self._data.get("accent_color")
+        # An imported file can hold anything, the panel puts this into a style
+        if isinstance(value, str) and re.match(ACCENT_COLOR_PATTERN, value):
+            return value
+        return None
+
+    @accent_color.setter
+    def accent_color(self, value: str | None) -> None:
+        """Set the accent colour of the panel."""
+        self._data["accent_color"] = value or None
 
     @property
     def logbook_enabled(self) -> bool:

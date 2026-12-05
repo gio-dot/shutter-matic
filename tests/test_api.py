@@ -337,7 +337,7 @@ class TestApiSetup:
         with patch("custom_components.shutter_matic.api.websocket_api") as mock_ws:
             mock_ws.BASE_COMMAND_MESSAGE_SCHEMA = real_ws.BASE_COMMAND_MESSAGE_SCHEMA
             async_setup_api(hass, storage, coordinator)
-            assert mock_ws.async_register_command.call_count == 23
+            assert mock_ws.async_register_command.call_count == 24
 
     def test_command_names_registered(self) -> None:
         hass = _make_hass()
@@ -357,7 +357,7 @@ class TestApiSetup:
             mock_ws.async_register_command.side_effect = capture_register
             async_setup_api(hass, storage, coordinator)
 
-        assert len(registered_schemas) == 23
+        assert len(registered_schemas) == 24
 
 
 # ---------------------------------------------------------------------------
@@ -2204,3 +2204,53 @@ class TestCoverSort:
         # Sorting must not trigger a rule evaluation
         coordinator.async_request_refresh.assert_not_awaited()
         connection.send_result.assert_called_once_with(1, {})
+
+
+class TestWsRuleRun:
+    """shutter_matic/rule/run applies a saved rule by hand."""
+
+    @pytest.mark.asyncio
+    async def test_runs_rule_and_reports(self) -> None:
+        from custom_components.shutter_matic.api import ws_rule_run
+        from custom_components.shutter_matic.models import Rule
+
+        conn = _make_connection()
+        storage = _make_storage()
+        storage.rules = {"night": Rule(id="night", name="Night")}
+        coordinator = _make_coordinator()
+        coordinator.async_run_rule = AsyncMock(return_value={"applied": ["cover.a"], "skipped": {}})
+        coordinator.async_request_refresh = AsyncMock()
+
+        with patch("custom_components.shutter_matic.api._build_config_response", return_value={"rules": {}}):
+            await ws_rule_run(_make_hass(), conn, {"id": 1, "rule_id": "night"}, storage, coordinator)
+
+        coordinator.async_run_rule.assert_awaited_once_with("night")
+        assert conn.send_result.call_args[0][1] == {"rules": {}, "run": {"applied": ["cover.a"], "skipped": {}}}
+
+    @pytest.mark.asyncio
+    async def test_unknown_rule(self) -> None:
+        from custom_components.shutter_matic.api import ws_rule_run
+
+        conn = _make_connection()
+        coordinator = _make_coordinator()
+        coordinator.async_run_rule = AsyncMock()
+
+        await ws_rule_run(_make_hass(), conn, {"id": 1, "rule_id": "nope"}, _make_storage(), coordinator)
+
+        assert conn.send_error.call_args[0][1] == "not_found"
+        coordinator.async_run_rule.assert_not_awaited()
+
+
+class TestAccentColorPattern:
+    """settings/update only accepts the value of a colour input."""
+
+    @pytest.mark.parametrize(
+        ("value", "valid"),
+        [("#8e24aa", True), ("#FFFFFF", True), ("#fff", False), ("#8e24aa\n", False), ("blue", False)],
+    )
+    def test_pattern(self, value, valid) -> None:
+        import re
+
+        from custom_components.shutter_matic.const import ACCENT_COLOR_PATTERN
+
+        assert bool(re.match(ACCENT_COLOR_PATTERN, value)) is valid

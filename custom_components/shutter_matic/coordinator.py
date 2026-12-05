@@ -1610,6 +1610,105 @@ class ShutterMaticCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                         self._last_command_time[entity_id] = time_mod.monotonic()
                     self._schedule_tilt(entity_id, actual_tilt, tilt_delay)
 
+    async def async_run_rule(self, rule_id: str) -> dict[str, Any]:
+        """Move the covers of a rule once, by hand, ignoring its conditions.
+
+        Works for disabled rules and with the master switch off. Wind
+        protection, an open window and a cover with automation off still win.
+        A cover the automation would drive elsewhere is paused like after any
+        manual move, so it is not sent back right away.
+        """
+        rule = self.storage.rules[rule_id]
+        # A rule without any assignment targets every cover
+        everywhere = not rule.cover_ids and not rule.facade_ids
+        applied: list[str] = []
+        skipped: dict[str, str] = {}
+        queue: list[CoverConfig] = []
+
+        for entity_id, cover in self.storage.covers.items():
+            if not (everywhere or entity_id in rule.cover_ids or cover.facade_id in rule.facade_ids):
+                continue
+            reason = self._run_blocker(cover)
+            if reason is not None:
+                skipped[entity_id] = reason
+                continue
+            queue.append(cover)
+
+        # Pause before the first command, so no update cycle interferes while
+        # staggered commands are still waiting
+        for cover in queue:
+            if self._winning_rule_id(cover) != rule_id:
+                self.pause_cover(cover)
+
+        stagger = self.storage.command_stagger
+        command_sent = False
+        for cover in queue:
+            entity_id = cover.entity_id
+            if command_sent and stagger > 0:
+                await asyncio.sleep(stagger)
+            # A window or the wind may have changed during the pause
+            reason = self._run_blocker(cover)
+            if reason is not None:
+                skipped[entity_id] = reason
+                continue
+            cover_raw = self.storage.get_cover_raw(entity_id) or {}
+            override = rule.cover_positions.get(entity_id, {})
+            target = override.get("position", rule.target_position)
+            tilt = override.get("tilt_position", rule.target_tilt_position)
+            if self._is_sensor_open(cover_raw, "vent_sensor"):
+                target = max(target, self._cover_val(cover_raw, "vent_position"))
+            actual = 100 - target if cover_raw.get("inverted", False) else target
+            current = self.hass.states.get(entity_id).attributes.get("current_position")
+            position_changed = current != actual
+
+            self._last_positions[entity_id] = actual
+            self._last_move_rule[entity_id] = rule_id
+            if position_changed:
+                self._last_command_time[entity_id] = time_mod.monotonic()
+                self._pending_settle.add(entity_id)
+                self._log(
+                    LOG_EVENT_POSITION,
+                    entity_id,
+                    f"{current}% -> {actual}%",
+                    {"from": current, "to": actual, "rule_id": rule_id},
+                )
+                self._logbook(f"moved {current}% -> {actual}% (rule run by hand: {rule.name})", entity_id)
+                await self.hass.services.async_call(
+                    "cover",
+                    "set_cover_position",
+                    {"entity_id": entity_id, "position": actual},
+                    blocking=False,
+                )
+                self.storage.update_cover_last_change(entity_id, dt_util.now().timestamp())
+                command_sent = True
+
+            if tilt is not None and cover_raw.get("supports_tilt", False) and self._supports_tilt(entity_id):
+                actual_tilt = 100 - tilt if cover_raw.get("inverted_tilt", False) else tilt
+                self._last_tilt_positions[entity_id] = actual_tilt
+                if not position_changed:
+                    self._last_command_time[entity_id] = time_mod.monotonic()
+                self._schedule_tilt(entity_id, actual_tilt, TILT_COMMAND_DELAY if position_changed else 0)
+            applied.append(entity_id)
+
+        return {"applied": applied, "skipped": skipped}
+
+    def _run_blocker(self, cover: CoverConfig) -> str | None:
+        """Why a cover must not be moved by a rule run by hand, or None."""
+        entity_id = cover.entity_id
+        if self._wind_protected:
+            return "wind"
+        cover_raw = self.storage.get_cover_raw(entity_id)
+        if cover_raw is None:
+            return "unavailable"
+        if self._cover_states.get(entity_id) == CoverStatus.LOCKED or self._is_sensor_open(cover_raw, "lock_sensor"):
+            return "locked"
+        if not cover.auto_enabled:
+            return "automation_off"
+        state = self.hass.states.get(entity_id)
+        if state is None or state.state in ("unavailable", "unknown"):
+            return "unavailable"
+        return None
+
     def _supports_tilt(self, entity_id: str) -> bool:
         """Check if a cover entity supports tilt via HA features."""
         state = self.hass.states.get(entity_id)
