@@ -90,17 +90,17 @@ def _sun_hits_facade(facade: Facade, azimuth: float, elevation: float) -> bool:
     return azimuth >= start or azimuth <= end
 
 
-def get_sunrise_time(hass: HomeAssistant) -> float | None:
-    """Get today's sunrise time as timestamp."""
-    sunrise = get_astral_event_date(hass, SUN_EVENT_SUNRISE, dt_util.now())
+def get_sunrise_time(hass: HomeAssistant, at: datetime | None = None) -> float | None:
+    """Get the sunrise time of today (or of the day of `at`) as timestamp."""
+    sunrise = get_astral_event_date(hass, SUN_EVENT_SUNRISE, at or dt_util.now())
     if sunrise is None:
         return None
     return sunrise.timestamp()
 
 
-def get_sunset_time(hass: HomeAssistant) -> float | None:
-    """Get today's sunset time as timestamp."""
-    sunset = get_astral_event_date(hass, SUN_EVENT_SUNSET, dt_util.now())
+def get_sunset_time(hass: HomeAssistant, at: datetime | None = None) -> float | None:
+    """Get the sunset time of today (or of the day of `at`) as timestamp."""
+    sunset = get_astral_event_date(hass, SUN_EVENT_SUNSET, at or dt_util.now())
     if sunset is None:
         return None
     return sunset.timestamp()

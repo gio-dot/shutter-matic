@@ -12,6 +12,7 @@ from custom_components.shutter_matic.api import (
     _sanitize_id,
     _unique_id,
     async_setup_api,
+    ws_cover_sort,
 )
 from custom_components.shutter_matic.models import (
     Condition,
@@ -100,9 +101,11 @@ def _make_coordinator() -> MagicMock:
     coordinator = MagicMock()
     coordinator.refresh_state_tracking = MagicMock()
     coordinator.async_request_refresh = AsyncMock()
+    coordinator.async_refresh_workday_calendar = AsyncMock()
     coordinator.get_active_rules = MagicMock(return_value={})
     coordinator.get_live_cover_data = MagicMock(return_value={})
     coordinator.get_live_facade_data = MagicMock(return_value={})
+    coordinator.get_live_rule_data = MagicMock(return_value={})
     coordinator.log_storage = None
     return coordinator
 
@@ -334,7 +337,7 @@ class TestApiSetup:
         with patch("custom_components.shutter_matic.api.websocket_api") as mock_ws:
             mock_ws.BASE_COMMAND_MESSAGE_SCHEMA = real_ws.BASE_COMMAND_MESSAGE_SCHEMA
             async_setup_api(hass, storage, coordinator)
-            assert mock_ws.async_register_command.call_count == 22
+            assert mock_ws.async_register_command.call_count == 23
 
     def test_command_names_registered(self) -> None:
         hass = _make_hass()
@@ -354,7 +357,7 @@ class TestApiSetup:
             mock_ws.async_register_command.side_effect = capture_register
             async_setup_api(hass, storage, coordinator)
 
-        assert len(registered_schemas) == 22
+        assert len(registered_schemas) == 23
 
 
 # ---------------------------------------------------------------------------
@@ -2175,3 +2178,29 @@ class TestRuleCoverPositions:
         for bad in ({"position": 101}, {"tilt_position": -1}, {"other": 1}):
             with pytest.raises(vol.Invalid):
                 schema({**msg, "cover_positions": {"cover.a": bad}})
+
+
+# ---------------------------------------------------------------------------
+# cover/sort
+# ---------------------------------------------------------------------------
+
+
+class TestCoverSort:
+    """Sort choice and manual order of the cover cards."""
+
+    @pytest.mark.asyncio
+    async def test_saves_sort_and_known_covers_only(self) -> None:
+        storage = _make_storage(covers={"cover.a": MagicMock(), "cover.b": MagicMock()})
+        coordinator = _make_coordinator()
+        connection = _make_connection()
+        msg = {"id": 1, "key": "manual", "order": ["cover.b", "cover.gone", "cover.a", "cover.b"]}
+
+        with patch("custom_components.shutter_matic.api._build_config_response", return_value={}):
+            await ws_cover_sort(_make_hass(), connection, msg, storage, coordinator)
+
+        assert storage.cover_sort == {"key": "manual", "dir": "asc"}
+        assert storage.cover_order == ["cover.b", "cover.a"]
+        storage.async_save.assert_awaited_once()
+        # Sorting must not trigger a rule evaluation
+        coordinator.async_request_refresh.assert_not_awaited()
+        connection.send_result.assert_called_once_with(1, {})

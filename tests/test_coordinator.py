@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import asyncio
-from datetime import timedelta
+from datetime import UTC, date, datetime, timedelta
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from custom_components.shutter_matic.models import CoverStatus
+from custom_components.shutter_matic.models import CoverConfig, CoverStatus
 
 
 class MockState:
@@ -2319,24 +2319,36 @@ class TestWindProtection:
 class TestPauseCoverDuration:
     """Tests for pause_cover duration handling."""
 
-    def test_pause_duration_zero_uses_zero_not_global(self, coordinator, mock_storage) -> None:
-        """Test that pause_duration=0 on cover uses 0, not global default."""
+    def test_pause_duration_zero_waits_for_next_event(self, coordinator, mock_storage) -> None:
+        """pause_duration=0 on a cover ignores the global value and sets no end time."""
         from custom_components.shutter_matic.models import CoverConfig
 
         mock_storage.pause_duration = 10
+        cover_raw: dict = {}
+        mock_storage.get_cover_raw = MagicMock(return_value=cover_raw)
+        coordinator._winning_rule_id = MagicMock(return_value="morning")
         cover = CoverConfig(entity_id="cover.test", name="Test", pause_duration=0)
         coordinator.data = {"covers": {}}
 
         coordinator.pause_cover(cover)
 
-        # pause_until should be roughly now (0 minutes added)
-        call_args = mock_storage.update_cover_status.call_args
-        pause_until = call_args[0][2]
-        from homeassistant.util import dt as dt_util
+        mock_storage.update_cover_status.assert_called_once_with("cover.test", CoverStatus.PAUSED.value, None)
+        # The rule in control is remembered: another one taking over ends the pause
+        assert cover_raw["pause_rule"] == "morning"
 
-        now = dt_util.now().timestamp()
-        # 0 minutes = pause_until should be within 2 seconds of now
-        assert abs(pause_until - now) < 2
+    def test_timed_pause_drops_a_pending_next_event_pause(self, coordinator, mock_storage) -> None:
+        """A pause with an end time must not also end on the next rule."""
+        from custom_components.shutter_matic.models import CoverConfig
+
+        cover_raw: dict = {"pause_rule": "morning"}
+        mock_storage.get_cover_raw = MagicMock(return_value=cover_raw)
+        cover = CoverConfig(entity_id="cover.test", name="Test", pause_duration=5)
+        coordinator.data = {"covers": {}}
+
+        coordinator.pause_cover(cover)
+
+        assert "pause_rule" not in cover_raw
+        assert mock_storage.update_cover_status.call_args[0][2] is not None
 
     def test_pause_duration_none_uses_global(self, coordinator, mock_storage) -> None:
         """Test that pause_duration=None on cover falls back to global."""
@@ -3389,3 +3401,155 @@ class TestGetLiveCover:
         assert coordinator.get_live_cover("cover.test") is None
         coordinator.data = {"covers": {}}
         assert coordinator.get_live_cover("cover.test") is None
+
+
+class TestLiveCoverForecast:
+    """The panel receives a forecast per cover; errors stay contained."""
+
+    @pytest.mark.parametrize("failing", [False, True])
+    def test_forecast_in_live_data(self, coordinator, mock_storage, failing) -> None:
+        cover = CoverConfig(entity_id="cover.a", name="A")
+        mock_storage.covers = {"cover.a": cover}
+        mock_storage.get_cover_raw = MagicMock(return_value=cover.to_dict())
+        coordinator.data = {"covers": {"cover.a": {}}}
+        coordinator._hysteresis_info = {}
+        coordinator.engine = MagicMock()
+        coordinator.engine._last_comfort_mode = {}
+        forecast = {"next_rule_id": "r"}
+        coordinator.engine.forecast = MagicMock(side_effect=RuntimeError if failing else None, return_value=forecast)
+
+        result = coordinator.get_live_cover_data()
+
+        assert result["cover.a"]["forecast"] == (None if failing else forecast)
+
+
+class TestWorkdayCalendar:
+    """Future workdays are read from the Workday integration for the forecast."""
+
+    @staticmethod
+    def _setup(coordinator, platform: str) -> MagicMock:
+        coordinator.engine = MagicMock()
+        coordinator.engine.calendar_entity = MagicMock(return_value="binary_sensor.workday")
+        coordinator.storage.rules = {"r": MagicMock(conditions=[MagicMock()])}
+        coordinator.storage.workday_sensor = None
+        coordinator._calendar_key = None
+        coordinator._calendar_time = 0.0
+
+        async def check_date(domain, service, data, **kwargs):
+            return {data["entity_id"]: {"workday": not data["check_date"].endswith("-08")}}
+
+        coordinator.hass.services.async_call = AsyncMock(side_effect=check_date)
+        registry = MagicMock()
+        registry.async_get = MagicMock(return_value=MagicMock(platform=platform))
+        return registry
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("platform", ["workday", "template"])
+    async def test_calendar_only_for_workday_integration(self, coordinator, platform) -> None:
+        registry = self._setup(coordinator, platform)
+        now = datetime(2026, 12, 7, 10, 0, tzinfo=UTC)
+
+        with (
+            patch("custom_components.shutter_matic.coordinator.er.async_get", return_value=registry),
+            patch("custom_components.shutter_matic.coordinator.dt_util.now", return_value=now),
+        ):
+            await coordinator.async_refresh_workday_calendar()
+            await coordinator.async_refresh_workday_calendar()
+
+        calendar = coordinator.engine.workday_calendar
+        if platform == "workday":
+            days = calendar["binary_sensor.workday"]
+            assert days[date(2026, 12, 7)] is True
+            assert days[date(2026, 12, 8)] is False
+            # The second call is answered from the cache
+            assert coordinator.hass.services.async_call.await_count == len(days) == 15
+        else:
+            assert calendar == {}
+            coordinator.hass.services.async_call.assert_not_awaited()
+
+
+class TestNextHoliday:
+    """The panel header announces the next weekday that is no workday."""
+
+    @pytest.mark.asyncio
+    async def test_configured_sensor_is_read_without_workday_rules(self, coordinator) -> None:
+        registry = TestWorkdayCalendar._setup(coordinator, "workday")
+        coordinator.storage.rules = {}
+        coordinator.storage.workday_sensor = "binary_sensor.workday"
+        now = datetime(2026, 12, 5, 10, 0, tzinfo=UTC)
+
+        with (
+            patch("custom_components.shutter_matic.coordinator.er.async_get", return_value=registry),
+            patch("custom_components.shutter_matic.coordinator.dt_util.now", return_value=now),
+        ):
+            await coordinator.async_refresh_workday_calendar()
+            # Tuesday the 8th is the first day off in the fake calendar
+            assert coordinator.get_next_holiday() == "2026-12-08"
+
+    @pytest.mark.parametrize(
+        ("days", "expected"),
+        [
+            # Weekends and today do not count
+            ({date(2026, 12, 7): False, date(2026, 12, 12): False, date(2026, 12, 13): False}, None),
+            ({date(2026, 12, 16): False, date(2026, 12, 9): True, date(2026, 12, 11): False}, "2026-12-11"),
+            ({}, None),
+        ],
+    )
+    def test_only_coming_weekdays_off(self, coordinator, days, expected) -> None:
+        coordinator.storage.workday_sensor = "binary_sensor.workday"
+        coordinator.engine = MagicMock(workday_calendar={"binary_sensor.workday": days})
+        now = datetime(2026, 12, 7, 10, 0, tzinfo=UTC)
+
+        with patch("custom_components.shutter_matic.coordinator.dt_util.now", return_value=now):
+            assert coordinator.get_next_holiday() == expected
+
+
+class TestPauseToNextRule:
+    """A "next event" pause ends when a rule takes over, not when one ends."""
+
+    @staticmethod
+    def _run(coordinator, mock_storage, paused_under: str | None, winners: list[str | None]) -> list[bool]:
+        raw = {"pause_rule": paused_under, "pause_until": None}
+        cover = CoverConfig(entity_id="cover.a", name="A")
+        mock_storage.enabled = True
+        mock_storage.covers = {"cover.a": cover}
+        mock_storage.get_cover_raw = MagicMock(return_value=raw)
+        coordinator._cover_states = {"cover.a": CoverStatus.PAUSED}
+        coordinator._startup_time = float("-inf")
+        coordinator._log = MagicMock()
+        coordinator.resume_cover = MagicMock()
+        resumed = []
+        for winner in winners:
+            coordinator._winning_rule_id = MagicMock(return_value=winner)
+            coordinator._resume_on_rule_change()
+            resumed.append(coordinator.resume_cover.called)
+        return resumed
+
+    @pytest.mark.parametrize(
+        ("paused_under", "winners", "expected"),
+        [
+            ("morning", ["morning", None, None], [False, False, False]),
+            ("morning", ["morning", "evening"], [False, True]),
+            ("morning", [None, "morning"], [False, True]),
+            (None, [None, "evening"], [False, True]),
+        ],
+    )
+    def test_resume(self, coordinator, mock_storage, paused_under, winners, expected) -> None:
+        assert self._run(coordinator, mock_storage, paused_under, winners) == expected
+
+
+class TestLiveRuleData:
+    """The rules tab gets the next start of every enabled rule."""
+
+    def test_disabled_unassigned_and_scenario(self, coordinator, mock_storage) -> None:
+        rules = {rule_id: MagicMock(enabled=rule_id != "off") for rule_id in ("on", "off", "other", "empty")}
+        for rule_id, rule in rules.items():
+            rule.id = rule_id
+        mock_storage.rules = rules
+        mock_storage.covers = {"cover.a": CoverConfig(entity_id="cover.a", name="A")}
+        coordinator.engine = MagicMock()
+        coordinator.engine._rule_active_in_scenario = lambda rule, scenario: rule.id != "other"
+        coordinator.engine._rule_applies_to_cover = lambda rule, cover: rule.id == "on"
+        coordinator.engine.rule_forecast = MagicMock(return_value={"next_at": 1.0})
+
+        assert coordinator.get_live_rule_data() == {"on": {"next_at": 1.0}, "other": {"scenario_off": True}}

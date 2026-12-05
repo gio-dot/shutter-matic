@@ -1,28 +1,114 @@
-# Shutter Matic
+<p align="center">
+  <img src="custom_components/shutter_matic/brand/logo@2x.png" alt="Shutter Matic logo" width="160">
+</p>
 
-**Custom integration for Home Assistant: automated control of covers (shutters, blinds, roller blinds).**
+<h1 align="center">Shutter Matic</h1>
+
+<p align="center"><strong>Custom integration for Home Assistant: automated control of covers (shutters, blinds, roller blinds).</strong></p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/HACS-Custom-41BDF5?logo=homeassistant&logoColor=white" alt="HACS custom repository">
+  <img src="https://img.shields.io/badge/Home%20Assistant-2026.3%2B-03a9f4?logo=homeassistant&logoColor=white" alt="Home Assistant 2026.3+">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green" alt="MIT license"></a>
+</p>
 
 Derivato da [CoverAutomatic](https://github.com/crandler/CoverAutomatic) di crandler, licenza MIT.
 
-This is a personal fork based on CoverAutomatic 1.63.14. It does not follow upstream updates. Current version: **1.1.0**.
+This is a personal fork based on CoverAutomatic 1.63.14. It does not follow upstream updates. Current version: **1.2.0**.
 
 > **Use at your own risk.** This is a private hobby project, provided "as is" without warranty or liability. Wrong cover positions can affect the security or climate of your home: test the behaviour on your own installation.
 
+## Screenshots
+
+<a href=".github/screenshots/covers-desktop.png"><img src=".github/screenshots/covers-desktop.png" alt="Covers tab with animated cover cards" /></a>
+
+<p align="center"><sub><b>Covers</b> - one card per shutter, with sun, position, temperature, current and next rule; header with sun, weather, solar radiation, workday and active scenario</sub></p>
+
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <a href=".github/screenshots/rules-desktop.png"><img src=".github/screenshots/rules-desktop.png" alt="Rules" /></a>
+      <p align="center"><sub><b>Rules</b> - priority order, active rules and the next event of each one</sub></p>
+    </td>
+    <td width="33%" valign="top">
+      <a href=".github/screenshots/rule-editor.png"><img src=".github/screenshots/rule-editor.png" alt="Rule editor" /></a>
+      <p align="center"><sub><b>Rule editor</b> - positions per cover, AND/OR switch, duration after sunset</sub></p>
+    </td>
+    <td width="33%" valign="top">
+      <a href=".github/screenshots/cover-editor.png"><img src=".github/screenshots/cover-editor.png" alt="Cover settings" /></a>
+      <p align="center"><sub><b>Cover settings</b> - nothing is written before Save and the confirmation</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top">
+      <a href=".github/screenshots/scenarios-desktop.png"><img src=".github/screenshots/scenarios-desktop.png" alt="Scenarios" /></a>
+      <p align="center"><sub><b>Scenarios</b> - which rules are on in each mode</sub></p>
+    </td>
+    <td width="33%" valign="top">
+      <a href=".github/screenshots/settings-house.png"><img src=".github/screenshots/settings-house.png" alt="Settings - House" /></a>
+      <p align="center"><sub><b>Settings - House</b> - house rotation with compass and sun</sub></p>
+    </td>
+    <td width="33%" valign="top">
+      <a href=".github/screenshots/settings-facades.png"><img src=".github/screenshots/settings-facades.png" alt="Settings - Facades" /></a>
+      <p align="center"><sub><b>Settings - Facades</b> - sun range and covers of every facade</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top">
+      <a href=".github/screenshots/settings-automation.png"><img src=".github/screenshots/settings-automation.png" alt="Settings - Automation" /></a>
+      <p align="center"><sub><b>Settings - Automation</b> - pause, lock and vent positions, motor protection</sub></p>
+    </td>
+    <td width="33%"></td>
+    <td width="33%"></td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <a href=".github/screenshots/mobile-covers.png"><img src=".github/screenshots/mobile-covers.png" alt="Mobile - Covers" /></a>
+      <p align="center"><sub><b>Mobile - Covers</b> - one card per row</sub></p>
+    </td>
+    <td width="33%" valign="top">
+      <a href=".github/screenshots/mobile-rules.png"><img src=".github/screenshots/mobile-rules.png" alt="Mobile - Rules" /></a>
+      <p align="center"><sub><b>Mobile - Rules</b> - next event of every rule</sub></p>
+    </td>
+    <td width="33%" valign="top">
+      <a href=".github/screenshots/mobile-settings.png"><img src=".github/screenshots/mobile-settings.png" alt="Mobile - Settings" /></a>
+      <p align="center"><sub><b>Mobile - Settings</b> - sections as a horizontal strip</sub></p>
+    </td>
+  </tr>
+</table>
+
+<sub>The screenshots show the panel with demo data.</sub>
+
 ## Features
 
-- **Pause to next event** - after a manual command, a cover can stay paused until its winning rule changes
+### Panel
+
+- **Cover mosaic** - animated cards with position slider, status, room temperature, current and next rule
+- **Forecast** - the next rule of every cover with day and time, or the conditions it is waiting for, including holidays from the Workday integration
+- **Next event per rule** - in the rules tab
+- **Header** - sun position, outdoor temperature, weather, solar radiation, workday or holiday, active scenario
+- **Sort and arrange** - by name, facade, status or temperature, or by drag and drop; remembered on every device
+- **Safe editing** - changes are written only after **Save** and a confirmation
+- **Backup** - export and import the whole configuration
+- **Desktop and mobile**, in English, German and French
+
+### Automation
+
+- **Rules with priorities** - combine conditions with AND or OR, duplicate rules
 - **Positions per cover** - one rule can open each cover differently
-- **Time schedules** - fixed times or relative to sunrise and sunset, weekdays and workdays
+- **Time schedules** - fixed times or relative to sunrise and sunset with an optional duration, weekdays and workdays
 - **Sun-based shading** - react when the sun hits a facade, with entry and exit times per facade
 - **Temperature and weather** - indoor and outdoor thresholds, comfort range, weather and solar radiation
 - **Any entity as condition** - state and numeric state conditions
 - **Scenarios** - switch between modes such as "Summer", "Winter" or "Vacation"
-- **Manual override** - automation pauses after a manual command
+- **Manual override** - automation pauses after a manual command, for a time or until the next rule takes over
 - **Window and ventilation sensors** - lock or vent positions while a window is open or tilted
 - **Wind protection**
 - **Motor protection** - minimum position change, minimum time between changes, hysteresis
 - **Tilt and inverted covers**
-- **Sidebar panel** - all configuration in the UI, in English, German and French
 - **Device agnostic** - works with any `cover` entity
 
 ## Requirements
@@ -64,15 +150,63 @@ The activity log and running pauses are not taken over. Services and entities ha
 
 ## Configuration
 
-All configuration is done in the sidebar panel:
+All configuration is done in the sidebar panel. A good order for a new installation:
 
-1. **Covers** - add the cover entities to manage
-2. **Facades** - define the building facades and the house rotation
-3. **Rules** - combine conditions (sun, temperature, time, weather, state and more) with a target position; rules can be duplicated
+1. **Settings** - house rotation, building **Facades**, sensors, comfort temperatures, pause duration, wind protection
+2. **Covers** - add the cover entities to manage and assign their facades
+3. **Rules** - combine conditions (sun, temperature, time, weather, state and more) with a target position
 4. **Scenarios** - define modes that disable specific rules
-5. **Settings** - sensors, comfort temperatures, pause duration, wind protection and more
 
-When several rules match a cover, the one with the highest priority wins.
+When several rules match a cover, the one with the highest priority wins. Drag the rules to change the order.
+
+### Header
+
+Next to the **Automation** switch the panel shows the sun position (azimuth / elevation), outdoor temperature, weather and solar value when configured, and the active scenario. With a **Workday sensor** set under **Settings** > **Sensors** it also shows whether today is a **Workday**, **Weekend** or **Holiday** (a day off from Monday to Friday), and the next such holiday within two weeks. The next holiday needs a sensor of the Home Assistant **Workday** integration; holiday names are not shown.
+
+### Saving changes
+
+Changes to rules, scenarios (name, icon and rule switches), facades and settings are written only after **Save** and a confirmation. Closing the editor, changing section or tab without saving discards them, without asking.
+
+**Add rule** only opens the editor: the rule is created, and can move covers, after **Save** and the confirmation, which warns if it has no conditions (it applies at all times) or no facade and cover (it applies to all of them).
+
+Operating switches act at once: **Automation** in the header, the switch of a rule, **Activate** of a scenario, the switch on a cover card. So do the order of rules and covers, adding a cover, facade or scenario, and duplicating a rule (the copy starts disabled); deleting asks for confirmation.
+
+### Backup
+
+**Settings** > **Backup** exports the whole configuration: covers with their settings, facades, rules (including positions per cover and condition durations), scenarios, the active scenario, all settings and the sort order of the cover cards. Running pauses and locks, the activity log and the update interval from the integration options are not part of it.
+
+### Cover cards
+
+The **Covers** tab shows one card per cover (four per row on a wide screen):
+
+- A window with the shutter at its current position, a day or night sky, and the sun while it is on the facade of the cover
+- A switch that turns the automation of this cover off and on, applied at once. Off means no rule moves it; lock, vent and wind protection stay active
+- A slider to move the cover. This counts as manual operation and pauses its automation
+- Status, with the remaining pause time or **to next event**
+- Room temperature
+- The rule in control and the next one, with the expected time. A rule of higher priority that is waiting for sun, temperature or another entity is listed with those conditions
+
+The forecast looks up to two weeks ahead. It calculates times, sunrise, sunset, weekdays and workdays, and assumes that all other conditions stay as they are now. A day beyond tomorrow is shown with weekday and date.
+
+Holidays are taken from the Home Assistant **Workday** integration: for every sensor of that integration used in a rule (workday or state condition), Shutter Matic asks it about the coming days with the `workday.check_date` action. For a workday condition based on any other entity (a template sensor, a group, a helper) the future is unknown; the card then says that holidays are not considered.
+
+The cards can be sorted by name, facade, status or temperature, or by hand: choose **Manual**, then drag a card by its dots (mouse or finger). Sort choice and manual order are stored in Home Assistant, so they are the same on every device.
+
+### Cover settings
+
+Click the name or the window of a card to open the settings of a cover. Nothing is written until you press **Save** and confirm the dialog that lists the changes. **Remove cover** works the same way: it only marks the cover, then **Save** and a confirmation remove it. Closing the window or changing tab discards whatever was not saved, without asking.
+
+## Rules
+
+Every enabled rule shows its next event: when its conditions next start to match, whether it is active now, and which sensor based conditions it is waiting for. Priorities are not considered there.
+
+A rule without facades and covers applies to all covers; a rule without conditions applies at all times.
+
+### Duration of sunrise and sunset conditions
+
+**Time after sunrise** and **Time after sunset** have an optional **Duration** in minutes. With offset 0 and duration 5 after sunset, the condition matches only from sunset until five minutes later. Without a duration it matches until midnight. The editor shows the next time window.
+
+When a rule ends this way and another rule with a lower priority matches at that moment, that rule takes over and moves the cover.
 
 ### Positions per cover
 
@@ -85,14 +219,15 @@ When a cover is moved by something other than Shutter Matic (wall switch, remote
 | Pause duration | Behaviour |
 |----------------|-----------|
 | 1 - 480 minutes | Automation resumes when the time is over |
-| 0 | **Pause to next event**: automation resumes when the winning rule of the cover changes |
+| 0 | **Pause to next event**: automation resumes when a rule takes over the cover |
 | Empty (per cover) | The global value is used |
 
 The default is 10 minutes.
 
 With **pause to next event**:
 
-- The rule winning at the moment of the pause is remembered. The pause ends when a different rule wins, when a rule starts to match, or when none matches any more.
+- The rule winning at the moment of the pause is remembered. The pause ends when another rule takes over: a different rule wins, or a rule starts after a time without one. That includes the same rule starting again, and a rule of lower priority coming back when a higher one ends.
+- A rule that ends with no other taking over does not end the pause: the cover would not move anyway.
 - Any cause counts: time, sun, temperature, weather, an entity state, a scenario change or an edit of the rules. With sensor based rules a pause can therefore end sooner than the next scheduled time.
 - The check runs with each update cycle (every 60 seconds, or sooner when a tracked entity changes), not while the master switch is off, and not during the first 120 seconds after a restart.
 - The pause survives a restart of Home Assistant.
@@ -169,7 +304,7 @@ Shutter Matic detected a manual override. See [Manual override and pause](#manua
 
 Check in this order:
 
-1. **Status priority** — WIND_PROTECTED, LOCKED (window open), VENTING (window tilted) and PAUSED all override rule evaluation. The covers table in the panel shows the current status and the winning rule per cover.
+1. **Status priority** — WIND_PROTECTED, LOCKED (window open), VENTING (window tilted) and PAUSED all override rule evaluation. The cover cards show the current status and the winning rule.
 2. **Master switch / per-cover automation toggle** — both must be on.
 3. **Active scenario** — scenarios can disable specific rules.
 4. **Minimum time between changes** — position changes are rate-limited by the configured interval; the move happens on a later scan.

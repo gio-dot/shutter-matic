@@ -168,10 +168,14 @@ def _build_config_response(
             for s in hass.states.async_all("cover")
             if s.entity_id not in managed
         ]
+    result["cover_sort"] = storage.cover_sort
+    result["cover_order"] = storage.cover_order
     if coordinator:
         result["active_rules"] = coordinator.get_active_rules()
         result["live_covers"] = coordinator.get_live_cover_data()
         result["live_facades"] = coordinator.get_live_facade_data()
+        result["live_rules"] = coordinator.get_live_rule_data()
+        result["next_holiday"] = coordinator.get_next_holiday()
     return result
 
 
@@ -265,6 +269,7 @@ async def ws_get_config(
     coordinator: ShutterMaticCoordinator,
 ) -> None:
     """Handle shutter_matic/config."""
+    await coordinator.async_refresh_workday_calendar()
     connection.send_result(msg["id"], _build_config_response(storage, hass, coordinator))
 
 
@@ -360,6 +365,23 @@ async def ws_cover_delete(
     await storage.async_remove_cover(msg["entity_id"])
     coordinator.async_sync_entities(old_covers, old_facades)
     coordinator.refresh_state_tracking()
+    connection.send_result(msg["id"], _build_config_response(storage, hass, coordinator))
+
+
+async def ws_cover_sort(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    storage: ShutterMaticStorage,
+    coordinator: ShutterMaticCoordinator,
+) -> None:
+    """Handle shutter_matic/cover/sort (display only, no rule evaluation)."""
+    if "key" in msg:
+        storage.cover_sort = {"key": msg["key"], "dir": msg.get("dir", "asc")}
+    if "order" in msg:
+        covers = storage.covers
+        storage.cover_order = [entity_id for entity_id in dict.fromkeys(msg["order"]) if entity_id in covers]
+    await storage.async_save()
     connection.send_result(msg["id"], _build_config_response(storage, hass, coordinator))
 
 
@@ -921,6 +943,15 @@ def async_setup_api(
             ws_cover_delete,
             {
                 vol.Required("entity_id"): str,
+            },
+        ),
+        (
+            f"{DOMAIN}/cover/sort",
+            ws_cover_sort,
+            {
+                vol.Optional("key"): vol.In(["name", "facade", "status", "temp", "manual"]),
+                vol.Optional("dir"): vol.In(["asc", "desc"]),
+                vol.Optional("order"): [str],
             },
         ),
         (

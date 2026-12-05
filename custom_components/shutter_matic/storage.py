@@ -59,6 +59,8 @@ _GLOBAL_KEYS = (
     "command_stagger",
     "logbook_enabled",
     "update_check_enabled",
+    "cover_sort",
+    "cover_order",
 )
 
 # Global settings that must never be None (older imports wrote None for unsaved
@@ -371,6 +373,26 @@ class ShutterMaticStorage:
     def min_time_between_changes(self, value: int) -> None:
         """Set global default minimum time between changes."""
         self._data["min_time_between_changes"] = int(value)
+
+    @property
+    def cover_sort(self) -> dict[str, str]:
+        """How the panel sorts the cover cards."""
+        return self._data.get("cover_sort") or {"key": "name", "dir": "asc"}
+
+    @cover_sort.setter
+    def cover_sort(self, value: dict[str, str]) -> None:
+        """Set how the panel sorts the cover cards."""
+        self._data["cover_sort"] = dict(value)
+
+    @property
+    def cover_order(self) -> list[str]:
+        """Manual order of the cover cards."""
+        return list(self._data.get("cover_order") or [])
+
+    @cover_order.setter
+    def cover_order(self, value: list[str]) -> None:
+        """Set the manual order of the cover cards."""
+        self._data["cover_order"] = list(value)
 
     @property
     def workday_sensor(self) -> str | None:

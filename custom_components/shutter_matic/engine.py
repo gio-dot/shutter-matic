@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import logging
-from datetime import time
+from contextlib import contextmanager
+from datetime import date, datetime, time, timedelta
 from time import monotonic
 from typing import TYPE_CHECKING, Any
 
@@ -13,6 +14,8 @@ from .models import ComfortMode, Condition, ConditionType, CoverConfig, CoverTar
 from .sun import get_sun_position, get_sunrise_time, get_sunset_time, is_sun_on_facade
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
+
     from homeassistant.core import HomeAssistant
 
     from .storage import ShutterMaticStorage
@@ -38,6 +41,18 @@ _WEATHER_MAP: dict[str, set[str]] = {
 # in the rule editor without one and report evaluable=False.
 _CONTEXT_DEPENDENT_TYPES: frozenset = frozenset({ConditionType.SUN_ON_FACADE, ConditionType.TEMPERATURE_COMFORT})
 
+# Conditions whose future value follows from the clock and calendar alone
+_SUN_EVENT_TYPES: dict[ConditionType, str] = {
+    ConditionType.TIME_AFTER_SUNRISE: "sunrise",
+    ConditionType.TIME_BEFORE_SUNRISE: "sunrise",
+    ConditionType.TIME_AFTER_SUNSET: "sunset",
+    ConditionType.TIME_BEFORE_SUNSET: "sunset",
+}
+_CLOCK_TYPES: frozenset = frozenset({ConditionType.TIME_BETWEEN, ConditionType.DAY_OF_WEEK, *_SUN_EVENT_TYPES})
+
+# How far the forecast looks ahead (two weeks cover a holiday break)
+FORECAST_DAYS = 15
+
 
 class RuleEngine:
     """Evaluate rules and determine cover positions."""
@@ -52,6 +67,8 @@ class RuleEngine:
         # (sensor_id, threshold, above, hysteresis) so it survives rule edits
         # and is shared only by genuinely identical checks.
         self._threshold_states: dict[tuple[str, float, bool, float], bool] = {}
+        # Future workdays per Workday sensor, filled by the coordinator
+        self.workday_calendar: dict[str, dict[date, bool]] = {}
 
     def evaluate_cover(self, cover: CoverConfig) -> CoverTarget | None:
         """Evaluate rules for a cover and return target position/tilt.
@@ -97,6 +114,216 @@ class RuleEngine:
             rule_id=winner.id,
             rule_name=winner.name,
         )
+
+    def forecast(self, cover: CoverConfig) -> dict[str, Any]:
+        """Describe the current and the upcoming rule of a cover, for the panel.
+
+        Returns the rule winning now, the next rule taking over by clock or
+        calendar (next_*; periods without a rule are skipped, the cover does not
+        move then), and a rule of higher priority that only waits for other
+        conditions (waiting). Workdays and holidays come from workday_calendar;
+        all other conditions are assumed to stay as they are now. calendar_missing
+        tells that a workday condition had no calendar and was held as well.
+        Runtime hysteresis state is left untouched.
+        """
+        with self._preserved_state():
+            rules = self._rules_by_priority(cover)
+            # (rule, condition) -> value now, for everything the clock cannot predict
+            held = {
+                (rule.id, index): self._evaluate_condition(condition, cover, update_state=False)
+                for rule in rules
+                for index, condition in enumerate(rule.conditions)
+                if not self._is_scheduled(condition)
+            }
+            now = dt_util.now()
+            current = self._winner_at(rules, held, now)
+            result: dict[str, Any] = {
+                "current_rule_id": current.id if current else None,
+                "current_rule_name": current.name if current else None,
+                "next_rule_id": None,
+                "next_rule_name": None,
+                "next_at": None,
+                "waiting": self._waiting_rule(rules, held, current, now),
+                "calendar_missing": any(
+                    condition.type == ConditionType.WORKDAY and not self._is_scheduled(condition)
+                    for rule in rules
+                    for condition in rule.conditions
+                ),
+            }
+            previous = current
+            for moment in self._clock_boundaries(rules, now):
+                winner = self._winner_at(rules, held, moment)
+                if (winner.id if winner else None) == (previous.id if previous else None):
+                    continue
+                if winner is not None:
+                    result.update(next_rule_id=winner.id, next_rule_name=winner.name, next_at=moment.timestamp())
+                    break
+                previous = winner
+        return result
+
+    def rule_forecast(self, rule: Rule, covers: list[CoverConfig]) -> dict[str, Any]:
+        """Describe when the conditions of a rule next start to match, for the panel.
+
+        Priorities are ignored. waiting lists conditions the clock cannot
+        predict and that are not met now; next_at then assumes they will be.
+        With several covers (a facade condition differs between them) the
+        earliest start that needs no waiting wins.
+        """
+        with self._preserved_state():
+            rules = [rule]
+            now = dt_util.now()
+            boundaries = self._clock_boundaries(rules, now)
+            outcomes: list[tuple[float | None, list[Condition]]] = []
+            active = False
+            for cover in covers:
+                held = {
+                    (rule.id, index): self._evaluate_condition(condition, cover, update_state=False)
+                    for index, condition in enumerate(rule.conditions)
+                    if not self._is_scheduled(condition)
+                }
+                active = active or self._winner_at(rules, held, now) is not None
+                waiting = [rule.conditions[index] for (_, index), met in held.items() if not met]
+                if rule.condition_operator != "or":
+                    held = dict.fromkeys(held, True)
+                previous = self._winner_at(rules, held, now) is not None
+                next_at = None
+                for moment in boundaries:
+                    met = self._winner_at(rules, held, moment) is not None
+                    if met and not previous:
+                        next_at = moment.timestamp()
+                        break
+                    previous = met
+                outcomes.append((next_at, waiting))
+        # Earliest certain start, else earliest conditional one
+        next_at, waiting = min(outcomes, key=lambda o: (bool(o[1]), o[0] is None, o[0] or 0), default=(None, []))
+        return {
+            "active": active,
+            "next_at": next_at,
+            "waiting": [condition.to_dict() for condition in waiting],
+            "calendar_missing": any(
+                c.type == ConditionType.WORKDAY and not self._is_scheduled(c) for c in rule.conditions
+            ),
+        }
+
+    @contextmanager
+    def _preserved_state(self) -> Iterator[None]:
+        """Restore comfort and threshold hysteresis after a read-only evaluation."""
+        saved = (dict(self._last_comfort_mode), dict(self._last_comfort_read), dict(self._threshold_states))
+        try:
+            yield
+        finally:
+            self._last_comfort_mode, self._last_comfort_read, self._threshold_states = saved
+
+    def _rules_by_priority(self, cover: CoverConfig) -> list[Rule]:
+        """Enabled rules of the active scenario that apply to a cover, winner first."""
+        scenario = self.storage.active_scenario
+        rules = [
+            rule
+            for rule in self.storage.rules.values()
+            if rule.enabled
+            and self._rule_applies_to_cover(rule, cover)
+            and self._rule_active_in_scenario(rule, scenario)
+        ]
+        return sorted(rules, key=lambda rule: (-rule.priority, rule.id))
+
+    def calendar_entity(self, condition: Condition) -> str | None:
+        """Entity of a condition that a workday calendar could predict."""
+        if condition.type not in (ConditionType.WORKDAY, ConditionType.STATE_IS):
+            return None
+        entity_id = condition.params.get("entity_id") or condition.params.get("entity")
+        if entity_id is None and condition.type == ConditionType.WORKDAY:
+            entity_id = self.storage.workday_sensor
+        return entity_id
+
+    def _is_scheduled(self, condition: Condition) -> bool:
+        """True if the future value of a condition is known in advance."""
+        return condition.type in _CLOCK_TYPES or self.calendar_entity(condition) in self.workday_calendar
+
+    def _evaluate_scheduled_condition(self, condition: Condition, at: datetime) -> bool:
+        """Evaluate a clock or calendar condition at a given moment."""
+        if condition.type in (ConditionType.WORKDAY, ConditionType.STATE_IS):
+            entity_id = self.calendar_entity(condition)
+            workday = self.workday_calendar.get(entity_id, {}).get(at.date())
+            # Today the sensor itself decides, like in the running automation
+            if at.date() == dt_util.now().date() or workday is None:
+                return self._evaluate_condition(condition, None, update_state=False)  # type: ignore[arg-type]
+            expected = condition.params.get("state") or "on"
+            return ("on" if workday else "off") == str(expected)
+        if condition.type == ConditionType.TIME_BETWEEN:
+            return self._eval_time_between(condition, at)
+        if condition.type == ConditionType.DAY_OF_WEEK:
+            return self._eval_day_of_week(condition, at)
+        event_fn = get_sunrise_time if _SUN_EVENT_TYPES[condition.type] == "sunrise" else get_sunset_time
+        if condition.type in (ConditionType.TIME_AFTER_SUNRISE, ConditionType.TIME_AFTER_SUNSET):
+            return self._eval_time_after_sun_event(condition, event_fn, at)
+        return self._eval_time_before_sun_event(condition, event_fn, at)
+
+    def _winner_at(self, rules: list[Rule], held: dict[tuple[str, int], bool], at: datetime) -> Rule | None:
+        """First rule matching at a moment, with non-clock conditions held."""
+        for rule in rules:
+            if not rule.conditions:
+                return rule
+            evaluator = any if rule.condition_operator == "or" else all
+            if evaluator(
+                self._evaluate_scheduled_condition(c, at) if self._is_scheduled(c) else held[(rule.id, i)]
+                for i, c in enumerate(rule.conditions)
+            ):
+                return rule
+        return None
+
+    def _waiting_rule(
+        self, rules: list[Rule], held: dict[tuple[str, int], bool], current: Rule | None, now: datetime
+    ) -> dict[str, Any] | None:
+        """Highest rule above the winner that a non-clock condition could bring in."""
+        for rule in rules:
+            if current is not None and rule.id == current.id:
+                return None
+            unmet = [c for i, c in enumerate(rule.conditions) if not self._is_scheduled(c) and not held[(rule.id, i)]]
+            if not unmet:
+                continue
+            if rule.condition_operator != "or" and not all(
+                self._evaluate_scheduled_condition(c, now) for c in rule.conditions if self._is_scheduled(c)
+            ):
+                continue
+            return {"rule_id": rule.id, "rule_name": rule.name, "conditions": [c.to_dict() for c in unmet]}
+        return None
+
+    def _clock_boundaries(self, rules: list[Rule], now: datetime) -> list[datetime]:
+        """Future moments at which a clock or calendar condition can flip."""
+        conditions = [c for rule in rules for c in rule.conditions if self._is_scheduled(c)]
+        if not conditions:
+            return []
+        moments: set[datetime] = set()
+        # From yesterday: a sun window with a duration may still be running
+        for offset in range(-1, FORECAST_DAYS):
+            day = now.date() + timedelta(days=offset)
+            midnight = datetime.combine(day, time(0, 0), tzinfo=now.tzinfo)
+            moments.add(midnight)
+            for condition in conditions:
+                try:
+                    if condition.type == ConditionType.TIME_BETWEEN:
+                        for key, legacy, default, shift in (
+                            ("start_time", "start", "00:00", 0),
+                            ("end_time", "end", "23:59", 1),
+                        ):
+                            value = condition.params.get(key) or condition.params.get(legacy, default)
+                            hour, minute = (int(part) for part in value.split(":")[:2])
+                            moments.add(
+                                datetime.combine(day, time(hour, minute), tzinfo=now.tzinfo) + timedelta(minutes=shift)
+                            )
+                    elif condition.type in _SUN_EVENT_TYPES:
+                        event_fn = (
+                            get_sunrise_time if _SUN_EVENT_TYPES[condition.type] == "sunrise" else get_sunset_time
+                        )
+                        event = event_fn(self.hass, midnight + timedelta(hours=12))
+                        if event is not None:
+                            target = event + int(condition.params.get("offset", 0)) * 60 + 1
+                            moments.add(datetime.fromtimestamp(target, tz=now.tzinfo))
+                            if duration := self._sun_duration(condition):
+                                moments.add(datetime.fromtimestamp(target + duration * 60, tz=now.tzinfo))
+                except ValueError, TypeError, AttributeError:
+                    continue
+        return sorted(moment for moment in moments if moment > now)
 
     def _rule_applies_to_cover(self, rule: Rule, cover: CoverConfig) -> bool:
         """Check if rule applies to cover.
@@ -513,7 +740,7 @@ class RuleEngine:
             self._threshold_states[key] = result
         return result
 
-    def _eval_time_between(self, condition: Condition) -> bool:
+    def _eval_time_between(self, condition: Condition, at: datetime | None = None) -> bool:
         """Evaluate time_between condition."""
         start_str = condition.params.get("start_time") or condition.params.get("start", "00:00")
         end_str = condition.params.get("end_time") or condition.params.get("end", "23:59")
@@ -528,7 +755,7 @@ class RuleEngine:
         except ValueError, IndexError:
             return False
 
-        now = dt_util.now().time()
+        now = (at or dt_util.now()).time()
 
         # Same start and end means all day
         if start_time == end_time:
@@ -539,21 +766,42 @@ class RuleEngine:
         else:
             return now >= start_time or now <= end_time
 
-    def _eval_time_after_sun_event(self, condition: Condition, event_fn) -> bool:
+    def _eval_time_after_sun_event(self, condition: Condition, event_fn, at: datetime | None = None) -> bool:
         """Evaluate time after sunrise/sunset with offset."""
         try:
             offset_minutes = int(condition.params.get("offset", 0))
         except ValueError, TypeError:
             return False
 
-        event_time = event_fn(self.hass)
+        duration = self._sun_duration(condition)
+        if duration:
+            moment = at or dt_util.now()
+            # A window can reach into the next day, or start before its own
+            for shift in (-1, 0, 1):
+                event_time = event_fn(self.hass, moment + timedelta(days=shift))
+                if (
+                    event_time is not None
+                    and 0 <= moment.timestamp() - event_time - offset_minutes * 60 < duration * 60
+                ):
+                    return True
+            return False
+
+        event_time = event_fn(self.hass) if at is None else event_fn(self.hass, at)
         if event_time is None:
             return False
 
         target_time = event_time + (offset_minutes * 60)
-        return dt_util.now().timestamp() >= target_time
+        return (at or dt_util.now()).timestamp() >= target_time
 
-    def _eval_time_before_sun_event(self, condition: Condition, event_fn) -> bool:
+    @staticmethod
+    def _sun_duration(condition: Condition) -> int:
+        """Minutes an "after sunrise/sunset" condition lasts, 0 = no limit."""
+        try:
+            return max(0, int(condition.params.get("duration") or 0))
+        except ValueError, TypeError:
+            return 0
+
+    def _eval_time_before_sun_event(self, condition: Condition, event_fn, at: datetime | None = None) -> bool:
         """Evaluate time before sunrise/sunset with offset.
 
         Returns True while current time is strictly before the (event + offset)
@@ -565,12 +813,12 @@ class RuleEngine:
         except ValueError, TypeError:
             return False
 
-        event_time = event_fn(self.hass)
+        event_time = event_fn(self.hass) if at is None else event_fn(self.hass, at)
         if event_time is None:
             return False
 
         target_time = event_time + (offset_minutes * 60)
-        return dt_util.now().timestamp() < target_time
+        return (at or dt_util.now()).timestamp() < target_time
 
     def _eval_state_is(self, condition: Condition) -> bool:
         """Evaluate state_is condition."""
@@ -671,13 +919,13 @@ class RuleEngine:
 
         return False
 
-    def _eval_day_of_week(self, condition: Condition) -> bool:
+    def _eval_day_of_week(self, condition: Condition, at: datetime | None = None) -> bool:
         """Evaluate day_of_week condition."""
         days = condition.params.get("days", [])
         if not days:
             return True  # No restriction = any day
         day_map = {"mon": 0, "tue": 1, "wed": 2, "thu": 3, "fri": 4, "sat": 5, "sun": 6}
-        today = dt_util.now().weekday()
+        today = (at or dt_util.now()).weekday()
         return any(day_map.get(d.lower(), -1) == today for d in days)
 
     def _eval_workday(self, condition: Condition) -> bool:

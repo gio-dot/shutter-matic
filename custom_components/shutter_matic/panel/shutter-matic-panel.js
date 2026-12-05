@@ -99,6 +99,40 @@ const I18N = {
     cover_resume: "Resume",
     cover_goto_rule: "Open rule",
     cover_remove: "Remove cover",
+    rule_next_event: "Next event",
+    rule_next_active: "Active now",
+    rule_next_if: "if",
+    rule_next_or: "or",
+    rule_next_scenario_off: "Off in the current scenario",
+    cover_auto_switch: "Automation of this cover",
+    cover_auto_off: "Automation off: no rule moves this cover. Lock, vent and wind protection stay active.",
+    cover_sort_manual: "Manual",
+    cover_sort_manual_hint: "Drag a card by its dots. The order is saved.",
+    cover_drag: "Drag to move",
+    cover_unsaved: "Unsaved changes: {n}",
+    cover_no_changes: "No changes",
+    cover_saving: "Saving…",
+    cover_save_failed: "Not saved:",
+    cover_discard: "Discard",
+    cover_save_confirm: "Save these changes for {name}?",
+    cover_save_ok: "Yes, save",
+    rule_save_confirm: "Save the changes to the rule \"{name}\"?",
+    scenario_save_confirm: "Save the changes to the scenario \"{name}\"?",
+    facade_save_confirm: "Save the changes to the facade \"{name}\"?",
+    settings_save_confirm: "Save these settings?",
+    scenario_unsaved: "Unsaved changes",
+    info_workday: "Workday",
+    info_weekend: "Weekend",
+    info_holiday: "Holiday",
+    info_next_holiday: "next holiday {date}",
+    info_workday_title: "Today according to the workday sensor, and the next holiday from Monday to Friday",
+    cover_keep: "Keep this cover",
+    cover_remove_pending: "This cover will be removed when you press Save.",
+    cover_remove_confirm: "Remove {name} from Shutter Matic? Its settings will be lost.",
+    cover_remove_ok: "Yes, remove",
+    value_on: "on",
+    value_off: "off",
+    value_default: "default",
     cover_last_change: "Last change",
     cover_just_now: "just now",
     time_ago_min: "{n} min ago",
@@ -146,6 +180,11 @@ const I18N = {
     rule_covers: "Covers",
     rule_assignment_hint: "Limit this rule to specific facades/covers. Empty = applies to all covers.",
     rule_add: "Add rule",
+    rule_new: "New rule",
+    rule_name_required: "Please enter a name for the rule.",
+    rule_save_applies: "The rule takes effect right away and can move covers.",
+    rule_warn_no_conditions: "No conditions: the rule applies at all times.",
+    rule_warn_all_covers: "No facade or cover selected: the rule applies to all covers.",
     rule_duplicate: "Duplicate",
     rule_copy_suffix: "(copy)",
     rule_add_condition: "Add condition",
@@ -218,6 +257,11 @@ const I18N = {
     settings_house_rotation_hint: "Offset from true north (-180 to 180, positive = clockwise). Applied automatically when selecting a facade direction. Drag the house in the compass, hold Shift to snap to 45°.",
     settings_house_rotation_reset: "Reset",
     settings_section_house: "House",
+    settings_section_facades: "Facades",
+    param_duration: "Duration (min)",
+    param_unlimited: "no limit",
+    cond_window: "Next window: {start} – {end}",
+    cond_window_from: "Next start: {start}",
     settings_section_sensors: "Sensors",
     settings_section_comfort: "Comfort",
     settings_section_automation: "Automation",
@@ -261,6 +305,15 @@ const I18N = {
     status_auto: "Auto",
     status_paused: "Paused",
     pause_next_event: "to next event",
+    cover_sort: "Sort by",
+    cover_current_rule: "Now",
+    cover_next_rule: "Next",
+    cover_waiting_rule: "Or",
+    cover_waiting_when: "when",
+    forecast_tomorrow: "tomorrow",
+    forecast_hint: "Time expected from clock, sun and workday calendar, if the other conditions stay as they are now.",
+    forecast_calendar_missing: "Holidays not considered: no Workday calendar for a workday condition.",
+    cover_slider_hint: "Moving a cover here counts as manual operation and pauses its automation.",
     status_manual: "Manual",
     status_locked: "Locked",
     status_venting: "Venting",
@@ -380,6 +433,40 @@ const I18N = {
     cover_resume: "Fortsetzen",
     cover_goto_rule: "Regel öffnen",
     cover_remove: "Behang entfernen",
+    rule_next_event: "Nächstes Ereignis",
+    rule_next_active: "Jetzt aktiv",
+    rule_next_if: "falls",
+    rule_next_or: "oder",
+    rule_next_scenario_off: "Im aktuellen Szenario aus",
+    cover_auto_switch: "Automatik dieses Behangs",
+    cover_auto_off: "Automatik aus: keine Regel bewegt diesen Behang. Aussperr-, Lüftungs- und Windschutz bleiben aktiv.",
+    cover_sort_manual: "Manuell",
+    cover_sort_manual_hint: "Karte an den Punkten ziehen. Die Reihenfolge wird gespeichert.",
+    cover_drag: "Zum Verschieben ziehen",
+    cover_unsaved: "Nicht gespeicherte Änderungen: {n}",
+    cover_no_changes: "Keine Änderungen",
+    cover_saving: "Speichern…",
+    cover_save_failed: "Nicht gespeichert:",
+    cover_discard: "Verwerfen",
+    cover_save_confirm: "Diese Änderungen für {name} speichern?",
+    cover_save_ok: "Ja, speichern",
+    rule_save_confirm: "Änderungen an der Regel „{name}“ speichern?",
+    scenario_save_confirm: "Änderungen am Szenario „{name}“ speichern?",
+    facade_save_confirm: "Änderungen an der Fassade „{name}“ speichern?",
+    settings_save_confirm: "Diese Einstellungen speichern?",
+    scenario_unsaved: "Ungespeicherte Änderungen",
+    info_workday: "Arbeitstag",
+    info_weekend: "Wochenende",
+    info_holiday: "Feiertag",
+    info_next_holiday: "nächster Feiertag {date}",
+    info_workday_title: "Heute laut Arbeitstag-Sensor und der nächste Feiertag von Montag bis Freitag",
+    cover_keep: "Behang behalten",
+    cover_remove_pending: "Dieser Behang wird beim Speichern entfernt.",
+    cover_remove_confirm: "{name} aus Shutter Matic entfernen? Die Einstellungen gehen verloren.",
+    cover_remove_ok: "Ja, entfernen",
+    value_on: "ein",
+    value_off: "aus",
+    value_default: "Standard",
     cover_last_change: "Letzte Änderung",
     cover_just_now: "gerade eben",
     time_ago_min: "vor {n} Min.",
@@ -425,6 +512,11 @@ const I18N = {
     rule_covers: "Behänge",
     rule_assignment_hint: "Regel auf bestimmte Fassaden/Behänge beschränken. Leer = gilt für alle.",
     rule_add: "Regel hinzufügen",
+    rule_new: "Neue Regel",
+    rule_name_required: "Bitte einen Namen für die Regel eingeben.",
+    rule_save_applies: "Die Regel gilt sofort und kann Rollläden bewegen.",
+    rule_warn_no_conditions: "Keine Bedingungen: Die Regel gilt immer.",
+    rule_warn_all_covers: "Keine Fassade und kein Rollladen gewählt: Die Regel gilt für alle Rollläden.",
     rule_duplicate: "Duplizieren",
     rule_copy_suffix: "(Kopie)",
     rule_add_condition: "Bedingung hinzufügen",
@@ -493,6 +585,11 @@ const I18N = {
     settings_house_rotation_hint: "Abweichung von exakt Nord (-180 bis 180, positiv = im Uhrzeigersinn). Wird automatisch bei der Fassaden-Richtungswahl angewendet. Haus im Kompass ziehen, mit Shift auf 45° einrasten.",
     settings_house_rotation_reset: "Zurücksetzen",
     settings_section_house: "Haus",
+    settings_section_facades: "Fassaden",
+    param_duration: "Dauer (Min.)",
+    param_unlimited: "unbegrenzt",
+    cond_window: "Nächstes Fenster: {start} – {end}",
+    cond_window_from: "Nächster Beginn: {start}",
     settings_section_sensors: "Sensoren",
     settings_section_comfort: "Komfort",
     settings_section_automation: "Automatik",
@@ -536,6 +633,15 @@ const I18N = {
     status_auto: "Auto",
     status_paused: "Pausiert",
     pause_next_event: "bis zum nächsten Ereignis",
+    cover_sort: "Sortieren nach",
+    cover_current_rule: "Jetzt",
+    cover_next_rule: "Danach",
+    cover_waiting_rule: "Oder",
+    cover_waiting_when: "wenn",
+    forecast_tomorrow: "morgen",
+    forecast_hint: "Erwarteter Zeitpunkt nach Uhrzeit, Sonne und Arbeitstagkalender, falls die übrigen Bedingungen so bleiben.",
+    forecast_calendar_missing: "Feiertage nicht berücksichtigt: kein Workday-Kalender für eine Arbeitstag-Bedingung.",
+    cover_slider_hint: "Eine Bewegung hier zählt als manuelle Bedienung und pausiert die Automatik.",
     status_manual: "Manuell",
     status_locked: "Gesperrt",
     status_venting: "Lüften",
@@ -656,6 +762,40 @@ const I18N = {
     cover_resume: "Reprendre",
     cover_goto_rule: "Ouvrir la règle",
     cover_remove: "Retirer le volet",
+    rule_next_event: "Prochain événement",
+    rule_next_active: "Active maintenant",
+    rule_next_if: "si",
+    rule_next_or: "ou",
+    rule_next_scenario_off: "Désactivée dans le scénario actuel",
+    cover_auto_switch: "Automatisation de ce volet",
+    cover_auto_off: "Automatisation désactivée : aucune règle ne déplace ce volet. Les protections verrouillage, aération et vent restent actives.",
+    cover_sort_manual: "Manuel",
+    cover_sort_manual_hint: "Faites glisser une carte par ses points. L'ordre est enregistré.",
+    cover_drag: "Glisser pour déplacer",
+    cover_unsaved: "Modifications non enregistrées : {n}",
+    cover_no_changes: "Aucune modification",
+    cover_saving: "Enregistrement…",
+    cover_save_failed: "Non enregistré :",
+    cover_discard: "Abandonner",
+    cover_save_confirm: "Enregistrer ces modifications pour {name} ?",
+    cover_save_ok: "Oui, enregistrer",
+    rule_save_confirm: "Enregistrer les modifications de la règle « {name} » ?",
+    scenario_save_confirm: "Enregistrer les modifications du scénario « {name} » ?",
+    facade_save_confirm: "Enregistrer les modifications de la façade « {name} » ?",
+    settings_save_confirm: "Enregistrer ces réglages ?",
+    scenario_unsaved: "Modifications non enregistrées",
+    info_workday: "Jour ouvré",
+    info_weekend: "Week-end",
+    info_holiday: "Jour férié",
+    info_next_holiday: "prochain férié {date}",
+    info_workday_title: "Aujourd’hui selon le capteur de jour ouvré, et le prochain jour férié du lundi au vendredi",
+    cover_keep: "Garder ce volet",
+    cover_remove_pending: "Ce volet sera retiré lorsque vous appuierez sur Enregistrer.",
+    cover_remove_confirm: "Retirer {name} de Shutter Matic ? Ses réglages seront perdus.",
+    cover_remove_ok: "Oui, retirer",
+    value_on: "activé",
+    value_off: "désactivé",
+    value_default: "par défaut",
     cover_last_change: "Dernier changement",
     cover_just_now: "à l'instant",
     time_ago_min: "il y a {n} min",
@@ -703,6 +843,11 @@ const I18N = {
     rule_covers: "Volets",
     rule_assignment_hint: "Limite cette règle à certaines façades/volets. Vide = s'applique à tous les volets.",
     rule_add: "Ajouter une règle",
+    rule_new: "Nouvelle règle",
+    rule_name_required: "Veuillez donner un nom à la règle.",
+    rule_save_applies: "La règle s’applique immédiatement et peut déplacer des volets.",
+    rule_warn_no_conditions: "Aucune condition : la règle s’applique en permanence.",
+    rule_warn_all_covers: "Aucune façade ni volet choisi : la règle s’applique à tous les volets.",
     rule_duplicate: "Dupliquer",
     rule_copy_suffix: "(copie)",
     rule_add_condition: "Ajouter une condition",
@@ -775,6 +920,11 @@ const I18N = {
     settings_house_rotation_hint: "Décalage par rapport au nord géographique (-180 à 180, positif = sens horaire). Appliqué automatiquement lors du choix d'une orientation de façade. Faites glisser la maison sur la boussole, maintenez Maj pour aligner par pas de 45°.",
     settings_house_rotation_reset: "Réinitialiser",
     settings_section_house: "Maison",
+    settings_section_facades: "Façades",
+    param_duration: "Durée (min)",
+    param_unlimited: "sans limite",
+    cond_window: "Prochaine plage : {start} – {end}",
+    cond_window_from: "Prochain début : {start}",
     settings_section_sensors: "Capteurs",
     settings_section_comfort: "Confort",
     settings_section_automation: "Automatisation",
@@ -818,6 +968,15 @@ const I18N = {
     status_auto: "Auto",
     status_paused: "En pause",
     pause_next_event: "jusqu'au prochain événement",
+    cover_sort: "Trier par",
+    cover_current_rule: "Actuelle",
+    cover_next_rule: "Suivante",
+    cover_waiting_rule: "Ou",
+    cover_waiting_when: "quand",
+    forecast_tomorrow: "demain",
+    forecast_hint: "Heure prévue d'après l'horloge, le soleil et le calendrier des jours ouvrés, si les autres conditions restent inchangées.",
+    forecast_calendar_missing: "Jours fériés non pris en compte : pas de calendrier Workday pour une condition de jour ouvré.",
+    cover_slider_hint: "Déplacer un volet ici compte comme une commande manuelle et met l'automatisation en pause.",
     status_manual: "Manuel",
     status_locked: "Verrouillé",
     status_venting: "Aération",
@@ -893,8 +1052,8 @@ const CONDITION_PARAMS = {
     { key: "start_time", type: "time", default: "08:00" },
     { key: "end_time", type: "time", default: "20:00" }
   ],
-  time_after_sunrise: [{ key: "offset", type: "number", default: 0 }],
-  time_after_sunset: [{ key: "offset", type: "number", default: 0 }],
+  time_after_sunrise: [{ key: "offset", type: "number", default: 0 }, { key: "duration", type: "number", default: "", optional: true }],
+  time_after_sunset: [{ key: "offset", type: "number", default: 0 }, { key: "duration", type: "number", default: "", optional: true }],
   time_before_sunrise: [{ key: "offset", type: "number", default: 0 }],
   time_before_sunset: [{ key: "offset", type: "number", default: -60 }],
   state_is: [
@@ -1995,6 +2154,10 @@ const PANEL_STYLES = `
   }
   .rule-row.dragging { opacity: 0.4; }
   .rule-info { flex: 1; min-width: 0; }
+  .rule-next { margin-top: 4px; font-size: 13px; color: var(--ca-secondary-text); }
+  .rule-next:empty { display: none; }
+  .rule-next strong { color: var(--primary-text-color, #212121); font-weight: 500; }
+  .rule-next-active { color: var(--ca-active); font-weight: 600; }
   .rule-name { font-weight: 500; font-size: 15px; display: flex; align-items: center; gap: 6px; }
   .rule-active-dot {
     width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
@@ -2031,12 +2194,78 @@ const PANEL_STYLES = `
     transition: max-height 0.4s ease, padding 0.3s ease;
     padding: 0 16px;
   }
+  /* Cover mosaic */
+  .cover-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 13px; color: var(--ca-secondary-text); }
+  .cover-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 1100px) { .cover-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 800px) { .cover-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .cover-grid { grid-template-columns: minmax(0, 1fr); } }
+  .cover-card { display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--ca-card-bg); border: 1px solid var(--ca-border); border-left: 4px solid var(--ca-success); border-radius: var(--ca-radius); box-shadow: var(--ca-shadow); }
+  .cover-card.edge-paused { border-left-color: var(--ca-warning); }
+  .cover-card.edge-manual, .cover-card.edge-venting { border-left-color: var(--ca-info); }
+  .cover-card.edge-locked, .cover-card.edge-wind_protected { border-left-color: var(--ca-danger); }
+  .cc-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .cc-head .cc-name { flex: 1; }
+  .cc-grip { cursor: grab; touch-action: none; color: var(--ca-secondary-text); letter-spacing: -3px; padding: 4px 9px 4px 4px; margin: -4px 0 -4px -4px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .cc-auto { transform: scale(0.8); transform-origin: right center; margin-left: -6px; }
+  .cover-card.drag-over { outline: 2px dashed var(--ca-primary); outline-offset: 2px; }
+  .cover-sort-hint { margin: -6px 0 12px; font-size: 12px; color: var(--ca-secondary-text); }
+  .cover-toolbar .cover-add-btn { margin-left: auto; }
+  .cc-name { min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cc-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .cc-side { display: flex; flex-direction: column; justify-content: space-between; gap: 4px; min-width: 0; font-size: 12px; }
+  .cc-status { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .cc-status .resume-x { padding-block: 0; }
+  .cc-status .pause-remaining { order: 1; flex-basis: 100%; }
+  .cc-facade { color: var(--ca-secondary-text); overflow-wrap: anywhere; }
+  .cc-pos { font-size: 22px; font-weight: 600; line-height: 1.2; }
+  .cc-target { display: inline-block; font-size: 13px; font-weight: 400; color: var(--ca-secondary-text); }
+  .cc-temp { font-size: 13px; font-weight: 600; }
+  .cc-scene { position: relative; display: block; width: 100%; min-height: 112px; padding: 0; border: 0; border-radius: 10px; overflow: hidden; cursor: pointer; }
+  .cc-scene.day { background: linear-gradient(#6fb8f0, #cfeaff); }
+  .cc-scene.day.cloudy { background: linear-gradient(#8fa3b5, #d3dde6); }
+  .cc-scene.night { background: linear-gradient(#0b1433, #2a3a68); }
+  .cc-scene > span, .cc-window > span { position: absolute; display: block; }
+  .cc-window { left: 14%; right: 28%; top: 22px; bottom: 10px; border: 4px solid #eceff1; border-radius: 4px; overflow: hidden; background: rgba(255,255,255,0.18); }
+  .cc-glass { inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,0.35) 45%, transparent 56%), linear-gradient(90deg, transparent calc(50% - 2px), #eceff1 calc(50% - 2px), #eceff1 calc(50% + 2px), transparent calc(50% + 2px)); }
+  .cc-scene.facade-sun .cc-glass { background-color: rgba(255,200,60,0.28); }
+  .cc-box { left: calc(14% - 4px); right: calc(28% - 4px); top: 12px; height: 13px; border-radius: 4px; background: #546e7a; }
+  .cc-shutter { left: 0; right: 0; top: 0; background: repeating-linear-gradient(#cfd8dc 0 7px, #b0bec5 7px 9px, #78909c 9px 10px); border-bottom: 4px solid #546e7a; transition: height 1.2s ease; }
+  .cc-scene.night .cc-shutter { filter: brightness(0.75); }
+  .cc-scene.moving .cc-shutter { animation: cc-slats 0.6s linear infinite; }
+  .cc-scene.moving .cc-box { animation: cc-blink 0.8s ease-in-out infinite alternate; }
+  .cc-sun, .cc-moon, .cc-cloud, .cc-stars { opacity: 0; transition: opacity 1s; }
+  .cc-sun { top: 8px; left: calc(86% - 9px); width: 22px; height: 22px; border-radius: 50%; background: #ffc928; animation: cc-glow 3s ease-in-out infinite; }
+  .cc-scene.facade-sun .cc-sun { opacity: 1; }
+  .cc-moon { top: 12px; left: calc(86% - 4px); width: 18px; height: 18px; border-radius: 50%; box-shadow: -7px 5px 0 0 #f1f3d8; transform: translate(4px, -4px); }
+  .cc-scene.night .cc-moon { opacity: 1; }
+  .cc-stars { inset: 0; background-image: radial-gradient(1.5px 1.5px at 8% 30%, #fff 99%, transparent), radial-gradient(1px 1px at 15% 68%, #fff 99%, transparent), radial-gradient(1.5px 1.5px at 88% 55%, #fff 99%, transparent), radial-gradient(1px 1px at 93% 82%, #fff 99%, transparent), radial-gradient(1px 1px at 6% 88%, #fff 99%, transparent); }
+  .cc-scene.night .cc-stars { opacity: 1; animation: cc-blink 2.5s ease-in-out infinite alternate; }
+  .cc-cloud { top: 46px; left: 3%; width: 36px; height: 12px; border-radius: 12px; background: #fff; box-shadow: 8px -6px 0 -1px #fff; animation: cc-drift 7s ease-in-out infinite alternate; }
+  .cc-scene.day.cloudy .cc-cloud { opacity: 0.9; }
+  .cc-slider { width: 100%; margin: 0; accent-color: var(--ca-primary); cursor: pointer; }
+  .cc-slider:disabled { opacity: 0.4; cursor: default; }
+  .cc-rules { display: flex; flex-direction: column; gap: 4px; padding-top: 8px; border-top: 1px solid var(--ca-border); font-size: 12px; }
+  .cc-rule-row { display: flex; gap: 8px; }
+  .cc-rule-label { flex: 0 0 52px; color: var(--ca-secondary-text); }
+  .cc-rule-value { min-width: 0; overflow-wrap: anywhere; }
+  .cc-rules .rule-link { color: var(--ca-action); cursor: pointer; }
+  .cc-when { color: var(--ca-secondary-text); }
+  .cc-note { color: var(--ca-secondary-text); font-style: italic; }
+  @keyframes cc-glow { 0%, 100% { box-shadow: 0 0 6px 3px rgba(255,201,40,0.55); } 50% { box-shadow: 0 0 14px 8px rgba(255,201,40,0.35); } }
+  @keyframes cc-drift { from { transform: translateX(0); } to { transform: translateX(14px); } }
+  @keyframes cc-blink { from { opacity: 1; } to { opacity: 0.45; } }
+  @keyframes cc-slats { from { background-position-y: 0; } to { background-position-y: 10px; } }
+  @media (prefers-reduced-motion: reduce) { .cc-scene *, .cc-scene { animation: none !important; transition: none !important; } }
   .cover-pos-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
   .cover-pos-row[hidden] { display: none; }
   .cover-pos-name { flex: 1; min-width: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .form-group .cover-pos-row input[type="number"] { width: 90px; flex: none; }
+  /* The open rule is one closed, slightly raised box */
+  .rule-block.expanded { margin: 8px 0 24px; border: 2px solid var(--ca-primary); border-radius: var(--ca-radius); background: color-mix(in srgb, var(--primary-text-color, #212121) 7%, var(--primary-background-color, #fafafa)); }
+  .rule-block.expanded .rule-row { margin: 0; border-width: 0 0 0 3px; border-radius: var(--ca-radius) var(--ca-radius) 0 0; }
   .rule-editor.expanded {
-    max-height: 2000px;
+    max-height: 10000px;
     padding: 16px;
     border-top: 1px solid var(--ca-border);
   }
@@ -2121,6 +2350,16 @@ const PANEL_STYLES = `
     gap: 8px;
   }
   .scenario-card .sc-rules { margin-top: 12px; }
+  .scenario-card .sc-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .scenario-card .sc-footer[hidden] { display: none; }
+  .sc-footer-text { margin-right: auto; font-size: 13px; color: var(--secondary-text-color); }
   .scenario-card .sc-rule-row {
     display: flex;
     align-items: center;
@@ -2321,6 +2560,16 @@ const PANEL_STYLES = `
     color: var(--primary-text-color);
   }
 
+  /* Slide-out save bar and confirmation */
+  .slide-footer { flex-shrink: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--ca-border); }
+  .slide-footer.dirty { border-top: 3px solid var(--ca-warning); }
+  .slide-footer-text { font-size: 13px; color: var(--ca-secondary-text); }
+  .slide-footer.dirty .slide-footer-text { color: var(--primary-text-color, #212121); font-weight: 600; }
+  .slide-footer-actions { display: flex; gap: 8px; margin-left: auto; }
+  .slide-footer .btn:disabled { opacity: 0.4; cursor: default; }
+  .slide-remove-note { margin: 8px 0 0; font-size: 13px; color: var(--ca-error); }
+  .confirm-lines { margin: -8px 0 20px; padding-left: 18px; max-width: 420px; max-height: 40vh; overflow-y: auto; font-size: 14px; }
+
   /* Slide-out delete block */
   .slide-delete-wrap {
     padding: 16px 0;
@@ -2377,6 +2626,12 @@ const PANEL_STYLES = `
     letter-spacing: 0.5px;
     margin: 16px 0 8px;
   }
+  .rule-conditions-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 20px 0 4px; }
+  .rule-conditions-head .rule-conditions-label { margin: 0; }
+  .op-switch { display: inline-flex; border: 1px solid var(--ca-primary); border-radius: 16px; overflow: hidden; }
+  .op-btn { padding: 5px 18px; border: 0; background: transparent; color: var(--ca-primary); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .op-btn.selected { background: var(--ca-primary); color: #fff; }
+  .cond-window { margin-top: 8px; font-size: 12px; color: var(--ca-secondary-text); }
   .rule-no-conditions {
     font-size: 13px;
     color: var(--ca-secondary-text);
@@ -2604,6 +2859,9 @@ const PANEL_STYLES = `
 /* ============================================================
  * Main panel component
  * ============================================================ */
+// Id of a rule that exists only in the panel until its first Save
+const NEW_RULE_ID = "__new__";
+
 class ShutterMaticPanel extends HTMLElement {
   constructor() {
     super();
@@ -2615,24 +2873,24 @@ class ShutterMaticPanel extends HTMLElement {
     this._activeTab = "covers";
     this._selectedCover = null;
     this._slideOpen = false;
+    this._resetCoverDraft();
+    this._resetEditDrafts();
     this._expandedRule = null;
     this._editingFacade = null;
     this._addingFacade = false;
-    this._addingRule = false;
     this._addingCover = false;
     this._addingScenario = false;
     this._editingScenario = null;
     this._confirmCallback = null;
     this._confirmMessage = "";
+    this._confirmOptions = {};
     this._toastTimer = null;
-    this._saveTimers = {};
     this._dragRuleId = null;
     this._dragOverId = null;
     this._error = null;
     this._latestVersion = null;
     this._logEntries = null;
     this._logFilter = null;
-    this._coverSort = { key: "name", dir: "asc" };
     this._liveRefreshTimer = null;
     this._condPreviewTimer = null;
     this._eventUnsub = null;
@@ -2676,7 +2934,7 @@ class ShutterMaticPanel extends HTMLElement {
     // refresh stay dead after the first disconnect. Both calls are idempotent.
     if (this._initialized) {
       this._subscribeUpdates();
-      if (this._activeTab === "covers") this._startLiveRefresh();
+      if (this._isLiveTab()) this._startLiveRefresh();
       if (this._activeTab === "rules" && this._expandedRule) this._startCondPreview();
     }
   }
@@ -2687,10 +2945,7 @@ class ShutterMaticPanel extends HTMLElement {
     this._stopCondPreview();
     this._unsubscribeUpdates();
     this._removeHouseDragListeners();
-    if (this._saveTimers) {
-      Object.values(this._saveTimers).forEach(t => clearTimeout(t));
-      this._saveTimers = {};
-    }
+    this._endCoverDrag();
   }
 
   /* ---------- i18n helper ---------- */
@@ -2765,7 +3020,7 @@ class ShutterMaticPanel extends HTMLElement {
     this._render();
     try {
       this._config = await this._ws("shutter_matic/config");
-      if (this._activeTab === "covers") this._startLiveRefresh();
+      if (this._isLiveTab()) this._startLiveRefresh();
       this._render();
       this._checkForUpdate();
     } catch (e) {
@@ -2797,23 +3052,134 @@ class ShutterMaticPanel extends HTMLElement {
     }
   }
 
-  /* ---------- Cover field saves ---------- */
-  async _saveCoverField(entityId, field, value) {
-    try {
-      const data = { entity_id: entityId };
-      data[field] = value;
-      const result = await this._ws("shutter_matic/cover/update", data);
-      this._updateConfigFromResult(result);
-    } catch (e) {
-      console.error("Save error:", e);
-    }
+  /* ---------- Cover settings draft ---------- */
+  // Nothing in the cover settings is written until Save is confirmed
+  _resetCoverDraft() {
+    this._coverDraft = {};
+    this._coverRemovePending = false;
+    this._coverSaveError = "";
   }
 
-  // Toggles and selects: rapid flips send a single save
-  _debouncedCoverSave(entityId, field, value) {
-    const key = `${entityId}.${field}`;
-    if (this._saveTimers[key]) clearTimeout(this._saveTimers[key]);
-    this._saveTimers[key] = setTimeout(() => this._saveCoverField(entityId, field, value), 500);
+  _coverFieldValue(cover, field) {
+    if (field === "preemptive_shading") return cover[field] !== false;
+    if (["auto_enabled", "inverted", "inverted_tilt"].includes(field)) return !!cover[field];
+    const value = cover[field];
+    return value === undefined || value === "" ? null : value;
+  }
+
+  _setCoverDraft(field, value) {
+    const cover = (this._config.covers || {})[this._selectedCover];
+    if (!cover) return;
+    if (value === this._coverFieldValue(cover, field)) delete this._coverDraft[field];
+    else this._coverDraft[field] = value;
+    this._coverSaveError = "";
+    this._refreshSlideFooter();
+  }
+
+  _coverDirty() {
+    return this._coverRemovePending || Object.keys(this._coverDraft).length > 0;
+  }
+
+  _coverFooterState() {
+    const count = Object.keys(this._coverDraft).length;
+    let text = count ? this._t("cover_unsaved").replace("{n}", count) : this._t("cover_no_changes");
+    if (this._coverRemovePending) text = this._t("cover_remove_pending");
+    if (this._savingCover) text = this._t("cover_saving");
+    if (this._coverSaveError) text = this._t("cover_save_failed") + " " + this._coverSaveError;
+    return { text, disabled: !this._coverDirty() || !!this._savingCover };
+  }
+
+  // Updates the footer in place: replacing the Save button while a field loses
+  // focus would swallow the click on it
+  _refreshSlideFooter() {
+    const footer = this.shadowRoot?.querySelector(".slide-footer");
+    if (!footer) return;
+    const state = this._coverFooterState();
+    footer.classList.toggle("dirty", this._coverDirty());
+    footer.querySelector(".slide-footer-text").textContent = state.text;
+    footer.querySelectorAll("button").forEach(button => { button.disabled = state.disabled; });
+  }
+
+  _renderSlideFooter() {
+    const state = this._coverFooterState();
+    const disabled = state.disabled ? " disabled" : "";
+    return `<div class="slide-footer${this._coverDirty() ? " dirty" : ""}">
+      <span class="slide-footer-text" role="status">${this._esc(state.text)}</span>
+      <div class="slide-footer-actions">
+        <button class="btn btn-secondary" data-action="cover-discard"${disabled}>${this._t("cover_discard")}</button>
+        <button class="btn btn-primary" data-action="cover-save"${disabled}>${this._t("save")}</button>
+      </div>
+    </div>`;
+  }
+
+  // Closing never asks: whatever was not saved is dropped
+  _closeSlide() {
+    this._resetCoverDraft();
+    this._slideOpen = false;
+    this._selectedCover = null;
+    this._render();
+  }
+
+  // "Label: old -> new" for every changed field, read from the rendered form
+  _coverChangeLines(cover) {
+    const lines = [];
+    for (const [field, value] of Object.entries(this._coverDraft)) {
+      const input = this.shadowRoot.querySelector(`.slide-panel [data-field="${field}"]`);
+      const label = (input?.closest(".toggle-row")?.querySelector("span") || input?.closest(".form-group")?.querySelector("label"))?.textContent.trim() || field;
+      const show = (v) => {
+        if (typeof v === "boolean") return this._t(v ? "value_on" : "value_off");
+        if (input?.tagName === "SELECT") {
+          const option = Array.from(input.options).find(o => o.value === (v ?? ""));
+          return option ? option.textContent : String(v ?? this._t("none"));
+        }
+        return v === null ? this._t("value_default") : String(v);
+      };
+      lines.push(`${label}: ${show(this._coverFieldValue(cover, field))} \u2192 ${show(value)}`);
+    }
+    return lines;
+  }
+
+  _onCoverSave() {
+    const id = this._selectedCover;
+    const cover = (this._config.covers || {})[id];
+    if (!cover || !this._coverDirty() || this._savingCover) return;
+    if (this._coverRemovePending) {
+      this._showConfirm(this._t("cover_remove_confirm").replace("{name}", cover.name), () => this._deleteCover(id), { okLabel: this._t("cover_remove_ok") });
+      return;
+    }
+    const changes = { ...this._coverDraft };
+    this._showConfirm(this._t("cover_save_confirm").replace("{name}", cover.name), () => this._saveCover(id, changes), {
+      okLabel: this._t("cover_save_ok"), okClass: "btn-primary", lines: this._coverChangeLines(cover),
+    });
+  }
+
+  async _saveCover(entityId, changes) {
+    await this._writeCover("shutter_matic/cover/update", { entity_id: entityId, ...changes });
+  }
+
+  async _deleteCover(entityId) {
+    await this._writeCover("shutter_matic/cover/delete", { entity_id: entityId }, () => {
+      if (this._selectedCover === entityId) { this._selectedCover = null; this._slideOpen = false; }
+    });
+  }
+
+  // The draft survives a failed write, so nothing has to be entered again
+  async _writeCover(command, data, onSuccess) {
+    this._savingCover = true;
+    this._refreshSlideFooter();
+    try {
+      const result = await this._ws(command, data);
+      this._savingCover = false;
+      if (this._selectedCover === data.entity_id) this._resetCoverDraft();
+      if (onSuccess) onSuccess();
+      this._updateConfigFromResult(result);
+      this._refreshSlideFooter();
+    } catch (e) {
+      console.error("Save error:", e);
+      this._savingCover = false;
+      this._coverSaveError = e?.message || String(e);
+      this._refreshSlideFooter();
+    }
   }
 
   /* ---------- Toast ---------- */
@@ -2835,10 +3201,11 @@ class ShutterMaticPanel extends HTMLElement {
   }
 
   /* ---------- Confirm dialog ---------- */
-  _showConfirm(message, callback) {
+  _showConfirm(message, callback, options = {}) {
+    this._confirmOptions = options;
     this._confirmMessage = message;
     this._confirmCallback = callback;
-    this._render();
+    this._renderConfirm();
     // Move focus into the dialog so keyboard users can act on it
     setTimeout(() => this.shadowRoot.querySelector(".confirm-dialog .btn-secondary")?.focus(), 0);
   }
@@ -2846,7 +3213,72 @@ class ShutterMaticPanel extends HTMLElement {
   _hideConfirm() {
     this._confirmMessage = "";
     this._confirmCallback = null;
+    this._renderConfirm();
+  }
+
+  // Only the dialog is redrawn: values typed into the page behind it stay
+  _renderConfirm() {
+    const shell = this.shadowRoot.querySelector(".panel-container");
+    if (shell) this._updateRegion(shell, "confirm", this._renderConfirmDialog());
+  }
+
+  // Writes only after the dialog is confirmed
+  _confirmSave(message, command, data, onSuccess, lines) {
+    this._showConfirm(message, async () => {
+      try {
+        const result = await this._ws(command, data);
+        if (onSuccess) onSuccess();
+        this._updateConfigFromResult(result);
+      } catch (e) {
+        console.error(e);
+        alert(`${this._t("cover_save_failed")} ${e?.message || e}`);
+      }
+    }, { okLabel: this._t("cover_save_ok"), okClass: "btn-primary", lines });
+  }
+
+  /* ---------- Rule and scenario drafts ---------- */
+  // Edits stay here until Save is confirmed; leaving drops them silently
+  _resetEditDrafts() {
+    this._ruleDraft = null;
+    this._scenarioDrafts = {};
+  }
+
+  _editableRule(ruleId) {
+    if (this._ruleDraft?.id === ruleId) return this._ruleDraft;
+    const rule = (this._config.rules || {})[ruleId];
+    if (!rule) return null;
+    this._ruleDraft = JSON.parse(JSON.stringify(rule));
+    return this._ruleDraft;
+  }
+
+  // Nothing is created in Home Assistant yet, so no cover can move
+  _startNewRule() {
+    this._ruleDraft = {
+      id: NEW_RULE_ID, name: "", enabled: true, condition_operator: "and",
+      facade_ids: [], cover_ids: [], cover_positions: {}, conditions: [],
+      target_position: 0, target_tilt_position: null,
+    };
+    this._expandedRule = NEW_RULE_ID;
     this._render();
+    this._startCondPreview();
+    this.shadowRoot.querySelector(`[data-action="rule-field"][data-id="${NEW_RULE_ID}"][data-field="name"]`)?.focus();
+  }
+
+  _cancelNewRule() {
+    this._ruleDraft = null;
+    this._expandedRule = null;
+    this._stopCondPreview();
+    this._render();
+  }
+
+  // Copies the fields of the open editor into the draft before it is redrawn
+  _syncRuleDraft() {
+    const id = this._ruleDraft?.id;
+    if (!id || !this.shadowRoot.querySelector(`[data-action="rule-save"][data-id="${id}"]`)) return;
+    const data = this._collectRuleEditorData(this.shadowRoot, id);
+    if (!data) return;
+    const { rule_id, ...fields } = data;
+    Object.assign(this._ruleDraft, fields);
   }
 
   /* ---------- Main render ---------- */
@@ -2859,6 +3291,8 @@ class ShutterMaticPanel extends HTMLElement {
       this._fullRender();
       return;
     }
+
+    this._syncRuleDraft();
 
     // Partial render: update regions individually
     this._updateRegion(shell, "header", this._renderHeaderContent());
@@ -2980,13 +3414,35 @@ class ShutterMaticPanel extends HTMLElement {
   }
 
   _renderTabsContent() {
-    const tabs = ["covers", "facades", "rules", "scenarios", "settings", "log"];
+    const tabs = ["covers", "rules", "scenarios", "settings", "log"];
     let html = '';
     for (const tab of tabs) {
       const isActive = this._activeTab === tab;
       html += '<button class="' + (isActive ? " active" : "") + '" data-tab="' + tab + '"' + (isActive ? ' aria-current="true"' : '') + '>' + this._tt("tabs", tab) + '</button>';
     }
     return html;
+  }
+
+  // Today as the workday sensor sees it, plus the next holiday on a weekday
+  _workdayWidget() {
+    const entity = this._config?.settings?.workday_sensor;
+    const state = entity ? this._hass?.states?.[entity]?.state : null;
+    if (state !== "on" && state !== "off") return "";
+    const now = new Date();
+    const weekend = now.getDay() === 0 || now.getDay() === 6;
+    const key = state === "on" ? "info_workday" : (weekend ? "info_weekend" : "info_holiday");
+    let text = this._t(key);
+    const next = this._config.next_holiday;
+    if (next) {
+      const [year, month, day] = next.split("-").map(Number);
+      const date = new Date(year, month - 1, day);
+      if (date > now) {
+        const label = date.toLocaleDateString(this._hass?.language || "en", { weekday: "short", day: "numeric", month: "short" });
+        text += " · " + this._t("info_next_holiday").replace("{date}", label);
+      }
+    }
+    const cls = key === "info_holiday" ? "info-widget info-widget-highlight" : "info-widget";
+    return `<span class="${cls} info-workday" title="${this._esc(this._t("info_workday_title"))}">${this._lucideIcon("calendar", 14)}<span class="info-widget-value">${this._esc(text)}</span></span>`;
   }
 
   _renderInfoBarInline() {
@@ -3003,7 +3459,8 @@ class ShutterMaticPanel extends HTMLElement {
     const solarEntity = settings.solar_sensor;
     const solarState = solarEntity && this._hass?.states ? this._hass.states[solarEntity] : null;
     const solarVal = solarState && solarState.state !== "unavailable" && solarState.state !== "unknown" ? parseFloat(solarState.state) : null;
-    if (az == null && el == null && tempVal == null && weatherVal == null && solarVal == null) return '';
+    const workday = this._workdayWidget();
+    if (az == null && el == null && tempVal == null && weatherVal == null && solarVal == null && !workday) return '';
     const belowHorizon = el != null && el < 0;
     const sunIcon = belowHorizon
       ? '<svg class="info-bar-icon" width="14" height="14" viewBox="0 0 24 24"><path d="M12 2a9.9 9.9 0 00-3.24.53A7 7 0 0015 9a7 7 0 01-6.47 6.97A9.98 9.98 0 0012 22c5.52 0 10-4.48 10-10S17.52 2 12 2z" fill="currentColor" opacity="0.65"/></svg>'
@@ -3033,6 +3490,7 @@ class ShutterMaticPanel extends HTMLElement {
       const cls = exceeded ? 'info-widget info-widget-highlight' : 'info-widget';
       widgets.push('<span class="' + cls + '" title="' + this._esc(solarTitle) + '">' + activityIcon + '<span class="info-widget-value">' + solarVal.toFixed(0) + this._esc(unit) + (exceeded ? ' \u25B2' : '') + '</span></span>');
     }
+    if (workday) widgets.push(workday);
     return '<span class="info-bar">' + widgets.join('') + '</span>';
   }
 
@@ -3041,40 +3499,6 @@ class ShutterMaticPanel extends HTMLElement {
     const p = Math.max(0, Math.min(100, pos));
     const cls = variant ? ' pos-bar-' + variant : '';
     return '<span class="pos-bar' + cls + '"><span class="pos-bar-track"><span class="pos-bar-fill" style="width:' + p + '%"></span></span><span class="pos-bar-label">' + pos + '%</span></span>';
-  }
-
-  // Combined position bar: single column shows current + target with a marker when they differ
-  _posBarCombined(current, target) {
-    if (current == null && target == null) return '\u2013';
-    const diverges = current != null && target != null && Math.abs(current - target) >= 1;
-    if (!diverges) {
-      const p = current ?? target;
-      return this._posBar(p);
-    }
-    // Two-stop fill: solid up to min(current,target), striped from min to max, empty beyond.
-    // The solid portion is the position that is "guaranteed" reached; the striped portion is the delta in flux.
-    const c = Math.max(0, Math.min(100, current));
-    const t = Math.max(0, Math.min(100, target));
-    const lo = Math.min(c, t);
-    const hi = Math.max(c, t);
-    const rangeWidth = hi - lo;
-    const title = this._t("cover_position_target_label") + ": " + target + "%";
-    return '<span class="pos-bar pos-bar-diverges" title="' + this._esc(title) + '">'
-      + '<span class="pos-bar-track">'
-        + '<span class="pos-bar-fill" style="width:' + lo + '%"></span>'
-        + '<span class="pos-bar-range" style="left:' + lo + '%;width:' + rangeWidth + '%"></span>'
-      + '</span>'
-      + '<span class="pos-bar-label"><span class="pos-bar-current-val">' + current + '%</span><span class="pos-bar-arrow">\u2192</span><span class="pos-bar-target-val">' + target + '%</span></span>'
-    + '</span>';
-  }
-
-  _renderRuleCell(live) {
-    const ruleId = live && live.rule_id;
-    const ruleName = (live && live.rule_name) || this._t("cover_no_rule");
-    if (ruleId && this._config && this._config.rules && this._config.rules[ruleId]) {
-      return '<a class="rule-link" data-action="goto-rule" data-rule-id="' + this._esc(ruleId) + '" title="' + this._esc(this._t("cover_goto_rule")) + '">' + this._esc(ruleName) + '</a>';
-    }
-    return this._esc(ruleName);
   }
 
   _sunIconSvg(size = 14) {
@@ -3118,9 +3542,11 @@ class ShutterMaticPanel extends HTMLElement {
       archive: '<rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>',
       menu: '<line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/>',
       info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+      calendar: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
       sliders: '<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>',
       copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
       move_vertical: '<polyline points="8 18 12 22 16 18"/><polyline points="8 6 12 2 16 6"/><line x1="12" x2="12" y1="2" y2="22"/>',
+      facades: '<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8 7h3"/><path d="M13 7h3"/><path d="M8 11h3"/><path d="M13 11h3"/><path d="M10 21v-5h4v5"/>',
       activity: '<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.5.5 0 0 1-.96 0L9.24 2.18a.5.5 0 0 0-.96 0l-2.35 8.36A2 2 0 0 1 4 12H2"/>',
       sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>'
     };
@@ -3130,7 +3556,6 @@ class ShutterMaticPanel extends HTMLElement {
   _renderContent() {
     switch (this._activeTab) {
       case "covers": return this._renderCovers();
-      case "facades": return this._renderFacades();
       case "rules": return this._renderRules();
       case "scenarios": return this._renderScenarios();
       case "settings": return this._renderSettings();
@@ -3141,12 +3566,15 @@ class ShutterMaticPanel extends HTMLElement {
 
   _renderConfirmDialog() {
     if (!this._confirmCallback) return '';
+    const options = this._confirmOptions || {};
+    const lines = options.lines?.length
+      ? '<ul class="confirm-lines">' + options.lines.map(line => '<li>' + this._esc(line) + '</li>').join('') + '</ul>' : '';
     return '<div class="confirm-overlay" data-action="confirm-cancel">'
       + '<div class="confirm-dialog" role="alertdialog" aria-modal="true" aria-label="' + this._esc(this._confirmMessage) + '">'
-      + '<p>' + this._esc(this._confirmMessage) + '</p>'
+      + '<p>' + this._esc(this._confirmMessage) + '</p>' + lines
       + '<div class="actions">'
-      + '<button class="btn btn-secondary" data-action="confirm-cancel">' + this._t("cancel") + '</button>'
-      + '<button class="btn btn-danger" data-action="confirm-ok">' + this._t("delete") + '</button>'
+      + '<button class="btn btn-secondary" data-action="confirm-cancel">' + this._esc(options.cancelLabel || this._t("cancel")) + '</button>'
+      + '<button class="btn ' + (options.okClass || "btn-danger") + '" data-action="confirm-ok">' + this._esc(options.okLabel || this._t("delete")) + '</button>'
       + '</div></div></div>';
   }
 
@@ -3175,106 +3603,356 @@ class ShutterMaticPanel extends HTMLElement {
         html += '</select></div>';
         html += `<div class="form-row mt-8"><button class="btn btn-primary" data-action="cover-add">${this._t("add")}</button></div>`;
         html += '</div></div>';
-      } else {
-        html += `<div class="mb-12"><button class="btn btn-sm" data-action="cover-add-start">+ ${this._t("cover_add")}</button></div>`;
       }
     }
+    const addButton = available.length > 0 && !this._addingCover
+      ? `<button class="ms-item cover-add-btn" data-action="cover-add-start">+ ${this._t("cover_add")}</button>` : "";
 
     if (entries.length === 0 && !this._addingCover) {
-      return html + `<div class="empty-state">${this._t("none")}</div>`;
+      return html + (addButton ? `<div class="cover-toolbar multi-select">${addButton}</div>` : "") + `<div class="empty-state">${this._t("none")}</div>`;
     }
 
-    html += '<div class="card"><div class="table-scroll"><table class="data-table">';
-    html += '<thead><tr>';
     const sk = this._coverSort.key, sd = this._coverSort.dir;
-    const sth = (key, label) => {
-      const active = sk === key;
-      const arrow = active ? (sd === "asc" ? "\u25B2" : "\u25BC") : "\u2195";
-      const ariaSort = active ? ` aria-sort="${sd === "asc" ? "ascending" : "descending"}"` : "";
-      return `<th class="sortable${active ? " sorted" : ""}" data-action="cover-sort" data-sort="${key}" tabindex="0"${ariaSort}>${label}<span class="sort-arrow">${arrow}</span></th>`;
-    };
-    html += sth("name", this._t("name"));
-    html += sth("facade", this._t("cover_facade"));
-    html += sth("status", this._t("cover_status"));
-    html += sth("temp", this._t("cover_temp"));
-    html += `<th>${this._t("cover_position")}</th>`;
-    html += `<th>${this._t("cover_rule")}</th>`;
-    html += `<th>${this._t("cover_last_change")}</th>`;
-    html += '<th class="row-chevron-head" aria-hidden="true"></th>';
-    html += '</tr></thead><tbody>';
+    html += `<div class="cover-toolbar multi-select"><span>${this._t("cover_sort")}</span>`;
+    for (const [key, label] of [["name", "name"], ["facade", "cover_facade"], ["status", "cover_status"], ["temp", "cover_temp"], ["manual", "cover_sort_manual"]]) {
+      const arrow = sk === key && key !== "manual" ? (sd === "asc" ? " \u25B2" : " \u25BC") : "";
+      html += `<button class="ms-item${sk === key ? " selected" : ""}" data-action="cover-sort" data-sort="${key}" aria-pressed="${sk === key}">${this._t(label)}${arrow}</button>`;
+    }
+    html += addButton + '</div>';
+    if (sk === "manual") html += `<div class="cover-sort-hint">${this._t("cover_sort_manual_hint")}</div>`;
 
-    // Sort entries
-    const sorted = [...entries].sort((a, b) => {
+    const sorted = this._sortedCovers();
+
+    html += '<div class="cover-grid">';
+    for (const c of sorted) html += this._renderCoverCard(c, sk === "manual");
+    html += '</div>';
+    return html;
+  }
+
+  /* ---------- Cover order ---------- */
+  // Pointer events instead of HTML5 drag and drop, which touch screens lack
+  _handleCoverDragStart(e) {
+    const grip = e.target.closest?.("[data-cover-drag]");
+    if (!grip || (e.pointerType === "mouse" && e.button !== 0)) return;
+    e.preventDefault();
+    this._endCoverDrag();
+    const card = grip.closest(".cover-card");
+    const id = grip.dataset.coverDrag;
+    const start = { x: e.clientX, y: e.clientY, top: card.getBoundingClientRect().top };
+    const pointer = { x: e.clientX, y: e.clientY };
+    let target = null;
+    card.style.cssText = "position: relative; z-index: 50; pointer-events: none; opacity: 0.85;";
+    const follow = () => {
+      // The card's own offset is part of its rect, so scrolling is picked up too
+      const current = card.getBoundingClientRect().top - (card._dragY || 0);
+      card._dragY = pointer.y - start.y + start.top - current;
+      card.style.transform = `translate(${pointer.x - start.x}px, ${card._dragY}px)`;
+      const found = this.shadowRoot.elementFromPoint(pointer.x, pointer.y)?.closest("[data-card]");
+      target = found && found !== card ? found : null;
+      this.shadowRoot.querySelectorAll(".cover-card").forEach(c => c.classList.toggle("drag-over", c === target));
+    };
+    // Scroll while the pointer rests near the top or bottom edge
+    const timer = setInterval(() => {
+      const step = pointer.y < 70 ? -14 : pointer.y > window.innerHeight - 70 ? 14 : 0;
+      if (!step) return;
+      this._scrollParent().scrollBy(0, step);
+      follow();
+    }, 30);
+    const move = (ev) => {
+      if (ev.pointerId !== e.pointerId) return;
+      pointer.x = ev.clientX;
+      pointer.y = ev.clientY;
+      follow();
+    };
+    const finish = (ev) => {
+      if (ev.pointerId !== e.pointerId) return;
+      const dropOn = ev.type === "pointerup" ? target?.dataset.card : null;
+      this._endCoverDrag();
+      if (dropOn) this._moveCover(id, this._sortedCovers().findIndex(c => c.entity_id === dropOn));
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", finish);
+    window.addEventListener("pointercancel", finish);
+    this._coverDragCleanup = () => {
+      clearInterval(timer);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", finish);
+      window.removeEventListener("pointercancel", finish);
+      card.style.cssText = "";
+      delete card._dragY;
+      this.shadowRoot.querySelectorAll(".cover-card").forEach(c => c.classList.remove("drag-over"));
+    };
+  }
+
+  _endCoverDrag() {
+    this._coverDragCleanup?.();
+    this._coverDragCleanup = null;
+  }
+
+  // The element that scrolls the panel, looking through shadow roots
+  _scrollParent() {
+    let node = this;
+    while (node) {
+      if (node instanceof Element && node.scrollHeight > node.clientHeight && /auto|scroll/.test(getComputedStyle(node).overflowY)) return node;
+      node = node.parentNode || node.host;
+    }
+    return document.scrollingElement || document.documentElement;
+  }
+  // Sort choice and manual order are stored in Home Assistant, so every
+  // device shows the same
+  get _coverSort() {
+    return this._config?.cover_sort || { key: "name", dir: "asc" };
+  }
+
+  _sortedCovers() {
+    const entries = Object.values(this._config.covers || {});
+    const { key: sk, dir: sd } = this._coverSort;
+    if (sk === "manual") {
+      const order = this._config.cover_order || [];
+      // Covers added since the last arrangement go to the end, by name
+      const rank = (c) => { const i = order.indexOf(c.entity_id); return i === -1 ? order.length : i; };
+      return entries.sort((a, b) => rank(a) - rank(b) || String(a.name).localeCompare(String(b.name)));
+    }
+    return entries.sort((a, b) => {
       let va, vb;
       switch (sk) {
-        case "name": va = a.name || ""; vb = b.name || ""; break;
         case "facade": va = this._getFacadeName(a.facade_id); vb = this._getFacadeName(b.facade_id); break;
         case "status": va = a.status || "auto"; vb = b.status || "auto"; break;
         case "temp": {
-          const sa = a.indoor_temp_sensor || (this._config.settings || {}).indoor_temp_sensor;
-          const sb = b.indoor_temp_sensor || (this._config.settings || {}).indoor_temp_sensor;
-          const ta = sa && this._hass?.states && this._hass.states[sa] ? parseFloat(this._hass.states[sa].state) : -999;
-          const tb = sb && this._hass?.states && this._hass.states[sb] ? parseFloat(this._hass.states[sb].state) : -999;
-          va = isNaN(ta) ? -999 : ta; vb = isNaN(tb) ? -999 : tb;
-          return sd === "asc" ? va - vb : vb - va;
+          const ta = this._coverTemp(a) ?? -999;
+          const tb = this._coverTemp(b) ?? -999;
+          return sd === "asc" ? ta - tb : tb - ta;
         }
         default: va = a.name || ""; vb = b.name || "";
       }
       const cmp = String(va).localeCompare(String(vb), "de", { sensitivity: "base" });
       return sd === "asc" ? cmp : -cmp;
     });
+  }
 
-    for (const c of sorted) {
-      const facadeName = this._getFacadeName(c.facade_id);
-      const selected = this._selectedCover === c.entity_id ? " selected" : "";
-      const statusClass = "status-" + (c.status || "auto");
-      const haState = this._hass?.states ? this._hass.states[c.entity_id] : null;
-      const currentPos = haState && haState.attributes ? haState.attributes.current_position : null;
-      const live = (this._config.live_covers || {})[c.entity_id] || {};
-      const targetPos = live.target_position;
-      const hysteresis = live.hysteresis;
-      let infoIcon = '';
-      if (hysteresis === "position") {
-        infoIcon = ' <span class="status-badge status-paused hysteresis-badge" title="' + this._esc(this._t("cover_hysteresis_position")) + '">&#8597;</span>';
-      } else if (hysteresis === "time") {
-        infoIcon = ' <span class="status-badge status-paused hysteresis-badge" title="' + this._esc(this._t("cover_hysteresis_time")) + '">&#9202;</span>';
-      }
-      const cm = live.comfort_mode;
-      // Rule name -- if a rule is matching, render as link to Rules tab
-      const ruleCellHtml = this._renderRuleCell(live);
-      // Sun on facade
-      const liveFacade = c.facade_id ? ((this._config.live_facades || {})[c.facade_id] || {}) : {};
-      const sunIcon = liveFacade.sun_on_facade ? ' <span class="live-icon-sun" title="' + this._esc(this._t("facade_sun_active")) + '">' + this._sunIconSvg(12) + '</span>' : '';
-      // Last change
-      const lastChange = live.last_change ? this._formatTimeAgo(live.last_change) : "";
-      // Pause info
-      const pauseLeft = c.status !== "paused" ? "" : live.pause_next_event ? this._t("pause_next_event") : live.pause_until ? this._formatPauseRemaining(live.pause_until) : "";
-      const resumeBtn = c.status === "paused" ? '<button class="btn-icon resume-x" data-action="cover-resume" data-id="' + this._esc(c.entity_id) + '" title="' + this._esc(this._t("cover_resume")) + '">&#10005;</button>' : '';
-      html += `<tr class="${selected}" data-action="select-cover" data-id="${this._esc(c.entity_id)}" tabindex="0">`;
-      html += `<td data-live-name="${this._esc(c.entity_id)}">${this._esc(c.name)}</td>`;
-      html += `<td class="nowrap" data-live-facade="${this._esc(c.entity_id)}">${this._esc(facadeName)}${sunIcon}</td>`;
-      html += `<td class="nowrap" data-live-status="${this._esc(c.entity_id)}"><span class="status-badge ${statusClass}">${this._esc(this._t("status_" + (c.status || "auto")) || c.status || "auto")}</span>${pauseLeft ? '<span class="pause-remaining">' + pauseLeft + '</span>' : ''}${resumeBtn}</td>`;
-      const tempSensor = c.indoor_temp_sensor || (this._config.settings || {}).indoor_temp_sensor;
-      const tempState = tempSensor && this._hass?.states ? this._hass.states[tempSensor] : null;
-      const tempVal = tempState && tempState.state !== "unavailable" && tempState.state !== "unknown" ? parseFloat(tempState.state) : null;
-      const tempColor = cm === "cooling" ? "var(--ca-info)" : cm === "heating" ? "var(--ca-danger)" : "";
-      const tempTitle = cm ? this._t("comfort_" + cm) : "";
-      html += `<td class="nowrap${tempColor ? ' temp-mode' : ''}" data-live-temp="${this._esc(c.entity_id)}"${tempColor ? ' style="color:' + tempColor + '"' : ''}${tempTitle ? ' title="' + this._esc(tempTitle) + '"' : ''}>${tempVal != null ? tempVal.toFixed(1) + " °C" : "–"}</td>`;
-      html += `<td class="pos-cell" data-live-position="${this._esc(c.entity_id)}">${this._posBarCombined(currentPos, targetPos)}${infoIcon}</td>`;
-      html += `<td data-live-rule="${this._esc(c.entity_id)}">${ruleCellHtml}</td>`;
-      html += `<td class="last-change" data-live-lastchange="${this._esc(c.entity_id)}">${lastChange}</td>`;
-      html += '<td class="row-chevron" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></td>';
-      html += '</tr>';
+  async _saveCoverSort(changes) {
+    // Show the new order at once, the stored config follows
+    if (changes.key) this._config.cover_sort = { key: changes.key, dir: changes.dir };
+    if (changes.order) this._config.cover_order = changes.order;
+    this._render();
+    try {
+      const result = await this._ws("shutter_matic/cover/sort", changes);
+      if (result) { this._config = result; this._render({ keepFocusedField: true }); }
+    } catch (e) { console.error(e); }
+  }
+
+  _onCoverSortClick(key) {
+    const current = this._coverSort;
+    const dir = current.key === key && key !== "manual" && current.dir === "asc" ? "desc" : "asc";
+    const changes = { key, dir };
+    // The first manual arrangement starts from what is on screen
+    if (key === "manual" && !(this._config.cover_order || []).length) changes.order = this._sortedCovers().map(c => c.entity_id);
+    this._saveCoverSort(changes);
+  }
+
+  _moveCover(entityId, toIndex) {
+    const order = this._sortedCovers().map(c => c.entity_id);
+    const from = order.indexOf(entityId);
+    if (from === -1 || toIndex < 0 || toIndex >= order.length || from === toIndex) return;
+    order.splice(from, 1);
+    order.splice(toIndex, 0, entityId);
+    this._saveCoverSort({ order });
+  }
+
+  /* ---------- Cover mosaic card ---------- */
+  _renderCoverCard(c, manual = false) {
+    const id = this._esc(c.entity_id);
+    const view = this._coverView(c);
+    const pos = view.position;
+    let html = `<article class="cover-card edge-${this._esc(view.status)}" data-card="${id}">`;
+    html += '<div class="cc-head">';
+    if (manual) html += `<span class="cc-grip" data-cover-drag="${id}" title="${this._t("cover_drag")}" aria-hidden="true">&#8942;&#8942;</span>`;
+    html += `<button class="cc-name" data-action="select-cover" data-id="${id}" data-live-name="${id}">${this._esc(c.name)}</button>`;
+    html += `<label class="toggle cc-auto" title="${this._t("cover_auto_switch")}"><input type="checkbox" data-action="cover-auto" data-id="${id}"${c.auto_enabled === false ? "" : " checked"} aria-label="${this._esc(c.name)} - ${this._t("cover_auto_switch")}"><span class="toggle-slider"></span></label>`;
+    html += '</div>';
+    html += '<div class="cc-body">';
+    html += `<button class="${view.sceneClass}" data-action="select-cover" data-id="${id}" data-live-scene="${id}" aria-label="${this._esc(c.name)}">
+      <span class="cc-stars"></span><span class="cc-moon"></span><span class="cc-sun"></span><span class="cc-cloud"></span>
+      <span class="cc-window"><span class="cc-glass"></span><span class="cc-shutter" style="height:${100 - (pos ?? 100)}%"></span></span>
+      <span class="cc-box"></span>
+    </button>`;
+    html += '<div class="cc-side">';
+    html += `<div class="cc-status" data-live-status="${id}">${view.statusHtml}</div>`;
+    html += `<div class="cc-facade" data-live-facade="${id}">${view.facadeHtml}</div>`;
+    html += `<div class="cc-pos" data-live-position="${id}">${view.positionHtml}</div>`;
+    html += `<div class="cc-temp" data-live-temp="${id}" title="${this._esc(view.tempTitle)}" style="color:${view.tempColor}">${view.temp}</div>`;
+    html += '</div></div>';
+    html += `<input class="cc-slider" type="range" min="0" max="100" step="1" value="${pos ?? 0}"${view.canMove ? "" : " disabled"} data-cover-slider="${id}" aria-label="${this._esc(c.name)} - ${this._t("cover_position")}" title="${this._t("cover_slider_hint")}">`;
+    html += `<div class="cc-rules" data-live-rule="${id}">${view.ruleHtml}</div>`;
+    html += '</article>';
+    return html;
+  }
+
+  _coverTemp(c) {
+    const sensor = c.indoor_temp_sensor || (this._config.settings || {}).indoor_temp_sensor;
+    const state = sensor && this._hass?.states ? this._hass.states[sensor] : null;
+    const value = state ? parseFloat(state.state) : NaN;
+    return Number.isFinite(value) ? value : null;
+  }
+
+  // Logical position (0 = closed, 100 = open), independent of inversion
+  _logicalPosition(c, raw) {
+    const value = this._num(raw, null);
+    if (value === null) return null;
+    return c.inverted ? 100 - value : value;
+  }
+
+  // Everything a card shows that can change while the panel is open
+  _coverView(c) {
+    const live = (this._config.live_covers || {})[c.entity_id] || {};
+    const state = this._hass?.states ? this._hass.states[c.entity_id] : null;
+    const attrs = state?.attributes || {};
+    const position = this._logicalPosition(c, attrs.current_position);
+    const sun = this._hass?.states ? this._hass.states["sun.sun"] : null;
+    const elevation = this._num(sun?.attributes?.elevation, null);
+    const facade = c.facade_id ? ((this._config.live_facades || {})[c.facade_id] || {}) : {};
+    const night = elevation !== null && elevation <= 0;
+    const weatherId = (this._config.settings || {}).weather_entity;
+    const weather = weatherId && this._hass?.states ? this._hass.states[weatherId]?.state : "";
+    const sceneClass = ["cc-scene", night ? "night" : "day",
+      !night && facade.sun_on_facade ? "facade-sun" : "",
+      /cloud|rain|pour|snow|fog|lightning/.test(weather || "") ? "cloudy" : "",
+      state?.state === "opening" || state?.state === "closing" ? "moving" : ""].filter(Boolean).join(" ");
+
+    const temp = this._coverTemp(c);
+    const comfort = live.comfort_mode;
+    const facadeSun = !night && facade.sun_on_facade
+      ? ` <span class="live-icon-sun" title="${this._esc(this._t("facade_sun_active"))}">${this._sunIconSvg(12)}</span>` : "";
+
+    let positionHtml = position === null ? "\u2013" : position + "%";
+    const target = this._num(live.target_position, null);
+    if (target !== null && position !== null && Math.abs(target - position) >= 1) {
+      positionHtml += ` <span class="cc-target" title="${this._esc(this._t("cover_position_target_label"))}">\u2192 ${target}%</span>`;
     }
 
-    html += '</tbody></table></div></div>';
+    return {
+      position,
+      positionHtml,
+      sceneClass,
+      status: c.status || "auto",
+      statusHtml: this._coverStatusHtml(c, live),
+      ruleHtml: c.auto_enabled === false ? `<div class="cc-note">${this._t("cover_auto_off")}</div>` : this._coverRuleHtml(live),
+      facadeHtml: this._esc(this._getFacadeName(c.facade_id)) + facadeSun,
+      temp: temp === null ? "\u2013" : temp.toFixed(1) + " \u00B0C" + (comfort ? " \u00B7 " + this._t("comfort_" + comfort) : ""),
+      tempColor: comfort === "cooling" ? "var(--ca-info)" : comfort === "heating" ? "var(--ca-danger)" : "inherit",
+      tempTitle: comfort ? this._t("comfort_" + comfort) : "",
+      // 4 = CoverEntityFeature.SET_POSITION
+      canMove: position !== null && state.state !== "unavailable" && ((attrs.supported_features ?? 4) & 4) !== 0,
+    };
+  }
+
+  _coverStatusHtml(c, live) {
+    const status = c.status || "auto";
+    let html = `<span class="status-badge status-${this._esc(status)}">${this._esc(this._t("status_" + status) || status)}</span>`;
+    if (status === "paused") {
+      let detail = "";
+      if (live.pause_next_event) {
+        detail = this._t("pause_next_event");
+        const until = live.forecast?.next_at;
+        if (until) detail += " \u00B7 " + this._formatMoment(until);
+      } else if (live.pause_until) {
+        detail = this._formatPauseRemaining(live.pause_until);
+      }
+      if (detail) html += `<span class="pause-remaining">${this._esc(detail)}</span>`;
+      html += `<button class="btn-icon resume-x" data-action="cover-resume" data-id="${this._esc(c.entity_id)}" title="${this._esc(this._t("cover_resume"))}">&#10005;</button>`;
+    }
+    if (live.hysteresis === "position" || live.hysteresis === "time") {
+      const title = this._t(live.hysteresis === "position" ? "cover_hysteresis_position" : "cover_hysteresis_time");
+      html += `<span class="status-badge status-paused hysteresis-badge" title="${this._esc(title)}">${live.hysteresis === "position" ? "&#8597;" : "&#9202;"}</span>`;
+    }
     return html;
+  }
+
+  _coverRuleHtml(live) {
+    const forecast = live.forecast || {};
+    const link = (id, name) => (this._config.rules || {})[id]
+      ? `<a class="rule-link" data-action="goto-rule" data-rule-id="${this._esc(id)}" title="${this._esc(this._t("cover_goto_rule"))}">${this._esc(name)}</a>`
+      : this._esc(name);
+    const row = (label, value) => `<div class="cc-rule-row"><span class="cc-rule-label">${this._t(label)}</span><span class="cc-rule-value">${value}</span></div>`;
+
+    const currentId = live.rule_id || forecast.current_rule_id;
+    const currentName = live.rule_name || forecast.current_rule_name;
+    let html = row("cover_current_rule", currentId ? link(currentId, currentName) : this._esc(this._t("cover_no_rule")));
+
+    if (forecast.next_rule_id) {
+      html += row("cover_next_rule", `${link(forecast.next_rule_id, forecast.next_rule_name)} <span class="cc-when" title="${this._esc(this._t("forecast_hint"))}">${this._esc(this._formatMoment(forecast.next_at))}</span>`);
+    }
+    const waiting = forecast.waiting;
+    if (waiting) {
+      const conditions = waiting.conditions.map(cond => this._conditionSummary(cond)).join(", ");
+      html += row(forecast.next_rule_id ? "cover_waiting_rule" : "cover_next_rule",
+        `${link(waiting.rule_id, waiting.rule_name)} <span class="cc-when">${this._t("cover_waiting_when")} ${this._esc(conditions)}</span>`);
+    }
+    if (!forecast.next_rule_id && !waiting) html += row("cover_next_rule", "\u2013");
+    if (forecast.calendar_missing) html += `<div class="cc-note">${this._t("forecast_calendar_missing")}</div>`;
+    return html;
+  }
+
+  _conditionSummary(cond) {
+    const p = cond.params || {};
+    const label = this._t("cond_" + cond.type);
+    const entityName = (id) => this._hass?.states?.[id]?.attributes?.friendly_name || id || "";
+    switch (cond.type) {
+      case "sun_on_facade": return p.facade ? `${label} (${this._getFacadeName(p.facade)})` : label;
+      case "sun_elevation_above":
+      case "sun_elevation_below": return `${label} ${p.elevation ?? p.value ?? 0}\u00B0`;
+      case "temperature_above":
+      case "temperature_below": return `${label} ${p.temperature ?? p.value ?? 0} \u00B0C`;
+      case "temperature_comfort": return `${label}: ${this._t("comfort_" + (p.mode || "cooling"))}`;
+      case "state_is": return `${entityName(p.entity_id || p.entity)} = ${p.state ?? ""}`;
+      case "numeric_state": return `${entityName(p.entity_id || p.entity)} ${p.operator === "below" ? "<" : ">"} ${p.value ?? ""}`;
+      case "weather_is": return `${label} ${[].concat(p.weather || p.states || []).join("/")}`;
+      default: return label;
+    }
+  }
+
+  // "20:30", "tomorrow 07:10" or "Fri 11 Dec 07:10"
+  _formatMoment(ts) {
+    const date = new Date(ts * 1000);
+    const lang = this._hass?.language || "en";
+    const time = date.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+    const today = new Date();
+    const days = Math.round((new Date(date).setHours(0, 0, 0, 0) - today.setHours(0, 0, 0, 0)) / 86400000);
+    if (days === 0) return time;
+    if (days === 1) return this._t("forecast_tomorrow") + " " + time;
+    return date.toLocaleDateString(lang, { weekday: "short", day: "numeric", month: "short" }) + " " + time;
+  }
+
+  // Preview while dragging; the cover only moves when the slider is released
+  _onCoverSliderInput(el) {
+    const id = el.dataset.coverSlider;
+    this._slidingCover = id;
+    const value = Number(el.value);
+    const shutter = this.shadowRoot.querySelector(`[data-live-scene="${id}"] .cc-shutter`);
+    if (shutter) shutter.style.height = (100 - value) + "%";
+    const label = this.shadowRoot.querySelector(`[data-live-position="${id}"]`);
+    if (label) { label.textContent = value + "%"; label._html = null; }
+  }
+
+  async _onCoverSliderChange(el) {
+    const id = el.dataset.coverSlider;
+    const cover = (this._config.covers || {})[id];
+    this._slidingCover = null;
+    if (!cover) return;
+    const value = Number(el.value);
+    try {
+      await this._hass.callService("cover", "set_cover_position", { entity_id: id, position: cover.inverted ? 100 - value : value });
+    } catch (e) {
+      console.error(e);
+      this._updateLiveCells();
+    }
   }
 
   /* ---------- Slide-out for cover editing ---------- */
   _renderSlideOut() {
     const open = this._slideOpen && this._selectedCover;
-    const cover = open ? (this._config.covers || {})[this._selectedCover] : null;
+    const saved = open ? (this._config.covers || {})[this._selectedCover] : null;
+    const cover = saved ? { ...saved, ...this._coverDraft } : null;
 
     let html = `<div class="slide-overlay${open ? " open" : ""}" data-action="close-slide" aria-hidden="true"></div>`;
     html += `<div class="slide-panel${open ? " open" : ""}"${cover ? ` role="dialog" aria-modal="true" aria-label="${this._esc(cover.name)}" data-cover="${this._esc(cover.entity_id)}"` : ' aria-hidden="true"'}>`;
@@ -3392,9 +4070,11 @@ class ShutterMaticPanel extends HTMLElement {
       }
 
       html += `<div class="slide-delete-wrap">
-        <button class="btn btn-danger" data-action="cover-delete" data-id="${this._esc(cover.entity_id)}">${this._t("cover_remove")}</button>
+        <button class="btn ${this._coverRemovePending ? "btn-secondary" : "btn-danger"}" data-action="cover-delete">${this._t(this._coverRemovePending ? "cover_keep" : "cover_remove")}</button>
+        ${this._coverRemovePending ? `<p class="slide-remove-note">${this._t("cover_remove_pending")}</p>` : ""}
       </div>`;
       html += '</div>'; // slide-body
+      html += this._renderSlideFooter();
     }
 
     html += '</div>'; // slide-panel
@@ -3610,13 +4290,51 @@ class ShutterMaticPanel extends HTMLElement {
   /* ============================================================
    * TAB: Rules
    * ============================================================ */
+  // When the conditions of a rule next start to match
+  _ruleNextHtml(rule) {
+    const info = (this._config.live_rules || {})[rule.id];
+    if (!rule.enabled || !info) return "";
+    if (info.scenario_off) return this._esc(this._t("rule_next_scenario_off"));
+    const waiting = info.waiting || [];
+    const conditions = waiting.map(c => this._conditionSummary(c)).join(", ");
+    const when = info.next_at ? this._formatMoment(info.next_at) : "";
+    const parts = [];
+    if (info.active) parts.push(`<span class="rule-next-active">${this._t("rule_next_active")}</span>`);
+    let next = "";
+    if (rule.condition_operator === "or") {
+      next = [when, !info.active && conditions ? `${this._t("cover_waiting_when")} ${this._esc(conditions)}` : ""].filter(Boolean).join(` ${this._t("rule_next_or")} `);
+    } else if (conditions) {
+      next = `${this._esc(when)} ${this._t(when ? "rule_next_if" : "cover_waiting_when")} ${this._esc(conditions)}`.trim();
+    } else {
+      next = this._esc(when);
+    }
+    if (next) parts.push(`${this._t("rule_next_event")}: <strong>${next}</strong>`);
+    else if (!info.active) parts.push(`${this._t("rule_next_event")}: \u2013`);
+    if (info.calendar_missing) parts.push(`<em>${this._t("forecast_calendar_missing")}</em>`);
+    return parts.join(" \u00B7 ");
+  }
+
+  _updateRuleNext() {
+    const root = this.shadowRoot;
+    if (!root) return;
+    for (const rule of Object.values(this._config.rules || {})) {
+      const el = root.querySelector(`[data-rule-next="${rule.id}"]`);
+      if (el) el.innerHTML = this._ruleNextHtml(rule);
+    }
+  }
+
+  _isLiveTab() {
+    return this._activeTab === "covers" || this._activeTab === "rules";
+  }
+
   _renderRules() {
     const rules = this._config.rules || {};
     const sorted = Object.values(rules).sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0));
+    if (this._ruleDraft && this._ruleDraft.id !== this._expandedRule) this._ruleDraft = null;
 
     let html = `<div class="rule-reorder-hint">${this._t("rule_reorder_hint")}</div>`;
 
-    if (sorted.length === 0 && !this._addingRule) {
+    if (sorted.length === 0 && this._expandedRule !== NEW_RULE_ID) {
       html += `<div class="empty-state">${this._t("none")}</div>`;
     }
 
@@ -3631,6 +4349,7 @@ class ShutterMaticPanel extends HTMLElement {
       const isActive = matchedCovers.length > 0;
 
       const activeClass = isActive ? " rule-active" : "";
+      html += `<div class="rule-block${isExpanded ? " expanded" : ""}">`;
       html += `<div class="rule-row${activeClass}${dragging}${dragOver}" draggable="true" data-rule-id="${this._esc(r.id)}" data-action="rule-drag">`;
       html += `<span class="drag-handle" title="${this._esc(this._t("rule_drag_handle"))}">&#9783;</span>`;
       html += `<div class="rule-info" data-action="rule-expand" data-id="${this._esc(r.id)}">`;
@@ -3649,11 +4368,13 @@ class ShutterMaticPanel extends HTMLElement {
         html += `<span>${ownCount} ${this._t("rule_cover_positions_count")}</span>`;
       }
       html += '</div>';
+      html += `<div class="rule-next" data-rule-next="${this._esc(r.id)}">${this._ruleNextHtml(r)}</div>`;
       // Condition chips
       if (r.conditions && r.conditions.length > 0) {
         html += '<div class="chip-group mt-6">';
         for (const c of r.conditions) {
-          html += `<span class="chip">${this._t("cond_" + c.type)}</span>`;
+          const lasts = this._isSunAfter(c) && this._num(c.params?.duration, 0) > 0 ? ` \u00B7 ${this._num(c.params.duration)} min` : "";
+          html += `<span class="chip">${this._t("cond_" + c.type)}${lasts}</span>`;
         }
         html += '</div>';
       }
@@ -3672,14 +4393,20 @@ class ShutterMaticPanel extends HTMLElement {
       // Expanded editor
       html += `<div class="rule-editor${isExpanded ? " expanded" : ""}">`;
       if (isExpanded) {
-        html += this._renderRuleEditor(r);
+        html += this._renderRuleEditor(this._editableRule(r.id));
       }
-      html += '</div>';
+      html += '</div></div>';
     }
 
-    // Add rule button/form
-    if (this._addingRule) {
-      html += this._renderRuleAddForm();
+    // Add rule button, or the editor of the rule being written
+    if (this._expandedRule === NEW_RULE_ID && this._ruleDraft) {
+      html += `<div class="rule-block expanded mt-16">
+        <div class="rule-row">
+          <div class="rule-info"><div class="rule-name">${this._t("rule_new")}</div></div>
+          <button class="btn btn-secondary btn-sm" data-action="rule-add-cancel">${this._t("cancel")}</button>
+        </div>
+        <div class="rule-editor expanded">${this._renderRuleEditor(this._ruleDraft)}</div>
+      </div>`;
     } else {
       html += `<button class="btn btn-primary mt-16" data-action="rule-add-start">+ ${this._t("rule_add")}</button>`;
     }
@@ -3696,7 +4423,7 @@ class ShutterMaticPanel extends HTMLElement {
     // Name
     html += `<div class="form-group">
       <label>${this._t("name")}</label>
-      <input type="text" value="${this._esc(rule.name)}" data-action="rule-field" data-id="${this._esc(rule.id)}" data-field="name">
+      <input type="text" value="${this._esc(rule.name)}" placeholder="${this._t("name")}" data-action="rule-field" data-id="${this._esc(rule.id)}" data-field="name">
     </div>`;
 
     // Target position + tilt
@@ -3711,15 +4438,6 @@ class ShutterMaticPanel extends HTMLElement {
       <input type="number" min="0" max="100" value="${this._num(rule.target_tilt_position, "")}" placeholder="${this._t("none")}" data-action="rule-field" data-id="${this._esc(rule.id)}" data-field="target_tilt_position">
     </div>`;
     html += '</div>';
-
-    html += `<div class="form-group">
-      <label>${this._t("rule_operator")}</label>
-      <select data-action="rule-field" data-id="${this._esc(rule.id)}" data-field="condition_operator">
-        <option value="and"${rule.condition_operator==="and"?" selected":""}>${this._t("rule_operator_and")}</option>
-        <option value="or"${rule.condition_operator==="or"?" selected":""}>${this._t("rule_operator_or")}</option>
-      </select>
-      ${this._hint("rule_operator_hint")}
-    </div>`;
 
     // Facades multi-select
     html += `<div class="form-group">
@@ -3745,7 +4463,15 @@ class ShutterMaticPanel extends HTMLElement {
     html += this._renderRuleCoverPositions(rule);
 
     // Conditions
-    html += `<div class="rule-conditions-label">${this._t("rule_conditions")}</div>`;
+    html += `<div class="rule-conditions-head">
+      <div class="rule-conditions-label">${this._t("rule_conditions")}</div>
+      <div class="op-switch" role="group" aria-label="${this._t("rule_operator")}">`;
+    const current = rule.condition_operator === "or" ? "or" : "and";
+    for (const op of ["and", "or"]) {
+      html += `<button type="button" class="op-btn${op === current ? " selected" : ""}" data-action="rule-operator" data-rule="${this._esc(rule.id)}" data-op="${op}" aria-pressed="${op === current}" title="${this._t("rule_operator_" + op)}">${this._t("rule_operator_" + op + "_short")}</button>`;
+    }
+    html += `</div></div>`;
+    html += this._hint("rule_operator_hint");
 
     if (rule.conditions && rule.conditions.length > 0) {
       for (const [i] of rule.conditions.entries()) {
@@ -3821,7 +4547,8 @@ class ShutterMaticPanel extends HTMLElement {
           }
           html += '</div>';
         } else if (p.type === "number") {
-          html += `<input type="number" value="${this._num(val)}"${p.step ? ' step="' + p.step + '"' : ""} data-action="cond-param" data-rule="${this._esc(rule.id)}" data-idx="${idx}" data-key="${p.key}">`;
+          const optional = p.optional ? ` min="1" placeholder="${this._t("param_unlimited")}"` : "";
+          html += `<input type="number" value="${this._num(val)}"${p.step ? ' step="' + p.step + '"' : ""}${optional} data-action="cond-param" data-rule="${this._esc(rule.id)}" data-idx="${idx}" data-key="${p.key}">`;
         } else if (p.type === "entity") {
           html += this._renderCondEntitySelect(rule, idx, p.key, val);
         } else {
@@ -3831,9 +4558,27 @@ class ShutterMaticPanel extends HTMLElement {
       }
       html += '</div>';
     }
+    if (this._isSunAfter(cond)) {
+      html += `<div class="cond-window" data-cond-window="${idx}">${this._esc(this._sunWindowText(cond))}</div>`;
+    }
 
     html += '</div>';
     return html;
+  }
+
+  _isSunAfter(cond) {
+    return cond.type === "time_after_sunrise" || cond.type === "time_after_sunset";
+  }
+
+  // "Next: 16:41 - 16:46", from the next sunrise or sunset Home Assistant reports
+  _sunWindowText(cond) {
+    const attrs = this._hass?.states?.["sun.sun"]?.attributes || {};
+    const event = Date.parse(cond.type === "time_after_sunrise" ? attrs.next_rising : attrs.next_setting);
+    if (!Number.isFinite(event)) return "";
+    const start = event / 1000 + this._num(cond.params?.offset, 0) * 60;
+    const duration = this._num(cond.params?.duration, 0);
+    if (duration <= 0) return this._t("cond_window_from").replace("{start}", this._formatMoment(start));
+    return this._t("cond_window").replace("{start}", this._formatMoment(start)).replace("{end}", this._formatMoment(start + duration * 60));
   }
 
   // Covers a rule applies to; without any assignment it applies to all of them
@@ -3876,30 +4621,6 @@ class ShutterMaticPanel extends HTMLElement {
       const cover = (this._config.covers || {})[row.dataset.coverPosRow];
       row.hidden = !cover || !this._ruleCoverApplies(cover, facadeIds, coverIds);
     });
-  }
-
-  _renderRuleAddForm() {
-    let html = `<div class="inline-form mt-16">
-      <div class="form-group">
-        <label>${this._t("name")}</label>
-        <input type="text" value="" data-rule-new-field="name" placeholder="${this._t("name")}">
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label>${this._t("rule_target_pos")}</label>
-          <input type="number" min="0" max="100" value="0" data-rule-new-field="target_position">
-        </div>
-        <div class="form-group">
-          <label>${this._t("rule_target_tilt")}</label>
-          <input type="number" min="0" max="100" value="" placeholder="${this._t("none")}" data-rule-new-field="target_tilt_position">
-        </div>
-      </div>
-      <div class="form-actions">
-        <button class="btn btn-secondary" data-action="rule-add-cancel">${this._t("cancel")}</button>
-        <button class="btn btn-primary" data-action="rule-add-save">${this._t("add")}</button>
-      </div>
-    </div>`;
-    return html;
   }
 
   /* ============================================================
@@ -3951,12 +4672,14 @@ class ShutterMaticPanel extends HTMLElement {
       </div>`;
 
     // Rules list with enabled/disabled toggles
+    const draft = this._scenarioDrafts[sc.id];
+    const disabledRules = draft || sc.rules_disabled || [];
     html += '<div class="sc-rules">';
     if (ruleEntries.length === 0) {
       html += `<div class="scenario-no-rules">${this._t("scenario_no_rules")}</div>`;
     } else {
       for (const r of ruleEntries) {
-        const disabled = (sc.rules_disabled || []).includes(r.id);
+        const disabled = disabledRules.includes(r.id);
         html += `<div class="sc-rule-row">
           <span${disabled ? ' class="sc-rule-disabled"' : ""}>${this._esc(r.name)}</span>
           <label class="toggle">
@@ -3966,7 +4689,13 @@ class ShutterMaticPanel extends HTMLElement {
         </div>`;
       }
     }
-    html += '</div></div>';
+    html += '</div>';
+    html += `<div class="sc-footer"${draft ? "" : " hidden"}>
+      <span class="sc-footer-text" role="status">${this._t("scenario_unsaved")}</span>
+      <button class="btn btn-secondary btn-sm" data-action="scenario-rules-cancel" data-id="${this._esc(sc.id)}">${this._t("cancel")}</button>
+      <button class="btn btn-primary btn-sm" data-action="scenario-rules-save" data-id="${this._esc(sc.id)}">${this._t("save")}</button>
+    </div>`;
+    html += '</div>';
     return html;
   }
 
@@ -4238,6 +4967,7 @@ class ShutterMaticPanel extends HTMLElement {
 
     const sections = [
       { id: "house", labelKey: "settings_section_house", icon: this._lucideIcon("house", 16) },
+      { id: "facades", labelKey: "settings_section_facades", icon: this._lucideIcon("facades", 16) },
       { id: "sensors", labelKey: "settings_section_sensors", icon: this._lucideIcon("gauge", 16) },
       { id: "comfort", labelKey: "settings_section_comfort", icon: this._lucideIcon("thermometer", 16) },
       { id: "wind", labelKey: "settings_section_wind", icon: this._lucideIcon("wind", 16) },
@@ -4287,6 +5017,9 @@ class ShutterMaticPanel extends HTMLElement {
       </div>
     </div>`;
     }
+
+    // Facades section, with its own add, edit and save buttons
+    if (active === "facades") html += this._renderFacades();
 
     // Sensors section (outdoor/indoor/weather/workday)
     if (active === "sensors") {
@@ -4478,8 +5211,8 @@ class ShutterMaticPanel extends HTMLElement {
     </div>`;
     }
 
-    // Save bar - for all sections except backup
-    if (active !== "backup") {
+    // Save bar - for all sections that store settings
+    if (active !== "backup" && active !== "facades") {
       html += `<div class="settings-save-bar">
       <button class="btn btn-primary" data-action="settings-save">${this._t("save")}</button>
     </div>`;
@@ -4569,119 +5302,31 @@ class ShutterMaticPanel extends HTMLElement {
   _updateLiveCells() {
     const root = this.shadowRoot;
     if (!root || !this._config) return;
-    const covers = this._config.covers || {};
-    const liveCvrs = this._config.live_covers || {};
-    for (const eid of Object.keys(covers)) {
-      // Combined position cell: current + target with optional divergence marker, plus hysteresis badge
-      const haState = this._hass?.states ? this._hass.states[eid] : null;
-      const curPos = haState && haState.attributes ? haState.attributes.current_position : null;
-      const live = liveCvrs[eid] || {};
-      const tgtPos = live.target_position;
-      const hyst = live.hysteresis;
-      const posCell = root.querySelector('[data-live-position="' + eid + '"]');
-      if (posCell) {
-        let barHtml = this._posBarCombined(curPos, tgtPos);
-        if (hyst === "position" || hyst === "time") {
-          barHtml += ' <span class="status-badge status-paused hysteresis-badge" title="' + this._esc(this._t(hyst === "position" ? "cover_hysteresis_position" : "cover_hysteresis_time")) + '">' + (hyst === "position" ? "\u2195" : "\u23F2") + '</span>';
-        }
-        posCell.innerHTML = barHtml;
-      }
-      // Status + pause remaining + resume button
-      const c = covers[eid];
-      const sCell = root.querySelector('[data-live-status="' + eid + '"]');
-      if (sCell && c) {
-        const st = c.status || "auto";
-        const badge = sCell.querySelector(".status-badge");
-        if (badge) {
-          badge.className = "status-badge status-" + st;
-          badge.textContent = this._t("status_" + st) || st;
-        }
-        let pauseSpan = sCell.querySelector(".pause-remaining");
-        let resumeBtn = sCell.querySelector(".resume-x");
-        if (st === "paused") {
-          if (live.pause_next_event || live.pause_until) {
-            const txt = live.pause_next_event ? this._t("pause_next_event") : this._formatPauseRemaining(live.pause_until);
-            if (txt) {
-              if (!pauseSpan) {
-                pauseSpan = document.createElement("span");
-                pauseSpan.className = "pause-remaining";
-                sCell.appendChild(pauseSpan);
-              }
-              pauseSpan.textContent = txt;
-            } else if (pauseSpan) {
-              pauseSpan.remove();
-            }
-          }
-          if (!resumeBtn) {
-            resumeBtn = document.createElement("button");
-            resumeBtn.className = "btn-icon resume-x";
-            resumeBtn.dataset.action = "cover-resume";
-            resumeBtn.dataset.id = eid;
-            resumeBtn.title = this._t("cover_resume");
-            resumeBtn.textContent = "\u2715";
-            sCell.appendChild(resumeBtn);
-          }
-        } else {
-          if (pauseSpan) pauseSpan.remove();
-          if (resumeBtn) resumeBtn.remove();
-        }
-      }
-      // Cover name
-      const nCell = root.querySelector('[data-live-name="' + eid + '"]');
-      if (nCell && c) {
-        nCell.textContent = c.name;
-      }
-      // Facade name + sun icon
-      const fCell = root.querySelector('[data-live-facade="' + eid + '"]');
-      if (fCell && c) {
-        const facadeName = this._getFacadeName(c.facade_id);
-        const liveFacade = c.facade_id ? ((this._config.live_facades || {})[c.facade_id] || {}) : {};
-        fCell.textContent = "";
-        fCell.appendChild(document.createTextNode(facadeName));
-        if (liveFacade.sun_on_facade) {
-          const sun = document.createElement("span");
-          sun.className = "live-icon-sun";
-          sun.title = this._t("facade_sun_active");
-          // SVG from internal _sunIconSvg() - no user input
-          sun.innerHTML = this._sunIconSvg(12);
-          fCell.appendChild(document.createTextNode(" "));
-          fCell.appendChild(sun);
-        }
-      }
-      // Rule name -- preserve clickable rule-link markup via DOM API (avoids innerHTML)
-      const rCell = root.querySelector('[data-live-rule="' + eid + '"]');
-      if (rCell) {
-        rCell.textContent = "";
-        const ruleId = live.rule_id;
-        const ruleName = live.rule_name || this._t("cover_no_rule");
-        if (ruleId && this._config && this._config.rules && this._config.rules[ruleId]) {
-          const a = document.createElement("a");
-          a.className = "rule-link";
-          a.dataset.action = "goto-rule";
-          a.dataset.ruleId = ruleId;
-          a.title = this._t("cover_goto_rule");
-          a.textContent = ruleName;
-          rCell.appendChild(a);
-        } else {
-          rCell.textContent = ruleName;
-        }
-      }
-      // Temperature with comfort color
-      const tempCell = root.querySelector('[data-live-temp="' + eid + '"]');
-      if (tempCell) {
-        const c2 = covers[eid];
-        const ts = (c2 && c2.indoor_temp_sensor) || ((this._config.settings || {}).indoor_temp_sensor);
-        const tst = ts && this._hass?.states ? this._hass.states[ts] : null;
-        const tv = tst && tst.state !== "unavailable" && tst.state !== "unknown" ? parseFloat(tst.state) : null;
-        tempCell.textContent = tv != null ? tv.toFixed(1) + " \u00B0C" : "\u2013";
-        const cm2 = live.comfort_mode;
-        tempCell.style.color = cm2 === "cooling" ? "var(--ca-info)" : cm2 === "heating" ? "var(--ca-danger)" : "";
-        tempCell.style.fontWeight = (cm2 === "cooling" || cm2 === "heating") ? "600" : "";
-        tempCell.title = cm2 ? this._t("comfort_" + cm2) : "";
-      }
-      // Last change
-      const lcCell = root.querySelector('[data-live-lastchange="' + eid + '"]');
-      if (lcCell) lcCell.textContent = live.last_change ? this._formatTimeAgo(live.last_change) : "";
+    // Rewrite markup only when it changed, so links stay clickable
+    const setHtml = (el, html) => {
+      if (el && el._html !== html) { el.innerHTML = html; el._html = html; }
+    };
+    for (const [id, c] of Object.entries(this._config.covers || {})) {
+      const card = root.querySelector(`[data-card="${id}"]`);
+      if (!card) continue;
+      const view = this._coverView(c);
+      card.className = "cover-card edge-" + view.status;
+      card.querySelector("[data-live-name]").textContent = c.name;
+      card.querySelector('[data-action="cover-auto"]').checked = c.auto_enabled !== false;
+      const temp = card.querySelector("[data-live-temp]");
+      temp.textContent = view.temp;
+      temp.title = view.tempTitle;
+      temp.style.color = view.tempColor;
+      setHtml(card.querySelector("[data-live-status]"), view.statusHtml);
+      setHtml(card.querySelector("[data-live-facade]"), view.facadeHtml);
+      setHtml(card.querySelector("[data-live-rule]"), view.ruleHtml);
+      card.querySelector("[data-live-scene]").className = view.sceneClass;
+      const slider = card.querySelector("[data-cover-slider]");
+      slider.disabled = !view.canMove;
+      if (this._slidingCover === id) continue;
+      slider.value = view.position ?? 0;
+      card.querySelector(".cc-shutter").style.height = (100 - (view.position ?? 100)) + "%";
+      setHtml(card.querySelector("[data-live-position]"), view.positionHtml);
     }
   }
 
@@ -4718,7 +5363,7 @@ class ShutterMaticPanel extends HTMLElement {
   }
 
   async _refreshLiveCovers() {
-    if (!this._config || this._activeTab !== "covers") {
+    if (!this._config || !this._isLiveTab()) {
       this._stopLiveRefresh();
       return;
     }
@@ -4729,7 +5374,10 @@ class ShutterMaticPanel extends HTMLElement {
         if (result.live_facades) this._config.live_facades = result.live_facades;
         if (result.active_rules) this._config.active_rules = result.active_rules;
         if (result.covers) this._config.covers = result.covers;
-        this._updateLiveCells();
+        if (result.live_rules) this._config.live_rules = result.live_rules;
+        this._config.next_holiday = result.next_holiday;
+        if (this._activeTab === "rules") this._updateRuleNext();
+        else this._updateLiveCells();
       }
     } catch (e) { /* silent */ }
   }
@@ -4753,7 +5401,7 @@ class ShutterMaticPanel extends HTMLElement {
       this._stopCondPreview();
       return;
     }
-    const rule = (this._config.rules || {})[this._expandedRule];
+    const rule = this._editableRule(this._expandedRule);
     if (!rule || !rule.conditions || rule.conditions.length === 0) return;
     const conditions = rule.conditions.map(c => ({ type: c.type, params: c.params || {} }));
     let result;
@@ -4869,12 +5517,16 @@ class ShutterMaticPanel extends HTMLElement {
     root.addEventListener("click", (e) => this._handleClick(e));
     root.addEventListener("change", (e) => this._handleChange(e));
     root.addEventListener("input", (e) => this._handleInput(e));
+    root.addEventListener("focusout", (e) => {
+      if (e.target.matches?.("[data-cover-slider]")) this._slidingCover = null;
+    });
     root.addEventListener("dragstart", (e) => this._handleDragStart(e));
     root.addEventListener("dragend", (e) => this._handleDragEnd(e));
     root.addEventListener("dragover", (e) => this._handleDragOver(e));
     root.addEventListener("dragleave", (e) => this._handleDragLeave(e));
     root.addEventListener("drop", (e) => this._handleDrop(e));
     root.addEventListener("pointerdown", (e) => this._handleHouseDragStart(e));
+    root.addEventListener("pointerdown", (e) => this._handleCoverDragStart(e));
     root.addEventListener("pointerup", (e) => this._leaveFieldOnTap(e));
     // Enter/Space activate non-native interactive elements (rows, sort headers)
     root.addEventListener("keydown", (e) => {
@@ -4898,9 +5550,30 @@ class ShutterMaticPanel extends HTMLElement {
     }
     if (this._slideOpen) {
       e.stopPropagation();
-      this._slideOpen = false;
-      this._render();
+      this._closeSlide();
     }
+  }
+
+  _switchTab(tab) {
+    this._resetCoverDraft();
+    this._resetEditDrafts();
+    this._activeTab = tab;
+    this._selectedCover = null;
+    this._slideOpen = false;
+    this._expandedRule = null;
+    this._editingFacade = null;
+    this._addingCover = false;
+    this._addingFacade = false;
+    this._addingScenario = false;
+    this._editingScenario = null;
+    this._logEntries = null;
+    if (this._isLiveTab()) {
+      this._startLiveRefresh();
+    } else {
+      this._stopLiveRefresh();
+    }
+    this._stopCondPreview();
+    this._render();
   }
 
   /* ---------- Click delegation ---------- */
@@ -4908,24 +5581,7 @@ class ShutterMaticPanel extends HTMLElement {
     // Tab clicks
     const tabBtn = e.target.closest("[data-tab]");
     if (tabBtn) {
-      this._activeTab = tabBtn.dataset.tab;
-      this._selectedCover = null;
-      this._slideOpen = false;
-      this._expandedRule = null;
-      this._editingFacade = null;
-      this._addingCover = false;
-      this._addingFacade = false;
-      this._addingRule = false;
-      this._addingScenario = false;
-      this._editingScenario = null;
-      this._logEntries = null;
-      if (this._activeTab === "covers") {
-        this._startLiveRefresh();
-      } else {
-        this._stopLiveRefresh();
-      }
-      this._stopCondPreview();
-      this._render();
+      this._switchTab(tabBtn.dataset.tab);
       return;
     }
 
@@ -4943,21 +5599,24 @@ class ShutterMaticPanel extends HTMLElement {
       }
       case "retry": this._loadConfig(); break;
       case "cover-add-start": this._addingCover = true; this._render(); break;
-      case "cover-sort": {
-        const key = actionEl.dataset.sort;
-        if (this._coverSort.key === key) {
-          this._coverSort.dir = this._coverSort.dir === "asc" ? "desc" : "asc";
-        } else {
-          this._coverSort = { key, dir: "asc" };
-        }
-        this._render();
-        break;
-      }
+      case "cover-sort": this._onCoverSortClick(actionEl.dataset.sort); break;
       case "cover-add-cancel": this._addingCover = false; this._render(); break;
       case "cover-add": this._onCoverAdd(); break;
       case "cover-resume": this._onCoverResume(actionEl.dataset.id); break;
-      case "cover-delete": this._onCoverDelete(actionEl.dataset.id); break;
+      case "cover-delete":
+        this._coverRemovePending = !this._coverRemovePending;
+        this._coverSaveError = "";
+        this._render();
+        break;
+      case "cover-save": this._onCoverSave(); break;
+      case "cover-discard":
+        // A field still focused would write its value back while being replaced
+        this.shadowRoot.activeElement?.blur();
+        this._resetCoverDraft();
+        this._render();
+        break;
       case "select-cover":
+        this._resetCoverDraft();
         this._selectedCover = actionEl.dataset.id;
         this._slideOpen = true;
         this._expandedSections = { base: true, sensors: true, advanced: false, tilt: false };
@@ -4972,17 +5631,16 @@ class ShutterMaticPanel extends HTMLElement {
         this._activeTab = "rules";
         this._slideOpen = false;
         this._selectedCover = null;
+        this._resetCoverDraft();
+        this._resetEditDrafts();
         this._expandedRule = null;
-        this._stopLiveRefresh();
+        this._startLiveRefresh();
         this._render();
         this._highlightRule(ruleId);
         break;
       }
       case "close-slide":
-        if (e.target === actionEl || actionEl.classList.contains("btn-icon")) {
-          this._slideOpen = false;
-          this._render();
-        }
+        if (e.target === actionEl || actionEl.classList.contains("btn-icon")) this._closeSlide();
         break;
       case "toggle-section":
         this._expandedSections[actionEl.dataset.section] = !this._expandedSections[actionEl.dataset.section];
@@ -4990,6 +5648,8 @@ class ShutterMaticPanel extends HTMLElement {
         break;
       case "settings-section": {
         this._activeSettingsSection = actionEl.dataset.section;
+        this._editingFacade = null;
+        this._addingFacade = false;
         this._render();
         // Re-render resets the mobile pill strip to the start; center the active pill
         const nav = this.shadowRoot.querySelector(".settings-nav");
@@ -5025,12 +5685,20 @@ class ShutterMaticPanel extends HTMLElement {
       case "facade-edit": this._editingFacade = actionEl.dataset.id; this._render(); break;
       case "facade-edit-cancel": this._editingFacade = null; this._render(); break;
       case "day-toggle": this._onDayToggle(actionEl); break;
+      case "rule-operator":
+        // Stored with the Save button of the rule, like the other fields
+        actionEl.parentElement.querySelectorAll(".op-btn").forEach(b => {
+          b.classList.toggle("selected", b === actionEl);
+          b.setAttribute("aria-pressed", String(b === actionEl));
+        });
+        break;
       case "multiselect-toggle": this._onMultiselectToggle(actionEl); break;
       case "facade-cover-toggle": actionEl.classList.toggle("selected"); break;
       case "facade-add-save": this._onFacadeAddSave(actionEl); break;
       case "facade-edit-save": this._onFacadeEditSave(actionEl); break;
       case "facade-delete": this._onFacadeDelete(actionEl.dataset.id); break;
       case "rule-expand":
+        this._ruleDraft = null;
         this._expandedRule = this._expandedRule === actionEl.dataset.id ? null : actionEl.dataset.id;
         this._render();
         if (this._expandedRule) this._startCondPreview(); else this._stopCondPreview();
@@ -5044,15 +5712,19 @@ class ShutterMaticPanel extends HTMLElement {
         actionEl.classList.toggle("selected");
         this._refreshCoverPosRows(actionEl.dataset.rule);
         break;
-      case "rule-add-start": this._addingRule = true; this._render(); break;
-      case "rule-add-cancel": this._addingRule = false; this._render(); break;
-      case "rule-add-save": this._onRuleAddSave(actionEl); break;
+      case "rule-add-start": this._startNewRule(); break;
+      case "rule-add-cancel": this._cancelNewRule(); break;
       case "scenario-add-start": this._addingScenario = true; this._render(); break;
       case "scenario-add-cancel": this._addingScenario = false; this._render(); break;
       case "scenario-edit": this._editingScenario = actionEl.dataset.id; this._render(); break;
       case "scenario-edit-cancel": this._editingScenario = null; this._render(); break;
       case "scenario-activate": this._onScenarioActivate(actionEl.dataset.id); break;
       case "scenario-add-save": this._onScenarioAddSave(actionEl); break;
+      case "scenario-rules-save": this._onScenarioRulesSave(actionEl.dataset.id); break;
+      case "scenario-rules-cancel":
+        delete this._scenarioDrafts[actionEl.dataset.id];
+        this._render();
+        break;
       case "scenario-edit-save": this._onScenarioEditSave(actionEl); break;
       case "scenario-delete": this._onScenarioDelete(actionEl.dataset.id); break;
       case "scenario-icon-pick": this._onScenarioIconPick(actionEl); break;
@@ -5081,50 +5753,46 @@ class ShutterMaticPanel extends HTMLElement {
     }
   }
 
+  _coverNumber(text) {
+    const n = text === "" ? NaN : Number(text);
+    return Number.isFinite(n) ? n : null;
+  }
+
   /* ---------- Change delegation ---------- */
   _handleChange(e) {
     const el = e.target;
+
+    if (el.matches("[data-cover-slider]")) {
+      this._onCoverSliderChange(el);
+      return;
+    }
 
     // Master toggle
     if (el.matches('[data-action="master-toggle"]')) {
       this._onMasterToggle(el.checked);
       return;
     }
-    // Cover select (dropdown) changes
-    if (el.matches('[data-action="cover-select"]')) {
-      this._debouncedCoverSave(el.dataset.id, el.dataset.field, el.value || null);
+    // Automation switch of a card, applied at once
+    if (el.matches('[data-action="cover-auto"]')) {
+      this._onCoverAuto(el);
       return;
     }
 
-    // Cover toggle (checkbox) changes
+    // Cover settings only change the draft, Save writes them
     if (el.matches('[data-action="cover-toggle"]')) {
-      this._debouncedCoverSave(el.dataset.id, el.dataset.field, el.checked);
+      this._setCoverDraft(el.dataset.field, el.checked);
       return;
     }
-
-    // Cover input (select elements also fire change)
-    if (el.matches('[data-action="cover-input"]') && el.tagName === "SELECT") {
-      let value = el.value;
-      if (value === "") value = null;
-      this._debouncedCoverSave(el.dataset.id, el.dataset.field, value);
-      return;
-    }
-
-    // Cover number/text inputs save on commit (blur or Enter): a save per
-    // keystroke stored intermediate values ("2" while typing "24")
-    if (el.matches('[data-action="cover-input"]')) {
-      let value = el.value;
-      if (el.type === "number") {
-        const n = value === "" ? NaN : Number(value);
-        value = Number.isFinite(n) ? n : null;
-      }
+    if (el.matches('[data-action="cover-select"], [data-action="cover-input"]')) {
+      let value = el.value === "" ? null : el.value;
       // Position fields: clamp to 0-100, empty = null (global fallback)
       if (POSITION_FIELDS.has(el.dataset.field)) {
         value = this._parsePos(el.value, null);
         el.value = value === null ? "" : String(value);
+      } else if (el.type === "number") {
+        value = this._coverNumber(el.value);
       }
-      if (el.type === "text" && value === "") value = null;
-      this._saveCoverField(el.dataset.id, el.dataset.field, value);
+      this._setCoverDraft(el.dataset.field, value);
       return;
     }
 
@@ -5154,7 +5822,7 @@ class ShutterMaticPanel extends HTMLElement {
 
     // Scenario rule toggle
     if (el.matches('[data-action="scenario-rule-toggle"]')) {
-      this._onScenarioRuleToggle(el.dataset.scenario, el.dataset.rule, el.checked);
+      this._onScenarioRuleToggle(el);
       return;
     }
 
@@ -5178,6 +5846,17 @@ class ShutterMaticPanel extends HTMLElement {
   /* ---------- Input delegation ---------- */
   _handleInput(e) {
     const el = e.target;
+
+    // Enables Save while typing; position fields are clamped on change
+    if (el.matches('input[type="number"][data-action="cover-input"]')) {
+      this._setCoverDraft(el.dataset.field, this._coverNumber(el.value));
+      return;
+    }
+
+    if (el.matches("[data-cover-slider]")) {
+      this._onCoverSliderInput(el);
+      return;
+    }
 
     // Condition param input (live update local state)
     if (el.matches('[data-action="cond-param"]')) {
@@ -5333,6 +6012,16 @@ class ShutterMaticPanel extends HTMLElement {
   }
 
   /* ---------- Action handlers ---------- */
+  async _onCoverAuto(el) {
+    try {
+      const result = await this._ws("shutter_matic/cover/update", { entity_id: el.dataset.id, auto_enabled: el.checked });
+      this._updateConfigFromResult(result);
+    } catch (e) {
+      console.error(e);
+      el.checked = !el.checked;
+    }
+  }
+
   async _onCoverResume(entityId) {
     try {
       const result = await this._ws("shutter_matic/cover/resume", { entity_id: entityId });
@@ -5351,16 +6040,6 @@ class ShutterMaticPanel extends HTMLElement {
       this._updateConfigFromResult(result);
       this._showToast();
     } catch (e) { console.error(e); }
-  }
-
-  _onCoverDelete(entityId) {
-    this._showConfirm(this._t("confirm_delete"), async () => {
-      try {
-        const result = await this._ws("shutter_matic/cover/delete", { entity_id: entityId });
-        if (this._selectedCover === entityId) { this._selectedCover = null; this._slideOpen = false; }
-        this._updateConfigFromResult(result);
-      } catch (e) { console.error(e); }
-    });
   }
 
   async _onFacadeAddSave(btn) {
@@ -5383,7 +6062,7 @@ class ShutterMaticPanel extends HTMLElement {
     } catch (e) { console.error(e); }
   }
 
-  async _onFacadeEditSave(btn) {
+  _onFacadeEditSave(btn) {
     const facadeId = btn.dataset.id;
     const form = btn.closest(".inline-form");
     if (!form) return;
@@ -5395,13 +6074,9 @@ class ShutterMaticPanel extends HTMLElement {
     const minElev = (() => { const v = form.querySelector('[data-facade-field="min_elevation"]')?.value; return v !== "" && v != null ? parseFloat(v) : 0; })();
     const coverIds = [];
     form.querySelectorAll('[data-action="facade-cover-toggle"].selected').forEach(b => coverIds.push(b.dataset.cover));
-    try {
-      const result = await this._ws("shutter_matic/facade/update", {
-        facade_id: facadeId, name: name.trim(), direction, azimuth_start: azStart, azimuth_end: azEnd, min_elevation: minElev, cover_ids: coverIds
-      });
-      this._editingFacade = null;
-      this._updateConfigFromResult(result);
-    } catch (e) { console.error(e); }
+    this._confirmSave(this._t("facade_save_confirm").replace("{name}", name.trim()), "shutter_matic/facade/update", {
+      facade_id: facadeId, name: name.trim(), direction, azimuth_start: azStart, azimuth_end: azEnd, min_elevation: minElev, cover_ids: coverIds
+    }, () => { this._editingFacade = null; });
   }
 
   _onFacadeDelete(facadeId) {
@@ -5462,81 +6137,72 @@ class ShutterMaticPanel extends HTMLElement {
     });
   }
 
-  async _onRuleSave(ruleId) {
+  _onRuleSave(ruleId) {
     const data = this._collectRuleEditorData(this.shadowRoot, ruleId);
     if (!data) return;
-    try {
-      const result = await this._ws("shutter_matic/rule/update", data);
-      this._updateConfigFromResult(result);
-    } catch (e) { console.error(e); }
+    if (!data.name) {
+      alert(this._t("rule_name_required"));
+      return;
+    }
+    const isNew = ruleId === NEW_RULE_ID;
+    const lines = [];
+    if (isNew || (this._config.rules || {})[ruleId]?.enabled) lines.push(this._t("rule_save_applies"));
+    if (!data.conditions.length) lines.push(this._t("rule_warn_no_conditions"));
+    if (!data.facade_ids.length && !data.cover_ids.length) lines.push(this._t("rule_warn_all_covers"));
+    const { rule_id, ...fields } = data;
+    this._confirmSave(
+      this._t("rule_save_confirm").replace("{name}", data.name),
+      isNew ? "shutter_matic/rule/add" : "shutter_matic/rule/update",
+      isNew ? fields : data,
+      () => {
+        this._ruleDraft = null;
+        if (isNew) {
+          this._expandedRule = null;
+          this._stopCondPreview();
+        }
+      },
+      lines,
+    );
   }
 
-  async _onRuleAddCondition(ruleId, condType) {
+  // Adding and removing conditions changes the draft only
+  _onRuleAddCondition(ruleId, condType) {
     if (!condType) return;
-    const rule = (this._config.rules || {})[ruleId];
+    this._syncRuleDraft();
+    const rule = this._editableRule(ruleId);
     if (!rule) return;
     const paramDefs = CONDITION_PARAMS[condType] || [];
     const params = {};
-    for (const p of paramDefs) params[p.key] = p.default;
-    // Build next conditions locally; mutate _config only after successful WS call
-    const nextConditions = [...(rule.conditions || []), { type: condType, params: params }];
-    const data = this._collectRuleEditorData(this.shadowRoot, ruleId, nextConditions);
-    if (data) {
-      try {
-        const result = await this._ws("shutter_matic/rule/update", data);
-        this._updateConfigFromResult(result);
-        this._refreshCondPreview();
-      } catch (e) { console.error(e); }
-    } else {
-      this._render();
-    }
+    for (const p of paramDefs) if (!p.optional) params[p.key] = p.default;
+    rule.conditions = [...(rule.conditions || []), { type: condType, params: JSON.parse(JSON.stringify(params)) }];
+    this._render();
+    this._refreshCondPreview();
   }
 
-  async _onRuleDeleteCondition(ruleId, idx) {
-    const rule = (this._config.rules || {})[ruleId];
+  _onRuleDeleteCondition(ruleId, idx) {
+    this._syncRuleDraft();
+    const rule = this._editableRule(ruleId);
     if (!rule || !rule.conditions) return;
     const idxInt = parseInt(idx, 10);
     if (!Number.isFinite(idxInt)) return;
-    // Build next conditions locally; mutate _config only after successful WS call
-    const nextConditions = rule.conditions.filter((_, i) => i !== idxInt);
-    const data = this._collectRuleEditorData(this.shadowRoot, ruleId, nextConditions);
-    if (data) {
-      try {
-        const result = await this._ws("shutter_matic/rule/update", data);
-        this._updateConfigFromResult(result);
-        this._refreshCondPreview();
-      } catch (e) { console.error(e); }
-    } else {
-      this._render();
-    }
-  }
-
-  async _onRuleAddSave(btn) {
-    const form = btn.closest(".inline-form");
-    if (!form) return;
-    const name = form.querySelector('[data-rule-new-field="name"]')?.value || "";
-    if (!name.trim()) return;
-    const tp = this._parsePos(form.querySelector('[data-rule-new-field="target_position"]')?.value, 0);
-    const ttp = this._parsePos(form.querySelector('[data-rule-new-field="target_tilt_position"]')?.value, null);
-    try {
-      const data = { name: name.trim(), target_position: tp };
-      if (ttp !== null) data.target_tilt_position = ttp;
-      const result = await this._ws("shutter_matic/rule/add", data);
-      this._addingRule = false;
-      this._updateConfigFromResult(result);
-    } catch (e) { console.error(e); }
+    rule.conditions = rule.conditions.filter((_, i) => i !== idxInt);
+    this._render();
+    this._refreshCondPreview();
   }
 
   _updateConditionParam(el) {
     const ruleId = el.dataset.rule;
     const idx = parseInt(el.dataset.idx, 10);
     const key = el.dataset.key;
-    const rule = (this._config.rules || {})[ruleId];
+    const rule = this._editableRule(ruleId);
     if (rule && rule.conditions && rule.conditions[idx]) {
       if (!rule.conditions[idx].params) rule.conditions[idx].params = {};
       let val = el.value;
       if (el.type === "number") val = Number(val);
-      rule.conditions[idx].params[key] = val;
+      if (key === "duration" && !(val > 0)) delete rule.conditions[idx].params[key];
+      else rule.conditions[idx].params[key] = val;
+      const preview = this.shadowRoot.querySelector(`[data-cond-window="${idx}"]`);
+      if (preview && this._isSunAfter(rule.conditions[idx])) preview.textContent = this._sunWindowText(rule.conditions[idx]);
     }
   }
 
@@ -5545,7 +6211,7 @@ class ShutterMaticPanel extends HTMLElement {
     const idx = parseInt(el.dataset.idx, 10);
     const key = el.dataset.key;
     const day = el.dataset.day;
-    const rule = (this._config.rules || {})[ruleId];
+    const rule = this._editableRule(ruleId);
     if (rule && rule.conditions && rule.conditions[idx]) {
       if (!rule.conditions[idx].params) rule.conditions[idx].params = {};
       let days = rule.conditions[idx].params[key];
@@ -5565,7 +6231,7 @@ class ShutterMaticPanel extends HTMLElement {
     const idx = parseInt(el.dataset.idx, 10);
     const key = el.dataset.key;
     const val = el.dataset.val;
-    const rule = (this._config.rules || {})[ruleId];
+    const rule = this._editableRule(ruleId);
     if (rule && rule.conditions && rule.conditions[idx]) {
       if (!rule.conditions[idx].params) rule.conditions[idx].params = {};
       let arr = rule.conditions[idx].params[key];
@@ -5587,19 +6253,28 @@ class ShutterMaticPanel extends HTMLElement {
     } catch (e) { console.error(e); }
   }
 
-  async _onScenarioRuleToggle(scenarioId, ruleId, checked) {
+  // Updated in place: a redraw would wipe a form open on another scenario
+  _onScenarioRuleToggle(el) {
+    const { scenario: scenarioId, rule: ruleId } = el.dataset;
     const scenario = (this._config.scenarios || {})[scenarioId];
     if (!scenario) return;
-    let disabled = [...(scenario.rules_disabled || [])];
-    if (checked) {
-      disabled = disabled.filter(id => id !== ruleId);
-    } else {
-      if (!disabled.includes(ruleId)) disabled.push(ruleId);
-    }
-    try {
-      const result = await this._ws("shutter_matic/scenario/update", { scenario_id: scenarioId, rules_disabled: disabled });
-      this._updateConfigFromResult(result);
-    } catch (e) { console.error(e); }
+    const saved = scenario.rules_disabled || [];
+    const disabled = (this._scenarioDrafts[scenarioId] || saved).filter(id => id !== ruleId);
+    if (!el.checked) disabled.push(ruleId);
+    const dirty = disabled.length !== saved.length || disabled.some(id => !saved.includes(id));
+    if (dirty) this._scenarioDrafts[scenarioId] = disabled;
+    else delete this._scenarioDrafts[scenarioId];
+    el.closest(".sc-rule-row")?.querySelector("span")?.classList.toggle("sc-rule-disabled", !el.checked);
+    const footer = el.closest(".scenario-card")?.querySelector(".sc-footer");
+    if (footer) footer.hidden = !dirty;
+  }
+
+  _onScenarioRulesSave(scenarioId) {
+    const scenario = (this._config.scenarios || {})[scenarioId];
+    const disabled = this._scenarioDrafts[scenarioId];
+    if (!scenario || !disabled) return;
+    this._confirmSave(this._t("scenario_save_confirm").replace("{name}", scenario.name), "shutter_matic/scenario/update",
+      { scenario_id: scenarioId, rules_disabled: [...disabled] }, () => { delete this._scenarioDrafts[scenarioId]; });
   }
 
   _onScenarioIconPick(btn) {
@@ -5635,18 +6310,15 @@ class ShutterMaticPanel extends HTMLElement {
     } catch (e) { console.error(e); }
   }
 
-  async _onScenarioEditSave(btn) {
+  _onScenarioEditSave(btn) {
     const scenarioId = btn.dataset.id;
     const form = btn.closest(".inline-form");
     if (!form) return;
     const name = form.querySelector('[data-scenario-field="name"]')?.value || "";
     if (!name.trim()) return;
     const icon = this._readScenarioIcon(form, "mdi:home");
-    try {
-      const result = await this._ws("shutter_matic/scenario/update", { scenario_id: scenarioId, name: name.trim(), icon: icon });
-      this._editingScenario = null;
-      this._updateConfigFromResult(result);
-    } catch (e) { console.error(e); }
+    this._confirmSave(this._t("scenario_save_confirm").replace("{name}", name.trim()), "shutter_matic/scenario/update",
+      { scenario_id: scenarioId, name: name.trim(), icon: icon }, () => { this._editingScenario = null; });
   }
 
   _onScenarioDelete(scenarioId) {
@@ -5665,7 +6337,7 @@ class ShutterMaticPanel extends HTMLElement {
     } catch (e) { console.error(e); }
   }
 
-  async _onSettingsSave() {
+  _onSettingsSave() {
     const data = {};
     this.shadowRoot.querySelectorAll("[data-settings-field]").forEach(input => {
       const field = input.dataset.settingsField;
@@ -5689,10 +6361,7 @@ class ShutterMaticPanel extends HTMLElement {
       alert(this._t("settings_validation_min_max"));
       return;
     }
-    try {
-      const result = await this._ws("shutter_matic/settings/update", data);
-      this._updateConfigFromResult(result);
-    } catch (e) { console.error(e); }
+    this._confirmSave(this._t("settings_save_confirm"), "shutter_matic/settings/update", data);
   }
 
   async _onBackupExport() {
@@ -5739,20 +6408,20 @@ class ShutterMaticPanel extends HTMLElement {
     reader.readAsText(file);
   }
 
-  _collectRuleEditorData(root, ruleId, overrideConditions = null) {
-    const rule = (this._config.rules || {})[ruleId];
+  _collectRuleEditorData(root, ruleId) {
+    const rule = this._editableRule(ruleId);
     if (!rule) return null;
 
     // Collect from DOM
     const nameEl = root.querySelector(`[data-action="rule-field"][data-id="${ruleId}"][data-field="name"]`);
     const tpEl = root.querySelector(`[data-action="rule-field"][data-id="${ruleId}"][data-field="target_position"]`);
     const ttpEl = root.querySelector(`[data-action="rule-field"][data-id="${ruleId}"][data-field="target_tilt_position"]`);
-    const opEl = root.querySelector(`[data-action="rule-field"][data-id="${ruleId}"][data-field="condition_operator"]`);
+    const opEl = root.querySelector(`[data-action="rule-operator"][data-rule="${ruleId}"].selected`);
 
     const name = nameEl ? nameEl.value.trim() : rule.name;
     const tp = this._parsePos(tpEl?.value, rule.target_position);
     const ttp = this._parsePos(ttpEl?.value, null);
-    const op = opEl ? opEl.value : rule.condition_operator;
+    const op = opEl ? opEl.dataset.op : rule.condition_operator;
 
     // Collect selected facades
     const facadeIds = [];
@@ -5777,9 +6446,7 @@ class ShutterMaticPanel extends HTMLElement {
       if (Object.keys(entry).length) coverPositions[row.dataset.coverPosRow] = entry;
     });
 
-    // Conditions from override (pending add/delete) or local state
-    const source = overrideConditions ?? (rule.conditions || []);
-    const conditions = source.map(c => ({ type: c.type, params: c.params || {} }));
+    const conditions = (rule.conditions || []).map(c => ({ type: c.type, params: c.params || {} }));
 
     return {
       rule_id: ruleId,

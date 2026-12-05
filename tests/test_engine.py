@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import time
+from datetime import UTC, datetime, time, timedelta
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -2071,3 +2071,212 @@ class TestCoverPositions:
 
         assert (result.position, result.tilt_position) == expected
         assert result.rule_id == "r1"
+
+
+class TestForecast:
+    """forecast() tells the panel which rule comes next, and when."""
+
+    NOW = datetime(2026, 12, 7, 10, 0, tzinfo=UTC)  # a Monday
+
+    @staticmethod
+    def _rule(rule_id: str, priority: int, *conditions: Condition) -> Rule:
+        return Rule(
+            id=rule_id,
+            name=rule_id.title(),
+            priority=priority,
+            conditions=list(conditions),
+            cover_ids=["cover.living_room"],
+        )
+
+    @staticmethod
+    def _between(start: str, end: str) -> Condition:
+        return Condition(type=ConditionType.TIME_BETWEEN, params={"start_time": start, "end_time": end})
+
+    def _forecast(self, engine, cover, now=None):
+        with patch("custom_components.shutter_matic.engine.dt_util.now", return_value=now or self.NOW):
+            return engine.forecast(cover)
+
+    def test_next_rule_after_a_gap(self, engine, mock_storage, test_cover) -> None:
+        mock_storage.rules = {
+            "morning": self._rule("morning", 10, self._between("07:00", "12:00")),
+            "evening": self._rule("evening", 10, self._between("20:00", "23:00")),
+        }
+
+        result = self._forecast(engine, test_cover)
+
+        assert result["current_rule_id"] == "morning"
+        assert result["next_rule_id"] == "evening"
+        assert result["next_at"] == self.NOW.replace(hour=20).timestamp()
+
+    def test_only_rule_returns_the_next_day(self, engine, mock_storage, test_cover) -> None:
+        mock_storage.rules = {"morning": self._rule("morning", 10, self._between("07:00", "12:00"))}
+
+        result = self._forecast(engine, test_cover)
+
+        assert result["next_rule_id"] == "morning"
+        assert result["next_at"] == datetime(2026, 12, 8, 7, 0, tzinfo=UTC).timestamp()
+
+    def test_weekday_rule_days_ahead(self, engine, mock_storage, test_cover) -> None:
+        saturday = Condition(type=ConditionType.DAY_OF_WEEK, params={"days": ["sat"]})
+        mock_storage.rules = {"weekend": self._rule("weekend", 10, saturday)}
+
+        result = self._forecast(engine, test_cover)
+
+        assert result["current_rule_id"] is None
+        assert result["next_at"] == datetime(2026, 12, 12, 0, 0, tzinfo=UTC).timestamp()
+
+    def test_sunset_window_with_two_conditions(self, engine, test_cover) -> None:
+        """After sunset AND before sunset +5 makes a five minute rule."""
+        after = Condition(type=ConditionType.TIME_AFTER_SUNSET, params={"offset": 0})
+        before = Condition(type=ConditionType.TIME_BEFORE_SUNSET, params={"offset": 5})
+        rule = self._rule("dusk", 10, after, before)
+
+        def sunset(hass, at=None):
+            day = (at or self.NOW).date()
+            return datetime(day.year, day.month, day.day, 16, 0, tzinfo=UTC).timestamp()
+
+        met = []
+        with patch("custom_components.shutter_matic.engine.get_sunset_time", side_effect=sunset):
+            for minute in (-1, 1, 4, 6):
+                at = self.NOW.replace(hour=16) + timedelta(minutes=minute)
+                with patch("custom_components.shutter_matic.engine.dt_util.now", return_value=at):
+                    met.append(engine._evaluate_conditions(rule, test_cover))
+
+        assert met == [False, True, True, False]
+
+    @pytest.mark.parametrize(
+        ("offset", "duration", "minutes_after_sunset", "expected"),
+        [
+            (0, 5, [-1, 0, 4, 5], [False, True, True, False]),
+            (30, 10, [29, 30, 39, 40], [False, True, True, False]),
+            # Runs past midnight into the next day
+            (0, 600, [479, 481, 599, 600], [True, True, True, False]),
+            # No duration: lasts until midnight, as before
+            (0, "", [-1, 0, 479, 481], [False, True, True, False]),
+        ],
+    )
+    def test_sunset_duration(self, engine, test_cover, offset, duration, minutes_after_sunset, expected) -> None:
+        params = {"offset": offset, "duration": duration}
+        condition = Condition(type=ConditionType.TIME_AFTER_SUNSET, params=params)
+
+        def sunset(hass, at=None):
+            day = (at or current).date()
+            return datetime(day.year, day.month, day.day, 16, 0, tzinfo=UTC).timestamp()
+
+        met = []
+        with patch("custom_components.shutter_matic.engine.get_sunset_time", side_effect=sunset):
+            for minutes in minutes_after_sunset:
+                current = self.NOW.replace(hour=16) + timedelta(minutes=minutes)
+                with patch("custom_components.shutter_matic.engine.dt_util.now", return_value=current):
+                    met.append(engine._evaluate_condition(condition, test_cover))
+
+        assert met == expected
+
+    def test_forecast_after_a_sun_window(self, engine, mock_storage, test_cover) -> None:
+        window = Condition(type=ConditionType.TIME_AFTER_SUNSET, params={"offset": 0, "duration": 5})
+        rule = self._rule("dusk", 10, window)
+
+        def sunset(hass, at=None):
+            day = (at or self.NOW).date()
+            return datetime(day.year, day.month, day.day, 16, 0, tzinfo=UTC).timestamp()
+
+        now = self.NOW.replace(hour=16, minute=2)
+        with (
+            patch("custom_components.shutter_matic.engine.get_sunset_time", side_effect=sunset),
+            patch("custom_components.shutter_matic.engine.dt_util.now", return_value=now),
+        ):
+            result = engine.rule_forecast(rule, [test_cover])
+
+        assert result["active"] is True
+        assert result["next_at"] == datetime(2026, 12, 8, 16, 0, 1, tzinfo=UTC).timestamp()
+
+    @pytest.mark.parametrize("workday_condition_type", [ConditionType.WORKDAY, ConditionType.STATE_IS])
+    def test_workday_calendar_skips_holidays(self, engine, mock_storage, test_cover, workday_condition_type) -> None:
+        workday = Condition(type=workday_condition_type, params={"entity_id": "binary_sensor.workday", "state": "on"})
+        mock_storage.rules = {"work": self._rule("work", 10, workday, self._between("07:00", "09:00"))}
+        engine.hass.states.get = MagicMock(return_value=MagicMock(state="on"))
+        monday = self.NOW.date()
+        # Tuesday to Thursday are holidays, Friday is the next workday
+        engine.workday_calendar = {
+            "binary_sensor.workday": {monday + timedelta(days=i): i not in (1, 2, 3) for i in range(15)}
+        }
+
+        result = self._forecast(engine, test_cover)
+
+        assert result["next_rule_id"] == "work"
+        assert result["next_at"] == datetime(2026, 12, 11, 7, 0, tzinfo=UTC).timestamp()
+        assert result["calendar_missing"] is False
+
+    def test_workday_without_calendar_is_held_and_reported(self, engine, mock_storage, test_cover) -> None:
+        workday = Condition(type=ConditionType.WORKDAY, params={"entity_id": "binary_sensor.other"})
+        mock_storage.rules = {"work": self._rule("work", 10, workday, self._between("07:00", "09:00"))}
+        engine.hass.states.get = MagicMock(return_value=MagicMock(state="on"))
+
+        result = self._forecast(engine, test_cover)
+
+        assert result["next_at"] == datetime(2026, 12, 8, 7, 0, tzinfo=UTC).timestamp()
+        assert result["calendar_missing"] is True
+
+    def _rule_forecast(self, engine, rule, cover):
+        with patch("custom_components.shutter_matic.engine.dt_util.now", return_value=self.NOW):
+            return engine.rule_forecast(rule, [cover])
+
+    def test_rule_forecast_active_with_next_start(self, engine, test_cover) -> None:
+        rule = self._rule("morning", 10, self._between("07:00", "12:00"))
+
+        result = self._rule_forecast(engine, rule, test_cover)
+
+        assert result["active"] is True
+        assert result["next_at"] == datetime(2026, 12, 8, 7, 0, tzinfo=UTC).timestamp()
+        assert result["waiting"] == []
+
+    def test_rule_forecast_names_the_conditions_it_waits_for(self, engine, test_cover) -> None:
+        engine.hass.states.get = MagicMock(return_value=MagicMock(state="off"))
+        switch = Condition(type=ConditionType.STATE_IS, params={"entity_id": "switch.x", "state": "on"})
+        rule = self._rule("shade", 10, self._between("12:00", "16:00"), switch)
+
+        result = self._rule_forecast(engine, rule, test_cover)
+
+        assert result["active"] is False
+        assert result["next_at"] == self.NOW.replace(hour=12).timestamp()
+        assert [c["type"] for c in result["waiting"]] == ["state_is"]
+
+    def test_sunset_offset(self, engine, mock_storage, test_cover) -> None:
+        after_sunset = Condition(type=ConditionType.TIME_AFTER_SUNSET, params={"offset": 30})
+        mock_storage.rules = {"night": self._rule("night", 10, after_sunset)}
+
+        def sunset(hass, at=None):
+            day = (at or self.NOW).date()
+            return datetime(day.year, day.month, day.day, 16, 0, tzinfo=UTC).timestamp()
+
+        with patch("custom_components.shutter_matic.engine.get_sunset_time", sunset):
+            result = self._forecast(engine, test_cover)
+
+        assert result["next_rule_id"] == "night"
+        assert result["next_at"] == self.NOW.replace(hour=16, minute=30, second=1).timestamp()
+
+    def test_waiting_rule_lists_unmet_conditions(self, engine, mock_hass, mock_storage, test_cover) -> None:
+        hot = Condition(type=ConditionType.TEMPERATURE_ABOVE, params={"temperature": 28, "sensor": "sensor.out"})
+        mock_storage.rules = {
+            "heat": self._rule("heat", 20, hot, self._between("08:00", "18:00")),
+            "day": self._rule("day", 10, self._between("07:00", "20:00")),
+        }
+        mock_hass.states.get = MagicMock(return_value=MockState("20"))
+
+        result = self._forecast(engine, test_cover)
+
+        assert result["current_rule_id"] == "day"
+        assert result["waiting"]["rule_id"] == "heat"
+        assert [c["type"] for c in result["waiting"]["conditions"]] == ["temperature_above"]
+
+    def test_hysteresis_state_is_untouched(self, engine, mock_hass, mock_storage, test_cover) -> None:
+        hot = Condition(type=ConditionType.TEMPERATURE_ABOVE, params={"temperature": 18, "sensor": "sensor.out"})
+        comfort = Condition(type=ConditionType.TEMPERATURE_COMFORT, params={"mode": "cooling"})
+        mock_storage.rules = {"heat": self._rule("heat", 20, hot, comfort)}
+        mock_hass.states.get = MagicMock(return_value=MockState("30"))
+
+        self._forecast(engine, test_cover)
+
+        assert engine._threshold_states == {}
+        assert engine._last_comfort_mode == {}
+        assert engine._last_comfort_read == {}

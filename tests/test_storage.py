@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import asyncio
 from contextlib import asynccontextmanager
+import copy
 import json
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+import yaml
 
 from custom_components.shutter_matic.models import (
     CoverConfig,
@@ -17,6 +19,7 @@ from custom_components.shutter_matic.models import (
     Scenario,
 )
 from custom_components.shutter_matic.storage import (
+    _GLOBAL_KEYS,
     ActivityLogStorage,
     ShutterMaticStorage,
     SAVE_DEBOUNCE_DELAY,
@@ -1195,3 +1198,129 @@ class TestRemoveCoverDropsCoverPositions:
         await storage.async_remove_cover("cover.a")
 
         assert storage._data["rules"]["r1"]["cover_positions"] == {"cover.b": {"position": 2}}
+
+
+class TestCoverSortStorage:
+    """The sort choice of the panel is part of the stored configuration."""
+
+    def test_defaults_and_values(self, storage) -> None:
+        storage._data = {}
+        assert storage.cover_sort == {"key": "name", "dir": "asc"}
+        assert storage.cover_order == []
+
+        storage.cover_sort = {"key": "manual", "dir": "asc"}
+        storage.cover_order = ["cover.b", "cover.a"]
+
+        assert storage._data["cover_sort"]["key"] == "manual"
+        assert storage.cover_order == ["cover.b", "cover.a"]
+
+
+class TestBackupRoundTrip:
+    """Everything that can be configured survives export and import."""
+
+    @staticmethod
+    def _full_config() -> dict:
+        cover = CoverConfig(
+            entity_id="cover.a",
+            name="A",
+            facade_id="f1",
+            auto_enabled=False,
+            pause_duration=0,
+            lock_sensor="binary_sensor.lock",
+            lock_position=90,
+            vent_sensor="binary_sensor.vent",
+            vent_position=20,
+            inverted=True,
+            supports_tilt=True,
+            lock_tilt_position=11,
+            vent_tilt_position=12,
+            inverted_tilt=True,
+            indoor_temp_sensor="sensor.t",
+            comfort_temp_min=19.5,
+            comfort_temp_max=26.0,
+            preemptive_shading=False,
+            min_position_change=7,
+            min_time_between_changes=120,
+        )
+        facade = Facade(id="f1", name="SSE", azimuth_start=112.0, azimuth_end=202.0, min_elevation=3.0)
+        rule = Rule.from_dict(
+            {
+                "id": "r1",
+                "name": "Evening",
+                "enabled": False,
+                "priority": 3,
+                "condition_operator": "or",
+                "facade_ids": ["f1"],
+                "cover_ids": ["cover.a"],
+                "target_position": 40,
+                "target_tilt_position": 15,
+                "cover_positions": {"cover.a": {"position": 10, "tilt_position": 5}},
+                "conditions": [
+                    {"type": "time_after_sunset", "params": {"offset": -10, "duration": 5}},
+                    {"type": "day_of_week", "params": {"days": ["mon", "sun"]}},
+                ],
+            }
+        )
+        scenario = Scenario(id="s1", name="Holiday", icon="mdi:beach", rules_disabled=["r1"])
+        settings = {
+            "enabled": False,
+            "outdoor_temp_sensor": "sensor.out",
+            "indoor_temp_sensor": "sensor.in",
+            "weather_entity": "weather.home",
+            "comfort_temp_min": 20.0,
+            "comfort_temp_max": 24.0,
+            "comfort_hysteresis": 1.5,
+            "threshold_hysteresis": 0.7,
+            "pause_duration": 0,
+            "lock_position": 95,
+            "vent_position": 35,
+            "lock_tilt_position": 1,
+            "vent_tilt_position": 2,
+            "min_position_change": 9,
+            "min_time_between_changes": 600,
+            "house_rotation": -23.0,
+            "workday_sensor": "binary_sensor.workday",
+            "wind_sensor": "sensor.wind",
+            "wind_speed_threshold": 40.0,
+            "wind_speed_hysteresis": 5.0,
+            "solar_sensor": "sensor.solar",
+            "solar_threshold": 500.0,
+            "solar_hysteresis": 50.0,
+            "command_stagger": 0.5,
+            "logbook_enabled": False,
+            "update_check_enabled": False,
+            "cover_sort": {"key": "manual", "dir": "desc"},
+            "cover_order": ["cover.a"],
+        }
+        # A new setting has to be added here too
+        assert set(settings) == set(_GLOBAL_KEYS)
+        return {
+            **settings,
+            "facades": {"f1": facade.to_dict()},
+            "covers": {"cover.a": cover.to_dict()},
+            "rules": {"r1": rule.to_dict()},
+            "scenarios": {"s1": scenario.to_dict()},
+            "active_scenario": "s1",
+        }
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        ("dump", "load"),
+        [(json.dumps, json.loads), (yaml.dump, yaml.safe_load)],
+        ids=["panel-json", "service-yaml"],
+    )
+    async def test_export_then_import_into_empty_install(self, storage, dump, load) -> None:
+        original = self._full_config()
+        storage._data = copy.deepcopy(original)
+        backup = dump(storage.get_raw_data())
+
+        storage._data = {}
+        storage._invalidate_cache()
+        await storage.async_import_data(load(backup))
+
+        restored = storage.get_raw_data()
+        # Runtime state is deliberately not restored; a new cover starts in auto
+        assert restored["covers"]["cover.a"] == original["covers"]["cover.a"]
+        assert restored == original
+        assert storage.rules["r1"].to_dict() == original["rules"]["r1"]
+        assert storage.covers["cover.a"].auto_enabled is False

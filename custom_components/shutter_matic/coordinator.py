@@ -5,12 +5,13 @@ from __future__ import annotations
 import asyncio
 import logging
 import time as time_mod
-from datetime import timedelta
+from datetime import date, timedelta
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.logbook import async_log_entry
 from homeassistant.core import callback
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
@@ -29,7 +30,7 @@ from .const import (
     TILT_COMMAND_DELAY,
     TILT_FEATURE_FLAG,
 )
-from .engine import RuleEngine
+from .engine import FORECAST_DAYS, RuleEngine
 from .models import CoverConfig, CoverStatus
 from .storage import ActivityLogStorage, ShutterMaticStorage
 from .sun import SUN_ENTITY_ID, is_sun_on_facade
@@ -49,9 +50,16 @@ SETTLE_TIME = 30
 # Seconds after startup before applying positions (sensor stabilization)
 STARTUP_GRACE_PERIOD = 120
 
+# Seconds the workday calendar of the forecast stays cached
+WORKDAY_CALENDAR_TTL = 3600
+
 
 class ShutterMaticCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     """Coordinate data updates and rule evaluation."""
+
+    # Cache of the workday calendar used by the forecast
+    _calendar_key: tuple[date, frozenset[str]] | None = None
+    _calendar_time = 0.0
 
     def __init__(
         self,
@@ -986,7 +994,7 @@ class ShutterMaticCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         return result.rule_id if result is not None else None
 
     def _resume_on_rule_change(self) -> None:
-        """LOCAL PATCH: resume each "next event" pause whose winning rule changed."""
+        """LOCAL PATCH: resume each "next event" pause once another rule takes over."""
         if not self.storage.enabled:
             return
         # Sensors may be incomplete right after a restart
@@ -998,7 +1006,15 @@ class ShutterMaticCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             cover_raw = self.storage.get_cover_raw(entity_id)
             if cover_raw is None or "pause_rule" not in cover_raw:
                 continue
-            if self._winning_rule_id(cover) == cover_raw["pause_rule"]:
+            winner = self._winning_rule_id(cover)
+            if winner == cover_raw["pause_rule"]:
+                continue
+            if winner is None:
+                # The rule ended and none took over: the cover stays as it is
+                # and so does the pause. Forgetting the rule lets even the same
+                # one end the pause when it starts again.
+                cover_raw["pause_rule"] = None
+                self.storage.update_cover_status(entity_id, CoverStatus.PAUSED.value, cover_raw.get("pause_until"))
                 continue
             self._log(LOG_EVENT_STATUS, entity_id, "paused -> resumed (next event)")
             self.resume_cover(entity_id, notify=False)
@@ -1149,10 +1165,98 @@ class ShutterMaticCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """Get live runtime data for all covers."""
         if not self.data:
             return {}
-        return {
-            entity_id: self._live_cover_entry(entity_id, cover_data)
-            for entity_id, cover_data in self.data.get("covers", {}).items()
+        covers = self.storage.covers
+        result: dict[str, dict[str, Any]] = {}
+        for entity_id, cover_data in self.data.get("covers", {}).items():
+            entry = self._live_cover_entry(entity_id, cover_data)
+            if entity_id in covers:
+                entry["forecast"] = self._cover_forecast(covers[entity_id])
+            result[entity_id] = entry
+        return result
+
+    def get_live_rule_data(self) -> dict[str, dict[str, Any]]:
+        """Next start of every enabled rule, for the rules tab."""
+        scenario = self.storage.active_scenario
+        covers = list(self.storage.covers.values())
+        result: dict[str, dict[str, Any]] = {}
+        for rule_id, rule in self.storage.rules.items():
+            if not rule.enabled:
+                continue
+            if not self.engine._rule_active_in_scenario(rule, scenario):
+                result[rule_id] = {"scenario_off": True}
+                continue
+            matched = [cover for cover in covers if self.engine._rule_applies_to_cover(rule, cover)]
+            if not matched:
+                continue
+            try:
+                result[rule_id] = self.engine.rule_forecast(rule, matched)
+            except Exception:  # noqa: BLE001
+                _LOGGER.warning("[%s] Rule forecast failed", rule_id, exc_info=True)
+        return result
+
+    async def async_refresh_workday_calendar(self) -> None:
+        """Ask the Workday integration which of the coming days are workdays.
+
+        Its sensors only report today; the check_date action applies their own
+        country, holidays and excluded dates to any date. Cached for an hour.
+        Entities of other integrations get no calendar.
+        """
+        entities = {
+            entity_id
+            for rule in self.storage.rules.values()
+            for condition in rule.conditions
+            if (entity_id := self.engine.calendar_entity(condition))
         }
+        # The panel header announces holidays even without a workday rule
+        if self.storage.workday_sensor:
+            entities.add(self.storage.workday_sensor)
+        today = dt_util.now().date()
+        key = (today, frozenset(entities))
+        if self._calendar_key == key and time_mod.monotonic() - self._calendar_time < WORKDAY_CALENDAR_TTL:
+            return
+        registry = er.async_get(self.hass)
+        calendar: dict[str, dict[date, bool]] = {}
+        failed = False
+        for entity_id in entities:
+            entry = registry.async_get(entity_id)
+            if entry is None or entry.platform != "workday":
+                continue
+            try:
+                days: dict[date, bool] = {}
+                for offset in range(FORECAST_DAYS):
+                    day = today + timedelta(days=offset)
+                    response = await self.hass.services.async_call(
+                        "workday",
+                        "check_date",
+                        {"entity_id": entity_id, "check_date": day.isoformat()},
+                        blocking=True,
+                        return_response=True,
+                    )
+                    days[day] = bool(response[entity_id]["workday"])
+                calendar[entity_id] = days
+            except Exception:  # noqa: BLE001
+                failed = True
+                _LOGGER.warning("Could not read the workday calendar of %s", entity_id, exc_info=True)
+        self.engine.workday_calendar = calendar
+        self._calendar_key = key
+        # A failed read (e.g. Workday still starting) is retried after five minutes
+        self._calendar_time = time_mod.monotonic() - (WORKDAY_CALENDAR_TTL - 300 if failed else 0)
+
+    def get_next_holiday(self) -> str | None:
+        """Next day from Monday to Friday that is no workday, as far as the calendar reaches."""
+        days = self.engine.workday_calendar.get(self.storage.workday_sensor, {})
+        today = dt_util.now().date()
+        upcoming = (day for day, workday in days.items() if day > today and day.weekday() < 5 and not workday)
+        first = min(upcoming, default=None)
+        return first.isoformat() if first else None
+
+    def _cover_forecast(self, cover: CoverConfig) -> dict[str, Any] | None:
+        """Rule forecast for the panel; a failure must not break the panel."""
+        try:
+            return self.engine.forecast(cover)
+        except Exception:  # noqa: BLE001
+            _LOGGER.warning("[%s] Rule forecast failed", cover.entity_id, exc_info=True)
+            return None
 
     def get_live_cover(self, entity_id: str) -> dict[str, Any] | None:
         """Get live runtime data for one cover, None before the first refresh."""
@@ -1217,6 +1321,7 @@ class ShutterMaticCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         # Sync cover statuses from sensors before evaluation
         self._sync_cover_statuses()
         self._resume_on_rule_change()
+        await self.async_refresh_workday_calendar()
 
         result: dict[str, Any] = {
             "covers": {},

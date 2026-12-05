@@ -5,6 +5,28 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [1.2.0] - 2026-12-05
+
+### Changed
+
+- The covers tab is a mosaic of animated cards instead of a table: window with day or night sky and sun on the facade next to status, facade, position and room temperature, then position slider, current and next rule.
+- Facades moved from their own tab into Settings.
+- The open rule is framed; AND/OR is a two button switch next to its conditions.
+- Pause to next event ends only when a rule takes over, no longer when a rule ends without a successor.
+- Rules, scenarios, facades and settings are saved only after **Save** and a confirmation; leaving without saving discards the changes without asking. Adding and removing conditions and the rule switches of a scenario no longer save on their own.
+- **Add rule** opens the editor without creating anything: a new rule exists, and can move covers, only after **Save** and a confirmation. Before, it was created active and without conditions, so it applied to all covers at once. The confirmation warns about a rule without conditions or without facade and cover.
+- Cover settings are no longer saved on every change: they need the **Save** button and a confirmation that lists the changes. Removing a cover also goes through **Save** and a confirmation. Closing the settings discards unsaved changes.
+
+### Added
+
+- Optional duration for the conditions after sunrise and after sunset.
+- Next event on every rule in the rules tab, which now comes right after the covers tab.
+- Manual order of the cover cards by drag and drop; sort choice and order are remembered.
+- Switch on every card to turn the automation of that cover off and on.
+- Header field for the workday sensor: workday, weekend or holiday today, and the next holiday from Monday to Friday within two weeks.
+- Forecast of the next rule per cover, with the expected day and time or the conditions it is waiting for. It looks two weeks ahead and takes holidays from the Workday integration.
+
+
 ## [1.1.0] - 2026-12-04
 
 ### Added
