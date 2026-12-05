@@ -61,6 +61,7 @@ _GLOBAL_KEYS = (
     "command_stagger",
     "slider_step",
     "accent_color",
+    "background_shade",
     "logbook_enabled",
     "update_check_enabled",
     "cover_sort",
@@ -88,6 +89,7 @@ _NUMERIC_GLOBALS = (
     "solar_hysteresis",
     "command_stagger",
     "slider_step",
+    "background_shade",
 )
 
 
@@ -512,6 +514,17 @@ class ShutterMaticStorage:
     def accent_color(self, value: str | None) -> None:
         """Set the accent colour of the panel."""
         self._data["accent_color"] = value or None
+
+    @property
+    def background_shade(self) -> int:
+        """Get the grey background of the panel, 0 = background of the theme."""
+        value = self._data.get("background_shade", 0)
+        return value if value in range(5) else 0
+
+    @background_shade.setter
+    def background_shade(self, value: int) -> None:
+        """Set the grey background of the panel, from 0 to 4."""
+        self._data["background_shade"] = min(4, max(0, int(value)))
 
     @property
     def logbook_enabled(self) -> bool:

@@ -14,7 +14,7 @@
 
 Derivato da [CoverAutomatic](https://github.com/crandler/CoverAutomatic) di crandler, licenza MIT.
 
-This is a personal fork based on CoverAutomatic 1.63.14. It does not follow upstream updates. Current version: **1.3.0**.
+This is a personal fork based on CoverAutomatic 1.63.14. It does not follow upstream updates. Current version: **1.4.0**.
 
 > **Use at your own risk.** This is a private hobby project, provided "as is" without warranty or liability. Wrong cover positions can affect the security or climate of your home: test the behaviour on your own installation.
 
@@ -94,7 +94,7 @@ This is a personal fork based on CoverAutomatic 1.63.14. It does not follow upst
 - **Sort and arrange** - by name, facade, status or temperature, or by drag and drop; remembered on every device
 - **Safe editing** - changes are written only after **Save** and a confirmation
 - **Backup** - export and import the whole configuration
-- **Accent colour** - follow the Home Assistant theme or pick your own under **Settings** > **General**
+- **Accent colour and background** - follow the Home Assistant theme, or pick an accent and one of four grey backgrounds under **Settings** > **General**
 - **Desktop and mobile**, in English, German and French
 
 ### Automation
@@ -202,6 +202,14 @@ Click the name or the window of a card to open the settings of a cover. Nothing 
 ### Accent colour
 
 **Settings** > **General** > **Accent colour** replaces the primary colour of the theme inside this panel, after **Save**: sliders, switches, buttons, tabs, links and position bars. **Theme colour** goes back to the theme. Status colours (green, orange, red, blue for venting and cooling), the cover scenes and white text keep their colour.
+
+### Background
+
+**Settings** > **General** > **Background** offers four greys, from almost black to medium grey, for the page, cards and dialogs of this panel, with light text even over a light theme. **Theme** keeps the colours of Home Assistant.
+
+### Sidebar button
+
+When Home Assistant hides its sidebar (narrow screen, or **Always hide the sidebar** in your profile), the button with three lines at the top left of the panel opens it.
 
 ## Rules
 

@@ -277,6 +277,10 @@ const I18N = {
     settings_accent_color: "Accent colour",
     settings_accent_color_hint: "Colour of sliders, switches, buttons, tabs and links in this panel. Status colours stay as they are.",
     settings_accent_theme: "Theme colour",
+    settings_background: "Background",
+    settings_background_hint: "Grey background of this panel, with light text. Theme follows Home Assistant.",
+    settings_background_theme: "Theme",
+    settings_background_grey: "Grey",
     settings_slider_step: "Sliders resolution (%)",
     settings_slider_step_hint: "Step of the position sliders in the Covers tab, from 1 to 25. 0% and 100% can always be selected.",
     settings_section_house: "House",
@@ -628,6 +632,10 @@ const I18N = {
     settings_accent_color: "Akzentfarbe",
     settings_accent_color_hint: "Farbe der Regler, Schalter, Tasten, Tabs und Links in diesem Panel. Statusfarben bleiben unverändert.",
     settings_accent_theme: "Farbe des Designs",
+    settings_background: "Hintergrund",
+    settings_background_hint: "Grauer Hintergrund dieses Panels mit heller Schrift. Design folgt Home Assistant.",
+    settings_background_theme: "Design",
+    settings_background_grey: "Grau",
     settings_slider_step: "Schrittweite der Regler (%)",
     settings_slider_step_hint: "Schrittweite der Positionsregler im Tab Rollläden, von 1 bis 25. 0 % und 100 % sind immer wählbar.",
     settings_section_house: "Haus",
@@ -986,6 +994,10 @@ const I18N = {
     settings_accent_color: "Couleur d’accent",
     settings_accent_color_hint: "Couleur des curseurs, interrupteurs, boutons, onglets et liens de ce panneau. Les couleurs d’état ne changent pas.",
     settings_accent_theme: "Couleur du thème",
+    settings_background: "Arrière-plan",
+    settings_background_hint: "Fond gris de ce panneau, avec texte clair. Thème suit Home Assistant.",
+    settings_background_theme: "Thème",
+    settings_background_grey: "Gris",
     settings_slider_step: "Résolution des curseurs (%)",
     settings_slider_step_hint: "Pas des curseurs de position dans l’onglet Volets, de 1 à 25. 0 % et 100 % restent toujours possibles.",
     settings_section_house: "Maison",
@@ -1222,6 +1234,8 @@ const PANEL_STYLES = `
   @media (max-width: 870px) {
     .menu-btn { display: flex; align-items: center; justify-content: center; }
   }
+  /* Also on a wide screen when Home Assistant hides its sidebar */
+  :host([show-menu]) .menu-btn { display: flex; align-items: center; justify-content: center; }
   .panel-header {
     display: flex;
     align-items: center;
@@ -2224,6 +2238,25 @@ const PANEL_STYLES = `
   }
   .rule-row.dragging { opacity: 0.4; }
   .rule-info { flex: 1; min-width: 0; }
+  /* Grey backgrounds from Settings > General. All are dark, so text and lines
+     are set along with them, also over a light theme */
+  :host([data-shade]) {
+    background: var(--primary-background-color); min-height: 100vh; color-scheme: dark;
+    --primary-text-color: #e8e8e8; --secondary-text-color: #b3b3b3; --divider-color: rgba(255,255,255,0.14);
+  }
+  :host([data-shade="1"]) { --primary-background-color: #0f0f0f; --card-background-color: #1a1a1a; --ha-card-background: #1a1a1a; --secondary-background-color: #242424; }
+  .shade-1 { background: #0f0f0f; }
+  :host([data-shade="2"]) { --primary-background-color: #1c1c1c; --card-background-color: #272727; --ha-card-background: #272727; --secondary-background-color: #313131; }
+  .shade-2 { background: #1c1c1c; }
+  :host([data-shade="3"]) { --primary-background-color: #282828; --card-background-color: #333333; --ha-card-background: #333333; --secondary-background-color: #3d3d3d; }
+  .shade-3 { background: #282828; }
+  :host([data-shade="4"]) { --primary-background-color: #353535; --card-background-color: #404040; --ha-card-background: #404040; --secondary-background-color: #4a4a4a; }
+  .shade-4 { background: #353535; }
+  .shade-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .shade-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; border: 2px solid transparent; border-radius: 10px; background: transparent; color: var(--ca-secondary-text); font-family: inherit; font-size: 12px; cursor: pointer; }
+  .shade-btn.selected { border-color: var(--ca-primary); color: var(--primary-text-color, #212121); }
+  .shade-swatch { display: block; width: 52px; height: 34px; border-radius: 6px; border: 1px solid rgba(127,127,127,0.6); }
+  .shade-0 { background: linear-gradient(135deg, #fafafa 50%, #111 50%); }
   .accent-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   .accent-row input[type="color"] { width: 56px; height: 36px; padding: 2px; border: 1px solid var(--ca-border); border-radius: 8px; background: transparent; cursor: pointer; }
   .accent-value { font-size: 13px; color: var(--ca-secondary-text); }
@@ -2953,6 +2986,9 @@ const PANEL_STYLES = `
 /* ============================================================
  * Main panel component
  * ============================================================ */
+// Number of grey backgrounds the styles define
+const BACKGROUND_SHADES = 4;
+
 // A stored accent colour, as the colour picker writes it
 const ACCENT_COLOR = /^#[0-9a-f]{6}$/i;
 
@@ -3026,9 +3062,21 @@ class ShutterMaticPanel extends HTMLElement {
     this.attachShadow({ mode: "open" });
   }
 
+  set narrow(narrow) {
+    this._narrow = narrow;
+    this._syncMenuButton();
+  }
+
+  // Same rule as Home Assistant's own menu button
+  _syncMenuButton() {
+    const hidden = this._narrow || this._hass?.dockedSidebar === "always_hidden";
+    this.toggleAttribute("show-menu", !!hidden && !this._hass?.kioskMode);
+  }
+
   set hass(hass) {
     const prevLang = this._hass?.language;
     this._hass = hass;
+    this._syncMenuButton();
     if (!this._initialized) {
       this._initialize();
       return;
@@ -3408,6 +3456,9 @@ class ShutterMaticPanel extends HTMLElement {
   _render({ keepFocusedField = false } = {}) {
     const root = this.shadowRoot;
     this._applyAccent();
+    const shade = this._shade(this._config?.settings?.background_shade);
+    if (shade) this.setAttribute("data-shade", String(shade));
+    else this.removeAttribute("data-shade");
 
     // Full render when no shell exists, loading/error, or shell has no regions yet
     const shell = root.querySelector(".panel-container");
@@ -3467,6 +3518,39 @@ class ShutterMaticPanel extends HTMLElement {
     field.value = color;
     this.shadowRoot.querySelector('[data-action="accent-pick"]').value = color || this._themeColor();
     this.shadowRoot.querySelector(".accent-value").textContent = color;
+  }
+
+  // 0 = background of the theme, 1 to 4 = greys from darkest to lightest
+  _shade(value) {
+    const shade = Number(value);
+    return Number.isInteger(shade) && shade >= 1 && shade <= BACKGROUND_SHADES ? shade : 0;
+  }
+
+  _renderShadeField(stored, hint) {
+    const current = this._shade(stored);
+    let buttons = "";
+    for (let shade = 0; shade <= BACKGROUND_SHADES; shade++) {
+      const name = shade ? `${this._t("settings_background_grey")} ${shade}` : this._t("settings_background_theme");
+      buttons += `<button type="button" class="shade-btn${shade === current ? " selected" : ""}" data-action="shade-pick" data-shade="${shade}" aria-pressed="${shade === current}"><span class="shade-swatch shade-${shade}"></span>${name}</button>`;
+    }
+    return `<div class="form-group">
+          <label>${this._t("settings_background")}</label>
+          <div class="shade-row">${buttons}</div>
+          <input type="hidden" value="${current}" data-settings-field="background_shade">
+          ${hint(this._t("settings_background_hint"))}
+        </div>`;
+  }
+
+  // Only the form changes here; the panel takes the background over on Save
+  _setShadeDraft(value) {
+    const field = this.shadowRoot.querySelector('[data-settings-field="background_shade"]');
+    if (!field) return;
+    field.value = String(this._shade(value));
+    this.shadowRoot.querySelectorAll('[data-action="shade-pick"]').forEach(button => {
+      const selected = button.dataset.shade === field.value;
+      button.classList.toggle("selected", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    });
   }
 
   _updateRegion(shell, name, html) {
@@ -5210,6 +5294,7 @@ class ShutterMaticPanel extends HTMLElement {
           ${hint(this._t("settings_slider_step_hint"))}
         </div>
         ${this._renderAccentField(s.accent_color, hint)}
+        ${this._renderShadeField(s.background_shade, hint)}
       </div>
     </div>`;
     }
@@ -5813,12 +5898,10 @@ class ShutterMaticPanel extends HTMLElement {
     const action = actionEl.dataset.action;
 
     switch (action) {
-      case "toggle-menu": {
-        const ha = document.querySelector("home-assistant");
-        const drawer = ha?.shadowRoot?.querySelector("home-assistant-main")?.shadowRoot?.querySelector("ha-drawer");
-        if (drawer) { drawer.open = !drawer.open; } else { window.history.back(); }
+      case "toggle-menu":
+        // The event Home Assistant's main layout listens for
+        this.dispatchEvent(new CustomEvent("hass-toggle-menu", { bubbles: true, composed: true }));
         break;
-      }
       case "retry": this._loadConfig(); break;
       case "cover-add-start": this._addingCover = true; this._render(); break;
       case "cover-sort": this._onCoverSortClick(actionEl.dataset.sort); break;
@@ -5953,6 +6036,7 @@ class ShutterMaticPanel extends HTMLElement {
       case "scenario-icon-pick": this._onScenarioIconPick(actionEl); break;
       case "settings-save": this._onSettingsSave(); break;
       case "accent-theme": this._setAccentDraft(""); break;
+      case "shade-pick": this._setShadeDraft(actionEl.dataset.shade); break;
       case "backup-export": this._onBackupExport(); break;
       case "backup-import": { const fi = this.shadowRoot.querySelector('[data-action="backup-file"]'); if (fi) fi.click(); break; }
       case "backup-file": this._onBackupFileSelected(actionEl); break;
@@ -6641,6 +6725,8 @@ class ShutterMaticPanel extends HTMLElement {
         const entered = parseFloat(input.value);
         val = Number.isFinite(entered) ? Math.min(25, Math.max(1, Math.round(entered))) : this._num(this._config?.settings?.slider_step, 1);
         input.value = String(val);
+      } else if (field === "background_shade") {
+        val = this._shade(input.value);
       } else if (input.type === "number") {
         val = input.value === "" ? null : parseFloat(input.value);
       } else {

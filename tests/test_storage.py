@@ -1289,6 +1289,7 @@ class TestBackupRoundTrip:
             "command_stagger": 0.5,
             "slider_step": 10,
             "accent_color": "#8e24aa",
+            "background_shade": 3,
             "logbook_enabled": False,
             "update_check_enabled": False,
             "cover_sort": {"key": "manual", "dir": "desc"},
@@ -1358,3 +1359,22 @@ class TestAccentColor:
         storage.accent_color = ""
 
         assert storage.accent_color is None
+
+
+class TestBackgroundShade:
+    """The grey background of the panel is a stored setting."""
+
+    @pytest.mark.parametrize(("stored", "expected"), [(0, 0), (1, 1), (4, 4), (9, 0), (-1, 0), (None, 0), ("2", 0)])
+    def test_only_known_shades_are_returned(self, storage, stored, expected) -> None:
+        storage._data = {"background_shade": stored}
+
+        assert storage.background_shade == expected
+
+    @pytest.mark.parametrize(("value", "expected"), [(3, 3), (9, 4), (-2, 0)])
+    def test_set_value_is_kept_in_range(self, storage, value, expected) -> None:
+        storage._data = {}
+        assert storage.background_shade == 0
+
+        storage.background_shade = value
+
+        assert storage.background_shade == expected

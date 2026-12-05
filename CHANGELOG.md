@@ -5,6 +5,17 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [1.4.0] - 2026-12-05
+
+### Added
+
+- **Settings** > **General** with a grey background for the panel in four shades, with light text. **Theme** keeps the colours of Home Assistant.
+
+### Fixed
+
+- The menu button that opens the Home Assistant sidebar now also shows on wide screens, such as a tablet, when the sidebar is set to always hidden. It uses the same event as Home Assistant's own menu button.
+
+
 ## [1.3.0] - 2026-12-05
 
 ### Added
