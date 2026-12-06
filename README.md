@@ -14,7 +14,7 @@
 
 Derivato da [CoverAutomatic](https://github.com/crandler/CoverAutomatic) di crandler, licenza MIT.
 
-This is a personal fork based on CoverAutomatic 1.63.14. It does not follow upstream updates. Current version: **1.5.0**.
+This is a personal fork based on CoverAutomatic 1.63.14. It does not follow upstream updates. Current version: **1.5.1**.
 
 > **Use at your own risk.** This is a private hobby project, provided "as is" without warranty or liability. Wrong cover positions can affect the security or climate of your home: test the behaviour on your own installation.
 
