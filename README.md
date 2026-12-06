@@ -14,7 +14,7 @@
 
 Derivato da [CoverAutomatic](https://github.com/crandler/CoverAutomatic) di crandler, licenza MIT.
 
-This is a personal fork based on CoverAutomatic 1.63.14. It does not follow upstream updates. Current version: **1.4.0**.
+This is a personal fork based on CoverAutomatic 1.63.14. It does not follow upstream updates. Current version: **1.5.0**.
 
 > **Use at your own risk.** This is a private hobby project, provided "as is" without warranty or liability. Wrong cover positions can affect the security or climate of your home: test the behaviour on your own installation.
 
@@ -89,7 +89,7 @@ This is a personal fork based on CoverAutomatic 1.63.14. It does not follow upst
 - **Cover mosaic** - animated cards with position slider, status, room temperature, current and next rule
 - **Forecast** - the next rule of every cover with day and time, or the conditions it is waiting for, including holidays from the Workday integration
 - **Next event per rule** - in the rules tab
-- **Run a rule now** - move its covers by hand, whatever its conditions say
+- **Run a rule now** - move its covers by hand, whatever its conditions say, also from shortcut buttons in the covers tab
 - **Header** - sun position, outdoor temperature, weather, solar radiation, workday or holiday, active scenario
 - **Sort and arrange** - by name, facade, status or temperature, or by drag and drop; remembered on every device
 - **Safe editing** - changes are written only after **Save** and a confirmation
@@ -184,7 +184,7 @@ The **Covers** tab shows one card per cover (four per row on a wide screen):
 - A window with the shutter at its current position, a day or night sky, the sun while it is on the facade of the cover, the moon at night
 - With a **Weather entity** set under **Settings** > **Sensors**: a symbol for clouds, rain, snow (also for hail), fog or thunderstorm takes the place of the sun or moon; with partly cloudy weather they peek out behind the cloud
 - A switch that turns the automation of this cover off and on, applied at once. Off means no rule moves it; lock, vent and wind protection stay active
-- A slider to move the cover. This counts as manual operation and pauses its automation. Its step is set under **Settings** > **General** > **Sliders resolution** (1 to 25); 0% and 100% can always be selected
+- A slider to move the cover. This counts as manual operation and pauses its automation. Its step is set under **Settings** > **General** > **Sliders resolution** (1 to 25); 0% and 100% can always be selected. With **Settings** > **General** > **Move sliders by their knob only** the slider reacts to dragging its knob and ignores taps elsewhere
 - Status, with the remaining pause time or **to next event**
 - Room temperature
 - The rule in control and the next one, with the expected time. A rule of higher priority that is waiting for sun, temperature or another entity is listed with those conditions
@@ -193,7 +193,7 @@ The forecast looks up to two weeks ahead. It calculates times, sunrise, sunset, 
 
 Holidays are taken from the Home Assistant **Workday** integration: for every sensor of that integration used in a rule (workday or state condition), Shutter Matic asks it about the coming days with the `workday.check_date` action. For a workday condition based on any other entity (a template sensor, a group, a helper) the future is unknown; the card then says that holidays are not considered.
 
-The cards can be sorted by name, facade, status or temperature, or by hand: choose **Manual**, then drag a card by its dots (mouse or finger). Sort choice and manual order are stored in Home Assistant, so they are the same on every device.
+The cards can be sorted by name, facade, status or temperature in the **Sort by** menu, where the arrow next to it reverses the order, or by hand: choose **Manual**, then drag a card by its dots (mouse or finger). Sort choice and manual order are stored in Home Assistant, so they are the same on every device.
 
 ### Cover settings
 
@@ -224,6 +224,8 @@ The green play button below the switch of a rule moves its covers once, after a 
 - Conditions, priorities, scenarios, the switch of the rule and the **Automation** switch are not checked. The saved rule is used, not unsaved changes. A rule without facades and covers moves all covers.
 - Not moved, and listed afterwards: covers with an open window (lock sensor), covers with automation off or unavailable, and all covers during wind protection. A tilted window (vent sensor) keeps the cover at its vent position or higher.
 - A cover for which another rule, or no rule, is in control is then paused like after any manual operation, so the automation does not move it back at once (see below).
+
+With **Add shortcut in Covers** switched on next to the switch of a rule, the covers tab shows a play button with its name next to the **Sort by** menu. It works like the play button of the rule, confirmation included. The switch applies at once.
 
 ### Duration of sunrise and sunset conditions
 

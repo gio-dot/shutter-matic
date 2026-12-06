@@ -155,6 +155,8 @@ class Rule:
     target_tilt_position: int | None = None
     # Per-cover overrides: {entity_id: {"position": int, "tilt_position": int}}
     cover_positions: dict[str, dict[str, int]] = field(default_factory=dict)
+    # Offer a "run now" button for this rule in the covers tab of the panel
+    shortcut: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         """Convert to dictionary."""
@@ -170,6 +172,7 @@ class Rule:
             "target_position": self.target_position,
             "target_tilt_position": self.target_tilt_position,
             "cover_positions": self.cover_positions,
+            "shortcut": self.shortcut,
         }
 
     @classmethod
@@ -194,6 +197,7 @@ class Rule:
             target_position=data.get("target_position", 0),
             target_tilt_position=data.get("target_tilt_position"),
             cover_positions=_parse_cover_positions(data.get("cover_positions")),
+            shortcut=bool(data.get("shortcut", False)),
         )
 
 

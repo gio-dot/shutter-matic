@@ -1290,6 +1290,7 @@ class TestBackupRoundTrip:
             "slider_step": 10,
             "accent_color": "#8e24aa",
             "background_shade": 3,
+            "slider_drag_only": True,
             "logbook_enabled": False,
             "update_check_enabled": False,
             "cover_sort": {"key": "manual", "dir": "desc"},
@@ -1378,3 +1379,27 @@ class TestBackgroundShade:
         storage.background_shade = value
 
         assert storage.background_shade == expected
+
+
+class TestSliderDragOnly:
+    """The protection against accidental slider use is a stored setting."""
+
+    def test_off_by_default_and_stored(self, storage) -> None:
+        storage._data = {}
+        assert storage.slider_drag_only is False
+
+        storage.slider_drag_only = True
+
+        assert storage.slider_drag_only is True
+
+
+class TestRuleShortcut:
+    """A rule remembers whether it has a button in the covers tab."""
+
+    def test_round_trip(self) -> None:
+        from custom_components.shutter_matic.models import Rule
+
+        rule = Rule(id="night", name="Night", shortcut=True)
+
+        assert Rule.from_dict(rule.to_dict()).shortcut is True
+        assert Rule.from_dict({"id": "old", "name": "Old"}).shortcut is False

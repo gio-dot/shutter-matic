@@ -2254,3 +2254,49 @@ class TestAccentColorPattern:
         from custom_components.shutter_matic.const import ACCENT_COLOR_PATTERN
 
         assert bool(re.match(ACCENT_COLOR_PATTERN, value)) is valid
+
+
+class TestWsRuleShortcut:
+    """The shortcut switch of a rule is saved on its own and not copied."""
+
+    @pytest.mark.asyncio
+    async def test_update_keeps_and_sets_shortcut(self) -> None:
+        from custom_components.shutter_matic.api import ws_rule_update
+        from custom_components.shutter_matic.models import Rule
+
+        storage = _make_storage()
+        storage.rules = {"night": Rule(id="night", name="Night", shortcut=True)}
+        storage.async_add_rule = AsyncMock()
+        coordinator = _make_coordinator()
+        coordinator.async_request_refresh = AsyncMock()
+
+        with patch("custom_components.shutter_matic.api._build_config_response", return_value={}):
+            await ws_rule_update(
+                _make_hass(), _make_connection(), {"id": 1, "rule_id": "night", "name": "Late"}, storage, coordinator
+            )
+            await ws_rule_update(
+                _make_hass(), _make_connection(), {"id": 2, "rule_id": "night", "shortcut": False}, storage, coordinator
+            )
+
+        saved = [c.args[0] for c in storage.async_add_rule.call_args_list]
+        assert [r.shortcut for r in saved] == [True, False]
+
+    @pytest.mark.asyncio
+    async def test_duplicate_has_no_shortcut(self) -> None:
+        from custom_components.shutter_matic.api import ws_rule_duplicate
+        from custom_components.shutter_matic.models import Rule
+
+        storage = _make_storage()
+        storage.rules = {"night": Rule(id="night", name="Night", shortcut=True)}
+        storage.scenarios = {}
+        storage.async_add_rule = AsyncMock()
+        storage.async_save = AsyncMock()
+        coordinator = _make_coordinator()
+        coordinator.async_request_refresh = AsyncMock()
+
+        with patch("custom_components.shutter_matic.api._build_config_response", return_value={}):
+            await ws_rule_duplicate(
+                _make_hass(), _make_connection(), {"id": 1, "rule_id": "night"}, storage, coordinator
+            )
+
+        assert storage.async_add_rule.call_args.args[0].shortcut is False

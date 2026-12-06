@@ -77,6 +77,7 @@ _SETTINGS_FIELDS = (
     "slider_step",
     "accent_color",
     "background_shade",
+    "slider_drag_only",
     "solar_sensor",
     "solar_threshold",
     "solar_hysteresis",
@@ -160,6 +161,7 @@ def _build_config_response(
             "slider_step": storage.slider_step,
             "accent_color": storage.accent_color,
             "background_shade": storage.background_shade,
+            "slider_drag_only": storage.slider_drag_only,
             "solar_sensor": storage.solar_sensor,
             "solar_threshold": storage.solar_threshold,
             "solar_hysteresis": storage.solar_hysteresis,
@@ -514,6 +516,7 @@ async def ws_rule_add(
         target_position=msg.get("target_position", 0),
         target_tilt_position=msg.get("target_tilt_position"),
         cover_positions={k: v for k, v in msg.get("cover_positions", {}).items() if v},
+        shortcut=msg.get("shortcut", False),
     )
     await storage.async_add_rule(rule)
     coordinator.refresh_state_tracking()
@@ -561,6 +564,7 @@ async def ws_rule_update(
         target_position=msg.get("target_position", existing.target_position),
         target_tilt_position=msg.get("target_tilt_position", existing.target_tilt_position),
         cover_positions={k: v for k, v in msg.get("cover_positions", existing.cover_positions).items() if v},
+        shortcut=msg.get("shortcut", existing.shortcut),
     )
     await storage.async_add_rule(updated)
     coordinator.refresh_state_tracking()
@@ -610,6 +614,7 @@ async def ws_rule_duplicate(
         id=_unique_id(_sanitize_id(name), storage.rules),
         name=name,
         enabled=False,
+        shortcut=False,
     )
     duplicate = Rule.from_dict(data)
     await storage.async_add_rule(duplicate, save=False)
@@ -1024,6 +1029,7 @@ def async_setup_api(
                 vol.Optional("target_position"): vol.All(int, vol.Range(min=0, max=100)),
                 vol.Optional("target_tilt_position"): vol.Any(vol.All(int, vol.Range(min=0, max=100)), None),
                 vol.Optional("cover_positions"): _COVER_POSITIONS_SCHEMA,
+                vol.Optional("shortcut"): bool,
             },
         ),
         (
@@ -1041,6 +1047,7 @@ def async_setup_api(
                 vol.Optional("target_position"): vol.All(int, vol.Range(min=0, max=100)),
                 vol.Optional("target_tilt_position"): vol.Any(vol.All(int, vol.Range(min=0, max=100)), None),
                 vol.Optional("cover_positions"): _COVER_POSITIONS_SCHEMA,
+                vol.Optional("shortcut"): bool,
             },
         ),
         (
@@ -1137,6 +1144,7 @@ def async_setup_api(
                 vol.Optional("solar_hysteresis"): vol.All(vol.Coerce(float), vol.Range(min=0)),
                 vol.Optional("logbook_enabled"): bool,
                 vol.Optional("slider_step"): vol.All(vol.Coerce(int), vol.Range(min=1, max=25)),
+                vol.Optional("slider_drag_only"): bool,
                 vol.Optional("background_shade"): vol.All(vol.Coerce(int), vol.Range(min=0, max=4)),
                 vol.Optional("accent_color"): vol.Any(None, vol.All(str, vol.Match(ACCENT_COLOR_PATTERN))),
                 vol.Optional("update_check_enabled"): bool,

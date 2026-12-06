@@ -107,7 +107,6 @@ const I18N = {
     cover_auto_switch: "Automation of this cover",
     cover_auto_off: "Automation off: no rule moves this cover. Lock, vent and wind protection stay active.",
     cover_sort_manual: "Manual",
-    cover_sort_manual_hint: "Drag a card by its dots. The order is saved.",
     cover_drag: "Drag to move",
     cover_unsaved: "Unsaved changes: {n}",
     cover_no_changes: "No changes",
@@ -182,6 +181,10 @@ const I18N = {
     rule_add: "Add rule",
     rule_new: "New rule",
     rule_run: "Run now",
+    rule_shortcut: "Add shortcut in Covers",
+    cover_run_rules: "Run rule:",
+    settings_slider_drag_only: "Move sliders by their knob only",
+    settings_slider_drag_only_hint: "A tap or click elsewhere on a position slider does nothing, so a cover cannot be moved by accident.",
     rule_run_confirm: "Run the rule “{name}” now?",
     rule_run_ignores: "Conditions are not checked.",
     rule_run_targets: "Moves: {list}",
@@ -333,6 +336,7 @@ const I18N = {
     status_paused: "Paused",
     pause_next_event: "to next event",
     cover_sort: "Sort by",
+    cover_sort_reverse: "Reverse order",
     cover_current_rule: "Now",
     cover_next_rule: "Next",
     cover_waiting_rule: "Or",
@@ -468,7 +472,6 @@ const I18N = {
     cover_auto_switch: "Automatik dieses Behangs",
     cover_auto_off: "Automatik aus: keine Regel bewegt diesen Behang. Aussperr-, Lüftungs- und Windschutz bleiben aktiv.",
     cover_sort_manual: "Manuell",
-    cover_sort_manual_hint: "Karte an den Punkten ziehen. Die Reihenfolge wird gespeichert.",
     cover_drag: "Zum Verschieben ziehen",
     cover_unsaved: "Nicht gespeicherte Änderungen: {n}",
     cover_no_changes: "Keine Änderungen",
@@ -541,6 +544,10 @@ const I18N = {
     rule_add: "Regel hinzufügen",
     rule_new: "Neue Regel",
     rule_run: "Jetzt ausführen",
+    rule_shortcut: "Verknüpfung in Rollläden",
+    cover_run_rules: "Regel ausführen:",
+    settings_slider_drag_only: "Regler nur am Knopf verschieben",
+    settings_slider_drag_only_hint: "Ein Tippen oder Klicken an anderer Stelle des Positionsreglers bewirkt nichts, so fährt kein Rollladen aus Versehen.",
     rule_run_confirm: "Regel „{name}“ jetzt ausführen?",
     rule_run_ignores: "Bedingungen werden nicht geprüft.",
     rule_run_targets: "Fährt: {list}",
@@ -688,6 +695,7 @@ const I18N = {
     status_paused: "Pausiert",
     pause_next_event: "bis zum nächsten Ereignis",
     cover_sort: "Sortieren nach",
+    cover_sort_reverse: "Reihenfolge umkehren",
     cover_current_rule: "Jetzt",
     cover_next_rule: "Danach",
     cover_waiting_rule: "Oder",
@@ -824,7 +832,6 @@ const I18N = {
     cover_auto_switch: "Automatisation de ce volet",
     cover_auto_off: "Automatisation désactivée : aucune règle ne déplace ce volet. Les protections verrouillage, aération et vent restent actives.",
     cover_sort_manual: "Manuel",
-    cover_sort_manual_hint: "Faites glisser une carte par ses points. L'ordre est enregistré.",
     cover_drag: "Glisser pour déplacer",
     cover_unsaved: "Modifications non enregistrées : {n}",
     cover_no_changes: "Aucune modification",
@@ -899,6 +906,10 @@ const I18N = {
     rule_add: "Ajouter une règle",
     rule_new: "Nouvelle règle",
     rule_run: "Exécuter maintenant",
+    rule_shortcut: "Raccourci dans Volets",
+    cover_run_rules: "Exécuter une règle :",
+    settings_slider_drag_only: "Déplacer les curseurs par leur bouton uniquement",
+    settings_slider_drag_only_hint: "Un appui ou un clic ailleurs sur un curseur de position est sans effet : aucun volet ne bouge par erreur.",
     rule_run_confirm: "Exécuter la règle « {name} » maintenant ?",
     rule_run_ignores: "Les conditions ne sont pas vérifiées.",
     rule_run_targets: "Déplace : {list}",
@@ -1050,6 +1061,7 @@ const I18N = {
     status_paused: "En pause",
     pause_next_event: "jusqu'au prochain événement",
     cover_sort: "Trier par",
+    cover_sort_reverse: "Inverser l’ordre",
     cover_current_rule: "Actuelle",
     cover_next_rule: "Suivante",
     cover_waiting_rule: "Ou",
@@ -2261,6 +2273,22 @@ const PANEL_STYLES = `
   .accent-row input[type="color"] { width: 56px; height: 36px; padding: 2px; border: 1px solid var(--ca-border); border-radius: 8px; background: transparent; cursor: pointer; }
   .accent-value { font-size: 13px; color: var(--ca-secondary-text); }
   .rule-switch { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .rule-shortcut { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 84px; flex-shrink: 0; }
+  .rule-shortcut-label { min-height: 28px; font-size: 11px; line-height: 14px; text-align: center; color: var(--ca-secondary-text); }
+  .rule-actions { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  /* Phones: the controls get their own line under the rule */
+  @media (max-width: 600px) {
+    .rule-row { flex-wrap: wrap; }
+    .rule-info { flex-basis: calc(100% - 48px); }
+    .rule-switch { margin-left: auto; }
+  }
+  .run-shortcuts { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-left: 12px; border-left: 1px solid var(--ca-border); }
+  .run-chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px 5px 10px; cursor: pointer;
+    border: 1px solid var(--ca-active); border-radius: 16px; font-family: inherit; font-size: 13px; font-weight: 600;
+    background: color-mix(in srgb, var(--ca-active) 14%, transparent); color: var(--ca-active);
+  }
+  .run-chip:hover { background: color-mix(in srgb, var(--ca-active) 28%, transparent); }
   .rule-play {
     display: inline-flex; align-items: center; justify-content: center;
     width: 36px; height: 28px; padding: 0; cursor: pointer;
@@ -2323,8 +2351,10 @@ const PANEL_STYLES = `
   .cc-grip { cursor: grab; touch-action: none; color: var(--ca-secondary-text); letter-spacing: -3px; padding: 4px 9px 4px 4px; margin: -4px 0 -4px -4px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   .cc-auto { transform: scale(0.8); transform-origin: right center; margin-left: -6px; }
   .cover-card.drag-over { outline: 2px dashed var(--ca-primary); outline-offset: 2px; }
-  .cover-sort-hint { margin: -6px 0 12px; font-size: 12px; color: var(--ca-secondary-text); }
   .cover-toolbar .cover-add-btn { margin-left: auto; }
+  .cover-sort { display: inline-flex; align-items: center; gap: 8px; }
+  .cover-sort select { padding: 5px 10px; border: 1px solid var(--ca-border); border-radius: 16px; background: var(--ca-card-bg); color: var(--primary-text-color, #212121); font-family: inherit; font-size: 13px; cursor: pointer; }
+  .cover-sort select:focus-visible { outline: 2px solid var(--ca-primary); outline-offset: 1px; }
   .cc-name { min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .cc-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
   .cc-side { display: flex; flex-direction: column; justify-content: space-between; gap: 4px; min-width: 0; font-size: 12px; }
@@ -2365,12 +2395,19 @@ const PANEL_STYLES = `
   .cc-scene.w-peek .w-sym-cloud { transform: translate(3px, 6px); }
   .cc-scene.day .w-peek-moon, .cc-scene.night .w-peek-sun { display: none; }
   /* Drawn here: a native slider turns its empty track white for some accent colours */
-  .cc-slider { -webkit-appearance: none; appearance: none; width: 100%; height: 20px; margin: 0; background: transparent; cursor: pointer; --cc-track: rgba(127,127,127,0.35); }
-  .cc-slider::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--ca-primary) var(--fill, 0%), var(--cc-track) var(--fill, 0%)); }
+  .cc-slider-box { user-select: none; -webkit-user-select: none; }
+  .cc-slider { display: block; -webkit-appearance: none; appearance: none; width: 100%; height: 20px; margin: 0; background: transparent; cursor: pointer; --cc-track: rgba(127,127,127,0.35); --cc-fill: color-mix(in srgb, var(--ca-primary) 70%, var(--ca-card-bg)); }
+  .cc-slider::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--cc-fill) var(--fill, 0%), var(--cc-track) var(--fill, 0%)); }
   .cc-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -5px; border: 0; border-radius: 50%; background: var(--ca-primary); }
   .cc-slider::-moz-range-track { height: 8px; border-radius: 4px; background: var(--cc-track); }
-  .cc-slider::-moz-range-progress { height: 8px; border-radius: 4px; background: var(--ca-primary); }
+  .cc-slider::-moz-range-progress { height: 8px; border-radius: 4px; background: var(--cc-fill); }
   .cc-slider::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: var(--ca-primary); }
+  /* Drag only: the track lets pointers through, the knob alone takes them */
+  .drag-only .cc-slider { pointer-events: none; }
+  .drag-only .cc-slider::-webkit-slider-thumb { pointer-events: auto; cursor: pointer; }
+  .drag-only .cc-slider::-moz-range-thumb { pointer-events: auto; cursor: pointer; }
+  .drag-only .cc-slider:disabled::-webkit-slider-thumb { pointer-events: none; }
+  .drag-only .cc-slider:disabled::-moz-range-thumb { pointer-events: none; }
   .cc-slider:focus-visible { outline: 2px solid var(--ca-primary); outline-offset: 2px; border-radius: 4px; }
   .cc-slider:disabled { opacity: 0.4; cursor: default; }
   .cc-rules { display: flex; flex-direction: column; gap: 4px; padding-top: 8px; border-top: 1px solid var(--ca-border); font-size: 12px; }
@@ -3795,6 +3832,7 @@ class ShutterMaticPanel extends HTMLElement {
       info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
       calendar: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
       sliders: '<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>',
+      trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/>',
       play: '<polygon points="6 3 20 12 6 21 6 3" fill="currentColor"/>',
       copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
       move_vertical: '<polyline points="8 18 12 22 16 18"/><polyline points="8 6 12 2 16 6"/><line x1="12" x2="12" y1="2" y2="22"/>',
@@ -3865,20 +3903,34 @@ class ShutterMaticPanel extends HTMLElement {
     }
 
     const sk = this._coverSort.key, sd = this._coverSort.dir;
-    html += `<div class="cover-toolbar multi-select"><span>${this._t("cover_sort")}</span>`;
+    html += `<div class="cover-toolbar multi-select"><label class="cover-sort"><span>${this._t("cover_sort")}</span><select data-action="cover-sort-select">`;
     for (const [key, label] of [["name", "name"], ["facade", "cover_facade"], ["status", "cover_status"], ["temp", "cover_temp"], ["manual", "cover_sort_manual"]]) {
-      const arrow = sk === key && key !== "manual" ? (sd === "asc" ? " \u25B2" : " \u25BC") : "";
-      html += `<button class="ms-item${sk === key ? " selected" : ""}" data-action="cover-sort" data-sort="${key}" aria-pressed="${sk === key}">${this._t(label)}${arrow}</button>`;
+      html += `<option value="${key}"${sk === key ? " selected" : ""}>${this._t(label)}</option>`;
     }
-    html += addButton + '</div>';
-    if (sk === "manual") html += `<div class="cover-sort-hint">${this._t("cover_sort_manual_hint")}</div>`;
+    html += "</select></label>";
+    // The manual order has no direction
+    if (sk !== "manual") {
+      html += `<button class="ms-item cover-sort-dir" data-action="cover-sort" data-sort="${this._esc(sk)}" title="${this._t("cover_sort_reverse")}" aria-label="${this._t("cover_sort_reverse")}">${sd === "asc" ? "▲" : "▼"}</button>`;
+    }
+    html += this._renderRunShortcuts() + addButton + '</div>';
 
     const sorted = this._sortedCovers();
 
-    html += '<div class="cover-grid">';
+    html += `<div class="cover-grid${this._config.settings?.slider_drag_only ? " drag-only" : ""}">`;
     for (const c of sorted) html += this._renderCoverCard(c, sk === "manual");
     html += '</div>';
     return html;
+  }
+
+  // Play buttons of the rules that asked for a place in this tab
+  _renderRunShortcuts() {
+    const rules = Object.values(this._config.rules || {})
+      .filter(r => r.shortcut)
+      .sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0));
+    if (!rules.length) return "";
+    const buttons = rules.map(r =>
+      `<button class="run-chip" data-action="rule-run" data-id="${this._esc(r.id)}" title="${this._t("rule_run")}">${this._lucideIcon("play", 12)}${this._esc(r.name)}</button>`);
+    return `<span class="run-shortcuts"><span>${this._t("cover_run_rules")}</span>${buttons.join("")}</span>`;
   }
 
   /* ---------- Cover order ---------- */
@@ -4035,7 +4087,7 @@ class ShutterMaticPanel extends HTMLElement {
     html += `<div class="cc-temp" data-live-temp="${id}" title="${this._esc(view.tempTitle)}" style="color:${view.tempColor}">${view.temp}</div>`;
     html += '</div></div>';
     const steps = this._sliderSteps();
-    html += `<input class="cc-slider" type="range" min="0" max="${steps.length - 1}" step="1" value="${this._sliderIndex(pos ?? 0)}" style="--fill: ${this._sliderIndex(pos ?? 0) / (steps.length - 1) * 100}%"${view.canMove ? "" : " disabled"} data-cover-slider="${id}" aria-label="${this._esc(c.name)} - ${this._t("cover_position")}" title="${this._t("cover_slider_hint")}">`;
+    html += `<div class="cc-slider-box"><input class="cc-slider" type="range" min="0" max="${steps.length - 1}" step="1" value="${this._sliderIndex(pos ?? 0)}" style="--fill: ${this._sliderIndex(pos ?? 0) / (steps.length - 1) * 100}%"${view.canMove ? "" : " disabled"} data-cover-slider="${id}" aria-label="${this._esc(c.name)} - ${this._t("cover_position")}" title="${this._t("cover_slider_hint")}"></div>`;
     html += `<div class="cc-rules" data-live-rule="${id}">${view.ruleHtml}</div>`;
     html += '</article>';
     return html;
@@ -4674,9 +4726,15 @@ class ShutterMaticPanel extends HTMLElement {
         <span class="toggle-slider"></span>
       </label>
       <button class="rule-play" data-action="rule-run" data-id="${this._esc(r.id)}" title="${this._t("rule_run")}" aria-label="${this._t("rule_run")}">${this._lucideIcon("play", 14)}</button></div>`;
+      html += `<div class="rule-shortcut"><label class="toggle">
+        <input type="checkbox" ${r.shortcut ? "checked" : ""} data-action="rule-toggle-shortcut" data-id="${this._esc(r.id)}" aria-label="${this._t("rule_shortcut")}">
+        <span class="toggle-slider"></span>
+      </label><span class="rule-shortcut-label">${this._t("rule_shortcut")}</span></div>`;
 
+      html += '<div class="rule-actions">';
       html += `<button class="btn-icon" data-action="rule-duplicate" data-id="${this._esc(r.id)}" title="${this._t("rule_duplicate")}" aria-label="${this._t("rule_duplicate")}">${this._lucideIcon("copy", 16)}</button>`;
-      html += `<button class="btn-icon" data-action="rule-delete" data-id="${this._esc(r.id)}" title="${this._t("delete")}">&#10005;</button>`;
+      html += `<button class="btn-icon" data-action="rule-delete" data-id="${this._esc(r.id)}" title="${this._t("delete")}" aria-label="${this._t("delete")}">${this._lucideIcon("trash", 16)}</button>`;
+      html += '</div>';
       html += '</div>'; // rule-row
 
       // Expanded editor
@@ -5293,6 +5351,13 @@ class ShutterMaticPanel extends HTMLElement {
           <input type="number" step="1" min="1" max="25" value="${this._num(s.slider_step, 1)}" data-settings-field="slider_step">
           ${hint(this._t("settings_slider_step_hint"))}
         </div>
+        <div class="form-group">
+          <label class="checkbox-row">
+            <input type="checkbox" data-settings-field="slider_drag_only" ${s.slider_drag_only ? "checked" : ""}>
+            <span>${this._t("settings_slider_drag_only")}</span>
+          </label>
+          ${hint(this._t("settings_slider_drag_only_hint"))}
+        </div>
         ${this._renderAccentField(s.accent_color, hint)}
         ${this._renderShadeField(s.background_shade, hint)}
       </div>
@@ -5832,6 +5897,11 @@ class ShutterMaticPanel extends HTMLElement {
     root.addEventListener("dragover", (e) => this._handleDragOver(e));
     root.addEventListener("dragleave", (e) => this._handleDragLeave(e));
     root.addEventListener("drop", (e) => this._handleDrop(e));
+    // With "drag only" a press beside the knob reaches the box around the
+    // slider, where the browser would put a text cursor
+    root.addEventListener("mousedown", (e) => {
+      if (e.target.classList?.contains("cc-slider-box")) e.preventDefault();
+    });
     root.addEventListener("pointerdown", (e) => this._handleHouseDragStart(e));
     root.addEventListener("pointerdown", (e) => this._handleCoverDragStart(e));
     root.addEventListener("pointerup", (e) => this._leaveFieldOnTap(e));
@@ -6109,8 +6179,16 @@ class ShutterMaticPanel extends HTMLElement {
     }
 
     // Rule enabled toggle
+    if (el.matches('[data-action="cover-sort-select"]')) {
+      this._onCoverSortClick(el.value);
+      return;
+    }
+    if (el.matches('[data-action="rule-toggle-shortcut"]')) {
+      this._onRuleSwitch(el.dataset.id, "shortcut", el.checked);
+      return;
+    }
     if (el.matches('[data-action="rule-toggle-enabled"]')) {
-      this._onRuleToggleEnabled(el.dataset.id, el.checked);
+      this._onRuleSwitch(el.dataset.id, "enabled", el.checked);
       return;
     }
 
@@ -6400,9 +6478,11 @@ class ShutterMaticPanel extends HTMLElement {
     });
   }
 
-  async _onRuleToggleEnabled(ruleId, checked) {
+  // A switch of the rule row applies at once, an open draft of the rule follows
+  async _onRuleSwitch(ruleId, field, checked) {
     try {
-      const result = await this._ws("shutter_matic/rule/update", { rule_id: ruleId, enabled: checked });
+      const result = await this._ws("shutter_matic/rule/update", { rule_id: ruleId, [field]: checked });
+      if (this._ruleDraft?.id === ruleId) this._ruleDraft[field] = checked;
       this._updateConfigFromResult(result);
     } catch (e) { console.error(e); }
   }

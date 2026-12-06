@@ -5,6 +5,20 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [1.5.0] - 2026-12-06
+
+### Added
+
+- **Settings** > **General** > **Move sliders by their knob only**: a tap or click elsewhere on a position slider does nothing.
+- **Add shortcut in Covers** switch on every rule: the covers tab then shows a play button with the name of the rule next to the sort menu, with the same confirmation as **Run now**.
+
+### Changed
+
+- Rules: the delete button shows a bin instead of a cross, and sits below the copy button.
+- Covers tab: the sort order is chosen from a drop-down menu instead of a row of buttons, with an arrow next to it to reverse it. The hint about dragging cards in the manual order is gone.
+- Covers tab: the filled part of the position sliders is 30% dimmer than the knob, which now stands out.
+
+
 ## [1.4.0] - 2026-12-05
 
 ### Added

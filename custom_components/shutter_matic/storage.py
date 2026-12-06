@@ -62,6 +62,7 @@ _GLOBAL_KEYS = (
     "slider_step",
     "accent_color",
     "background_shade",
+    "slider_drag_only",
     "logbook_enabled",
     "update_check_enabled",
     "cover_sort",
@@ -71,7 +72,7 @@ _GLOBAL_KEYS = (
 # Global settings that must never be None (older imports wrote None for unsaved
 # ones). Switches become False, which is how None was read; numbers fall back
 # to their property default.
-_BOOL_GLOBALS = ("enabled", "logbook_enabled", "update_check_enabled")
+_BOOL_GLOBALS = ("enabled", "logbook_enabled", "update_check_enabled", "slider_drag_only")
 _NUMERIC_GLOBALS = (
     "comfort_temp_min",
     "comfort_temp_max",
@@ -525,6 +526,16 @@ class ShutterMaticStorage:
     def background_shade(self, value: int) -> None:
         """Set the grey background of the panel, from 0 to 4."""
         self._data["background_shade"] = min(4, max(0, int(value)))
+
+    @property
+    def slider_drag_only(self) -> bool:
+        """Get whether the panel sliders only move by dragging their knob."""
+        return bool(self._data.get("slider_drag_only", False))
+
+    @slider_drag_only.setter
+    def slider_drag_only(self, value: bool) -> None:
+        """Set whether the panel sliders only move by dragging their knob."""
+        self._data["slider_drag_only"] = bool(value)
 
     @property
     def logbook_enabled(self) -> bool:
