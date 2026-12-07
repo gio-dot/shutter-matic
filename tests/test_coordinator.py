@@ -3609,6 +3609,45 @@ class TestRunRule:
         assert coordinator._cover_states == {"cover.a": CoverStatus.PAUSED, "cover.b": CoverStatus.PAUSED}
 
     @pytest.mark.asyncio
+    async def test_check_conditions_leaves_out_covers_that_do_not_match(
+        self, coordinator, mock_storage, mock_hass
+    ) -> None:
+        from custom_components.shutter_matic.models import CoverConfig, Rule
+
+        covers = [CoverConfig(entity_id="cover.a", name="A"), CoverConfig(entity_id="cover.b", name="B")]
+        rule = Rule(id="shade", name="Shade", target_position=30)
+        self._setup(coordinator, mock_storage, mock_hass, covers, rule)
+        coordinator.engine = MagicMock()
+        coordinator.engine.conditions_met = lambda rule, cover: cover.entity_id == "cover.a"
+
+        unchecked = await coordinator.async_run_rule("shade")
+        mock_hass.services.async_call.reset_mock()
+        checked = await coordinator.async_run_rule("shade", check_conditions=True)
+
+        assert unchecked["applied"] == ["cover.a", "cover.b"]
+        assert checked == {"applied": ["cover.a"], "skipped": {"cover.b": "conditions"}}
+        assert self._moves(mock_hass) == [("cover.a", 30)]
+
+    @pytest.mark.asyncio
+    async def test_dry_run_only_reports(self, coordinator, mock_storage, mock_hass) -> None:
+        from custom_components.shutter_matic.models import CoverConfig, Rule
+
+        covers = [
+            CoverConfig(entity_id="cover.a", name="A"),
+            CoverConfig(entity_id="cover.off", name="Off", auto_enabled=False),
+        ]
+        rule = Rule(id="shade", name="Shade", target_position=30)
+        self._setup(coordinator, mock_storage, mock_hass, covers, rule, winner="other")
+
+        result = await coordinator.async_run_rule("shade", dry_run=True)
+
+        assert result == {"applied": ["cover.a"], "skipped": {"cover.off": "automation_off"}}
+        assert self._moves(mock_hass) == []
+        # Not even paused, which a real run does for a cover the automation drives elsewhere
+        assert coordinator._cover_states == {}
+        assert coordinator._last_positions == {}
+
+    @pytest.mark.asyncio
     async def test_winning_rule_does_not_pause(self, coordinator, mock_storage, mock_hass) -> None:
         from custom_components.shutter_matic.models import CoverConfig, Rule
 

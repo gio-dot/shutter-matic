@@ -1,0 +1,69 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Shutter Matic",
+        "description": "Aggiungi l'integrazione Shutter Matic. Dopo l'installazione configura tutto nel pannello Shutter Matic (barra laterale)."
+      }
+    },
+    "abort": {
+      "already_configured": "Shutter Matic è già configurato."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Configurazione di Shutter Matic",
+        "description": "Usa il pannello Shutter Matic nella barra laterale per configurare l'integrazione. Apri la voce Shutter Matic nel menu laterale."
+      }
+    }
+  },
+  "entity": {
+    "switch": {
+      "auto_enabled": {
+        "name": "Automazione"
+      },
+      "master_enabled": {
+        "name": "Shutter Matic"
+      }
+    },
+    "sensor": {
+      "status": {
+        "name": "Stato",
+        "state": {
+          "auto": "Automatico",
+          "paused": "In pausa",
+          "manual": "Manuale",
+          "locked": "Bloccata",
+          "venting": "In ventilazione",
+          "wind_protected": "Protetta dal vento"
+        },
+        "state_attributes": {
+          "rule_id": {
+            "name": "ID regola"
+          },
+          "rule_name": {
+            "name": "Regola"
+          },
+          "target_position": {
+            "name": "Posizione obiettivo"
+          }
+        }
+      },
+      "sun_on_facade": {
+        "name": "Sole sulla facciata"
+      },
+      "sun_entry_time": {
+        "name": "Ora di ingresso del sole"
+      },
+      "sun_exit_time": {
+        "name": "Ora di uscita del sole"
+      }
+    },
+    "select": {
+      "scenario": {
+        "name": "Scenario"
+      }
+    }
+  }
+}

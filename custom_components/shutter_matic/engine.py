@@ -366,6 +366,17 @@ class RuleEngine:
         evaluator = any if rule.condition_operator == "or" else all
         return evaluator(self._evaluate_condition(c, cover) for c in rule.conditions)
 
+    def conditions_met(self, rule: Rule, cover: CoverConfig) -> bool:
+        """Whether the conditions of a rule hold for a cover right now.
+
+        For a run by hand: priorities and scenarios do not count, and the
+        deadbands of the automation are left as they are.
+        """
+        if not rule.conditions:
+            return True
+        evaluator = any if rule.condition_operator == "or" else all
+        return evaluator(self._evaluate_condition(c, cover, update_state=False) for c in rule.conditions)
+
     def _evaluate_condition(self, condition: Condition, cover: CoverConfig, *, update_state: bool = True) -> bool:
         """Evaluate a single condition.
 

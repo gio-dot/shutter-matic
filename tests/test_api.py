@@ -337,7 +337,7 @@ class TestApiSetup:
         with patch("custom_components.shutter_matic.api.websocket_api") as mock_ws:
             mock_ws.BASE_COMMAND_MESSAGE_SCHEMA = real_ws.BASE_COMMAND_MESSAGE_SCHEMA
             async_setup_api(hass, storage, coordinator)
-            assert mock_ws.async_register_command.call_count == 24
+            assert mock_ws.async_register_command.call_count == 25
 
     def test_command_names_registered(self) -> None:
         hass = _make_hass()
@@ -357,7 +357,7 @@ class TestApiSetup:
             mock_ws.async_register_command.side_effect = capture_register
             async_setup_api(hass, storage, coordinator)
 
-        assert len(registered_schemas) == 24
+        assert len(registered_schemas) == 25
 
 
 # ---------------------------------------------------------------------------
@@ -636,6 +636,44 @@ class TestWsFacadeAdd:
         conn.send_result.assert_called_once()
 
     @pytest.mark.asyncio
+    async def test_facade_on_a_side_takes_its_azimuths_from_the_house(self) -> None:
+        from custom_components.shutter_matic.api import ws_facade_add
+
+        storage = _make_storage()
+        storage.house_rotation = -23.0
+        storage.house_sides = {side: {"name": "", "width": 90.0} for side in ("living", "right", "back", "left")}
+        storage.house_sides["right"]["width"] = 60.0
+        msg = {"id": 1, "name": "Right", "side": "right", "azimuth_start": 1, "azimuth_end": 2}
+
+        await ws_facade_add(_make_hass(), _make_connection(), msg, storage, _make_coordinator())
+
+        facade = storage.async_add_facade.call_args[0][0]
+        assert (facade.side, facade.direction) == ("right", "east")
+        assert (facade.azimuth_start, facade.azimuth_end) == (37.0, 97.0)
+
+    @pytest.mark.asyncio
+    async def test_facade_update_to_a_side_and_back_to_its_own_azimuths(self) -> None:
+        from custom_components.shutter_matic.api import ws_facade_update
+
+        storage = _make_storage(
+            facades={"f": Facade(id="f", name="F", azimuth_start=10, azimuth_end=20, direction="custom")}
+        )
+        storage.house_rotation = 0.0
+        storage.house_sides = {side: {"name": "", "width": 90.0} for side in ("living", "right", "back", "left")}
+
+        await ws_facade_update(
+            _make_hass(), _make_connection(), {"id": 1, "facade_id": "f", "side": "back"}, storage, _make_coordinator()
+        )
+        on_side = storage.async_add_facade.call_args[0][0]
+        storage.facades = {"f": on_side}
+        msg = {"id": 2, "facade_id": "f", "side": "", "direction": "custom", "azimuth_start": 50, "azimuth_end": 70}
+        await ws_facade_update(_make_hass(), _make_connection(), msg, storage, _make_coordinator())
+        own = storage.async_add_facade.call_args[0][0]
+
+        assert (on_side.side, on_side.azimuth_start, on_side.azimuth_end) == ("back", 315.0, 45.0)
+        assert (own.side, own.azimuth_start, own.azimuth_end) == ("", 50, 70)
+
+    @pytest.mark.asyncio
     async def test_add_facade_with_custom_azimuth(self) -> None:
         from custom_components.shutter_matic.api import ws_facade_add
 
@@ -707,6 +745,43 @@ class TestWsFacadeUpdate:
         await ws_facade_update(hass, conn, msg, storage, coordinator)
 
         conn.send_error.assert_called_once()
+
+
+class TestWsFacadePreview:
+    """Tests for shutter_matic/facade/preview handler."""
+
+    @pytest.mark.asyncio
+    async def test_returns_entry_and_exit_of_the_unsaved_values(self) -> None:
+        from custom_components.shutter_matic.api import ws_facade_preview
+
+        hass = _make_hass()
+        hass.async_add_executor_job = AsyncMock(side_effect=lambda func, *args: func(*args))
+        conn = _make_connection()
+        msg = {"id": 1, "azimuth_start": 112.0, "azimuth_end": 202.0, "min_elevation": 15.0}
+
+        with patch(
+            "custom_components.shutter_matic.api.preview_facade_sun_times", return_value=("10:20", "16:45")
+        ) as compute:
+            await ws_facade_preview(hass, conn, msg, _make_storage(), _make_coordinator())
+
+        facade = compute.call_args.args[1]
+        assert (facade.azimuth_start, facade.azimuth_end, facade.min_elevation) == (112.0, 202.0, 15.0)
+        assert conn.send_result.call_args[0][1] == {"entry": "10:20", "exit": "16:45"}
+
+    @pytest.mark.asyncio
+    async def test_sun_not_reaching_the_facade_gives_none(self) -> None:
+        from custom_components.shutter_matic.api import ws_facade_preview
+
+        hass = _make_hass()
+        hass.async_add_executor_job = AsyncMock(side_effect=lambda func, *args: func(*args))
+        conn = _make_connection()
+
+        with patch("custom_components.shutter_matic.api.preview_facade_sun_times", return_value=(None, None)):
+            await ws_facade_preview(
+                hass, conn, {"id": 1, "azimuth_start": 330.0, "azimuth_end": 30.0}, _make_storage(), _make_coordinator()
+            )
+
+        assert conn.send_result.call_args[0][1] == {"entry": None, "exit": None}
 
 
 class TestWsFacadeDelete:
@@ -783,6 +858,23 @@ class TestWsRuleAdd:
         assert rule_arg.name == "Sun Protection"
         assert rule_arg.priority == 50
         assert len(rule_arg.conditions) == 2
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(("sent", "expected"), [(False, False), (True, True), (None, True)])
+    async def test_add_rule_keeps_the_enabled_switch(self, sent, expected) -> None:
+        from custom_components.shutter_matic.api import ws_rule_add
+
+        hass = _make_hass()
+        conn = _make_connection()
+        storage = _make_storage()
+        coordinator = _make_coordinator()
+        msg = {"id": 1, "type": "shutter_matic/rule/add", "name": "Draft"}
+        if sent is not None:
+            msg["enabled"] = sent
+
+        await ws_rule_add(hass, conn, msg, storage, coordinator)
+
+        assert storage.async_add_rule.call_args[0][0].enabled is expected
 
     @pytest.mark.asyncio
     async def test_add_rule_rejects_invalid_conditions(self) -> None:
@@ -1906,6 +1998,37 @@ class TestSettingsValidation:
         conn.send_result.assert_called_once()
 
     @pytest.mark.asyncio
+    async def test_house_settings_turn_the_facades_that_follow_the_house(self) -> None:
+        from custom_components.shutter_matic.api import ws_settings_update
+
+        storage = _make_storage()
+        storage._data = {"scenarios": {}}
+        coordinator = _make_coordinator()
+        msg = {"id": 1, "house_rotation": -23.0, "house_sides": {"living": {"width": 100.0}}}
+
+        await ws_settings_update(_make_hass(), _make_connection(), msg, storage, coordinator)
+
+        assert storage.house_rotation == -23.0
+        assert storage.house_sides == {"living": {"width": 100.0}}
+        storage.sync_side_facades.assert_called_once()
+
+    @pytest.mark.asyncio
+    async def test_panel_language_is_saved_and_sent_back(self) -> None:
+        """The language of the panel is stored like the other settings and part of the config."""
+        from custom_components.shutter_matic.api import _build_config_response, ws_settings_update
+
+        storage = _make_storage()
+        storage._data["scenarios"] = {}
+        conn = _make_connection()
+        msg = {"id": 1, "type": "shutter_matic/settings/update", "panel_language": "it"}
+
+        await ws_settings_update(_make_hass(), conn, msg, storage, _make_coordinator())
+
+        conn.send_result.assert_called_once()
+        assert storage.panel_language == "it"
+        assert _build_config_response(storage)["settings"]["panel_language"] == "it"
+
+    @pytest.mark.asyncio
     async def test_active_scenario_accepts_empty_string(self) -> None:
         """Test that clearing the scenario (empty string = falsy) is accepted."""
         from custom_components.shutter_matic.api import ws_settings_update
@@ -2224,8 +2347,31 @@ class TestWsRuleRun:
         with patch("custom_components.shutter_matic.api._build_config_response", return_value={"rules": {}}):
             await ws_rule_run(_make_hass(), conn, {"id": 1, "rule_id": "night"}, storage, coordinator)
 
-        coordinator.async_run_rule.assert_awaited_once_with("night")
+        coordinator.async_run_rule.assert_awaited_once_with("night", check_conditions=False, dry_run=False)
         assert conn.send_result.call_args[0][1] == {"rules": {}, "run": {"applied": ["cover.a"], "skipped": {}}}
+
+    @pytest.mark.asyncio
+    async def test_dry_run_with_check_only_reports(self) -> None:
+        from custom_components.shutter_matic.api import ws_rule_run
+        from custom_components.shutter_matic.models import Rule
+
+        conn = _make_connection()
+        storage = _make_storage()
+        storage.rules = {"night": Rule(id="night", name="Night")}
+        coordinator = _make_coordinator()
+        coordinator.async_run_rule = AsyncMock(
+            return_value={"applied": ["cover.a"], "skipped": {"cover.b": "conditions"}}
+        )
+        coordinator.async_request_refresh = AsyncMock()
+        msg = {"id": 1, "rule_id": "night", "check_conditions": True, "dry_run": True}
+
+        await ws_rule_run(_make_hass(), conn, msg, storage, coordinator)
+
+        coordinator.async_run_rule.assert_awaited_once_with("night", check_conditions=True, dry_run=True)
+        coordinator.async_request_refresh.assert_not_awaited()
+        assert conn.send_result.call_args[0][1] == {
+            "run": {"applied": ["cover.a"], "skipped": {"cover.b": "conditions"}}
+        }
 
     @pytest.mark.asyncio
     async def test_unknown_rule(self) -> None:
@@ -2257,7 +2403,7 @@ class TestAccentColorPattern:
 
 
 class TestWsRuleShortcut:
-    """The shortcut switch of a rule is saved on its own and not copied."""
+    """The shortcut mode of a rule is saved on its own and not copied."""
 
     @pytest.mark.asyncio
     async def test_update_keeps_and_sets_shortcut(self) -> None:
@@ -2265,21 +2411,21 @@ class TestWsRuleShortcut:
         from custom_components.shutter_matic.models import Rule
 
         storage = _make_storage()
-        storage.rules = {"night": Rule(id="night", name="Night", shortcut=True)}
+        storage.rules = {"night": Rule(id="night", name="Night", shortcut="with_conditions")}
         storage.async_add_rule = AsyncMock()
         coordinator = _make_coordinator()
         coordinator.async_request_refresh = AsyncMock()
 
         with patch("custom_components.shutter_matic.api._build_config_response", return_value={}):
-            await ws_rule_update(
-                _make_hass(), _make_connection(), {"id": 1, "rule_id": "night", "name": "Late"}, storage, coordinator
-            )
-            await ws_rule_update(
-                _make_hass(), _make_connection(), {"id": 2, "rule_id": "night", "shortcut": False}, storage, coordinator
-            )
+            for number, extra in enumerate(
+                ({"name": "Late"}, {"shortcut": "none"}, {"shortcut": True}, {"shortcut": "x"}), 1
+            ):
+                msg = {"id": number, "rule_id": "night", **extra}
+                await ws_rule_update(_make_hass(), _make_connection(), msg, storage, coordinator)
 
         saved = [c.args[0] for c in storage.async_add_rule.call_args_list]
-        assert [r.shortcut for r in saved] == [True, False]
+        # An old panel sends True for the old switch, anything unknown means none
+        assert [r.shortcut for r in saved] == ["with_conditions", "none", "without_conditions", "none"]
 
     @pytest.mark.asyncio
     async def test_duplicate_has_no_shortcut(self) -> None:
@@ -2287,7 +2433,7 @@ class TestWsRuleShortcut:
         from custom_components.shutter_matic.models import Rule
 
         storage = _make_storage()
-        storage.rules = {"night": Rule(id="night", name="Night", shortcut=True)}
+        storage.rules = {"night": Rule(id="night", name="Night", shortcut="with_conditions")}
         storage.scenarios = {}
         storage.async_add_rule = AsyncMock()
         storage.async_save = AsyncMock()
@@ -2299,4 +2445,4 @@ class TestWsRuleShortcut:
                 _make_hass(), _make_connection(), {"id": 1, "rule_id": "night"}, storage, coordinator
             )
 
-        assert storage.async_add_rule.call_args.args[0].shortcut is False
+        assert storage.async_add_rule.call_args.args[0].shortcut == "none"

@@ -6,6 +6,7 @@ import asyncio
 from contextlib import asynccontextmanager
 import copy
 import json
+from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -1291,6 +1292,8 @@ class TestBackupRoundTrip:
             "accent_color": "#8e24aa",
             "background_shade": 3,
             "slider_drag_only": True,
+            "panel_language": "es",
+            "house_sides": {"living": {"name": "Garden", "width": 100.0}},
             "logbook_enabled": False,
             "update_check_enabled": False,
             "cover_sort": {"key": "manual", "dir": "desc"},
@@ -1393,13 +1396,152 @@ class TestSliderDragOnly:
         assert storage.slider_drag_only is True
 
 
-class TestRuleShortcut:
-    """A rule remembers whether it has a button in the covers tab."""
+class TestHouseSides:
+    """The four sides of the house and the facades that follow them."""
 
-    def test_round_trip(self) -> None:
+    def test_defaults_and_partial_updates(self, storage) -> None:
+        storage._data = {}
+        assert storage.house_sides == {
+            side: {"name": "", "width": 90.0} for side in ("living", "right", "back", "left")
+        }
+
+        storage.house_sides = {"living": {"name": " Garden ", "width": 120}, "roof": {"width": 5}}
+        storage.house_sides = {"living": {"width": 100}}
+
+        assert storage.house_sides["living"] == {"name": "Garden", "width": 100.0}
+        assert "roof" not in storage.house_sides
+
+    @pytest.mark.parametrize("width", [0, 360, "x", None])
+    def test_unusable_width_means_ninety(self, storage, width) -> None:
+        storage._data = {"house_sides": {"back": {"width": width, "name": 5}}}
+
+        assert storage.house_sides["back"] == {"name": "", "width": 90.0}
+
+    def test_turning_the_house_turns_the_facades_on_a_side(self, storage) -> None:
+        storage._data = {
+            "house_rotation": -23.0,
+            "facades": {
+                "garden": {"id": "garden", "name": "Garden", "azimuth_start": 0, "azimuth_end": 10, "side": "living"},
+                "shed": {"id": "shed", "name": "Shed", "azimuth_start": 10, "azimuth_end": 20, "side": ""},
+            },
+        }
+
+        storage.sync_side_facades()
+
+        assert (storage.facades["garden"].azimuth_start, storage.facades["garden"].azimuth_end) == (112.0, 202.0)
+        assert storage.facades["garden"].direction == "south"
+        # A facade of its own does not follow the house
+        assert (storage.facades["shed"].azimuth_start, storage.facades["shed"].azimuth_end) == (10.0, 20.0)
+
+        storage.house_rotation = 0.0
+        storage.house_sides = {"living": {"width": 60}}
+        storage.sync_side_facades()
+
+        assert (storage.facades["garden"].azimuth_start, storage.facades["garden"].azimuth_end) == (150.0, 210.0)
+
+    def test_old_facades_on_a_side_follow_it_the_others_stay(self, storage) -> None:
+        old = {"azimuth_start": 112, "azimuth_end": 202, "direction": "south"}
+        storage._data = {
+            "house_rotation": -23.0,
+            "facades": {
+                "on_side": {"id": "on_side", "name": "A", **old},
+                "close": {"id": "close", "name": "B", **{**old, "azimuth_start": 112.8}},
+                "moved": {"id": "moved", "name": "C", **{**old, "azimuth_start": 100}},
+                "custom": {"id": "custom", "name": "D", **{**old, "direction": "custom"}},
+                "done": {"id": "done", "name": "E", **old, "side": ""},
+            },
+        }
+
+        storage._migrate()
+
+        assert {k: f.side for k, f in storage.facades.items()} == {
+            "on_side": "living",
+            "close": "living",
+            "moved": "",
+            "custom": "",
+            "done": "",
+        }
+
+    @pytest.mark.asyncio
+    async def test_import_of_an_old_backup_links_its_facades(self, storage) -> None:
+        backup = {
+            "house_rotation": 0.0,
+            "facades": {
+                "west": {"id": "west", "name": "West", "azimuth_start": 225, "azimuth_end": 315, "direction": "west"}
+            },
+            "covers": {},
+            "rules": {},
+            "scenarios": {},
+        }
+
+        await storage.async_import_data(backup)
+
+        assert storage.facades["west"].side == "left"
+
+    def test_unreadable_azimuth_is_not_linked(self, storage) -> None:
+        storage._data = {
+            "facades": {"bad": {"id": "bad", "name": "B", "azimuth_start": "x", "azimuth_end": 1, "direction": "south"}}
+        }
+
+        storage._migrate_facade_sides()
+
+        assert storage._data["facades"]["bad"]["side"] == ""
+
+
+class TestPanelLanguage:
+    """The language of the panel is a stored setting, automatic by default."""
+
+    def test_automatic_by_default_and_stored(self, storage) -> None:
+        storage._data = {}
+        assert storage.panel_language == "auto"
+
+        storage.panel_language = "it"
+
+        assert storage.panel_language == "it"
+
+    @pytest.mark.parametrize("value", ["xx", "", None, 5, "IT"])
+    def test_unknown_language_means_automatic(self, storage, value) -> None:
+        storage._data = {"panel_language": value}
+        assert storage.panel_language == "auto"
+
+        storage.panel_language = value
+
+        assert storage.panel_language == "auto"
+
+    def test_every_language_has_a_translation(self) -> None:
+        from custom_components.shutter_matic.const import PANEL_LANGUAGES
+
+        translations = Path(__file__).parent.parent / "custom_components" / "shutter_matic" / "translations"
+
+        assert sorted(PANEL_LANGUAGES) == sorted(["auto", *(p.stem for p in translations.glob("*.json"))])
+
+
+class TestRuleShortcut:
+    """A rule remembers whether it has a button in the covers tab, and of which kind."""
+
+    @pytest.mark.parametrize("mode", ["none", "with_conditions", "without_conditions"])
+    def test_round_trip(self, mode) -> None:
         from custom_components.shutter_matic.models import Rule
 
-        rule = Rule(id="night", name="Night", shortcut=True)
+        rule = Rule(id="night", name="Night", shortcut=mode)
 
-        assert Rule.from_dict(rule.to_dict()).shortcut is True
-        assert Rule.from_dict({"id": "old", "name": "Old"}).shortcut is False
+        assert Rule.from_dict(rule.to_dict()).shortcut == mode
+
+    @pytest.mark.parametrize(
+        ("stored", "expected"),
+        [
+            (None, "none"),
+            (False, "none"),
+            # The switch of 1.5: its button never checked the conditions
+            (True, "without_conditions"),
+            ("with_conditions", "with_conditions"),
+            ("anything", "none"),
+            (1, "none"),
+        ],
+    )
+    def test_stored_value_is_repaired(self, stored, expected) -> None:
+        from custom_components.shutter_matic.models import Rule
+
+        data = {"id": "old", "name": "Old", **({} if stored is None else {"shortcut": stored})}
+
+        assert Rule.from_dict(data).shortcut == expected

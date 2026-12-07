@@ -1610,8 +1610,14 @@ class ShutterMaticCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                         self._last_command_time[entity_id] = time_mod.monotonic()
                     self._schedule_tilt(entity_id, actual_tilt, tilt_delay)
 
-    async def async_run_rule(self, rule_id: str) -> dict[str, Any]:
+    async def async_run_rule(
+        self, rule_id: str, *, check_conditions: bool = False, dry_run: bool = False
+    ) -> dict[str, Any]:
         """Move the covers of a rule once, by hand, ignoring its conditions.
+
+        With check_conditions, a cover is only moved when the conditions of the
+        rule hold for it now. With dry_run nothing moves or pauses: the result
+        says what a run would do.
 
         Works for disabled rules and with the master switch off. Wind
         protection, an open window and a cover with automation off still win.
@@ -1629,10 +1635,15 @@ class ShutterMaticCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             if not (everywhere or entity_id in rule.cover_ids or cover.facade_id in rule.facade_ids):
                 continue
             reason = self._run_blocker(cover)
+            if reason is None and check_conditions and not self.engine.conditions_met(rule, cover):
+                reason = "conditions"
             if reason is not None:
                 skipped[entity_id] = reason
                 continue
             queue.append(cover)
+
+        if dry_run:
+            return {"applied": [cover.entity_id for cover in queue], "skipped": skipped}
 
         # Pause before the first command, so no update cycle interferes while
         # staggered commands are still waiting

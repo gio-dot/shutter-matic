@@ -459,6 +459,38 @@ class TestWeatherCondition:
         result = engine._eval_weather_is(condition)
         assert result is True
 
+    @pytest.mark.parametrize(
+        ("operator", "results", "expected"),
+        [
+            ("and", [True, True], True),
+            ("and", [True, False], False),
+            ("or", [False, True], True),
+            ("or", [False, False], False),
+        ],
+    )
+    def test_conditions_met_follows_the_operator_and_keeps_the_deadbands(
+        self, engine, operator, results, expected
+    ) -> None:
+        from custom_components.shutter_matic.models import CoverConfig, Rule
+
+        rule = Rule(
+            id="r",
+            name="R",
+            condition_operator=operator,
+            conditions=[Condition(type=ConditionType.WEATHER_IS, params={}) for _ in results],
+        )
+        cover = CoverConfig(entity_id="cover.a", name="A")
+
+        with patch.object(engine, "_evaluate_condition", side_effect=results) as evaluate:
+            assert engine.conditions_met(rule, cover) is expected
+
+        assert all(call.kwargs == {"update_state": False} for call in evaluate.call_args_list)
+
+    def test_conditions_met_without_conditions(self, engine) -> None:
+        from custom_components.shutter_matic.models import CoverConfig, Rule
+
+        assert engine.conditions_met(Rule(id="r", name="R"), CoverConfig(entity_id="cover.a", name="A")) is True
+
     def test_eval_weather_rainy(self, engine, mock_hass, mock_storage) -> None:
         """Test weather condition for rainy."""
         mock_hass.states.get.return_value = MockState("pouring")

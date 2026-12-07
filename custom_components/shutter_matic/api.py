@@ -11,8 +11,20 @@ import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.helpers import config_validation as cv
 
-from .const import ACCENT_COLOR_PATTERN, DOMAIN, FACADE_PRESETS
-from .models import Condition, CoverConfig, Facade, Rule, Scenario
+from .const import ACCENT_COLOR_PATTERN, DOMAIN, FACADE_PRESETS, PANEL_LANGUAGES
+from .sun import preview_facade_sun_times
+from .models import (
+    HOUSE_SIDES,
+    SHORTCUT_MODES,
+    SIDE_DIRECTIONS,
+    Condition,
+    CoverConfig,
+    Facade,
+    Rule,
+    Scenario,
+    parse_shortcut,
+    side_azimuths,
+)
 
 # Integration version shown in the panel. Set once by async_setup_api() from
 # the cached integration manifest -- reading manifest.json here would be a
@@ -68,6 +80,7 @@ _SETTINGS_FIELDS = (
     "min_position_change",
     "min_time_between_changes",
     "house_rotation",
+    "house_sides",
     "active_scenario",
     "workday_sensor",
     "wind_sensor",
@@ -78,6 +91,7 @@ _SETTINGS_FIELDS = (
     "accent_color",
     "background_shade",
     "slider_drag_only",
+    "panel_language",
     "solar_sensor",
     "solar_threshold",
     "solar_hysteresis",
@@ -153,6 +167,7 @@ def _build_config_response(
             "min_position_change": storage.min_position_change,
             "min_time_between_changes": storage.min_time_between_changes,
             "house_rotation": storage.house_rotation,
+            "house_sides": storage.house_sides,
             "workday_sensor": storage.workday_sensor,
             "wind_sensor": storage.wind_sensor,
             "wind_speed_threshold": storage.wind_speed_threshold,
@@ -162,6 +177,7 @@ def _build_config_response(
             "accent_color": storage.accent_color,
             "background_shade": storage.background_shade,
             "slider_drag_only": storage.slider_drag_only,
+            "panel_language": storage.panel_language,
             "solar_sensor": storage.solar_sensor,
             "solar_threshold": storage.solar_threshold,
             "solar_hysteresis": storage.solar_hysteresis,
@@ -404,6 +420,13 @@ async def ws_facade_add(
     name = msg["name"]
     direction = msg.get("direction", "south")
     presets = FACADE_PRESETS.get(direction, FACADE_PRESETS["south"])
+    side = msg.get("side", "")
+    azimuth_start = msg.get("azimuth_start", presets["start"])
+    azimuth_end = msg.get("azimuth_end", presets["end"])
+    if side:
+        # A facade on a side of the house takes its azimuths from the house
+        azimuth_start, azimuth_end = side_azimuths(storage.house_rotation, side, storage.house_sides[side]["width"])
+        direction = SIDE_DIRECTIONS[side]
 
     new_cover_ids = msg.get("cover_ids", [])
     unknown = _missing_ids(new_cover_ids, storage.covers)
@@ -415,11 +438,12 @@ async def ws_facade_add(
     facade = Facade(
         id=facade_id,
         name=name,
-        azimuth_start=msg.get("azimuth_start", presets["start"]),
-        azimuth_end=msg.get("azimuth_end", presets["end"]),
+        azimuth_start=azimuth_start,
+        azimuth_end=azimuth_end,
         direction=direction,
         min_elevation=msg.get("min_elevation", 0.0),
         cover_ids=new_cover_ids,
+        side=side,
     )
     await storage.async_add_facade(facade, save=False)
     _sync_cover_facade_ids(storage, facade_id, new_cover_ids)
@@ -449,20 +473,52 @@ async def ws_facade_update(
             return
 
     new_cover_ids = msg.get("cover_ids", existing.cover_ids)
+    side = msg.get("side", existing.side)
+    azimuth_start = msg.get("azimuth_start", existing.azimuth_start)
+    azimuth_end = msg.get("azimuth_end", existing.azimuth_end)
+    direction = msg.get("direction", existing.direction)
+    if side:
+        # A facade on a side of the house takes its azimuths from the house
+        azimuth_start, azimuth_end = side_azimuths(storage.house_rotation, side, storage.house_sides[side]["width"])
+        direction = SIDE_DIRECTIONS[side]
     updated = Facade(
         id=facade_id,
         name=msg.get("name", existing.name),
-        azimuth_start=msg.get("azimuth_start", existing.azimuth_start),
-        azimuth_end=msg.get("azimuth_end", existing.azimuth_end),
-        direction=msg.get("direction", existing.direction),
+        azimuth_start=azimuth_start,
+        azimuth_end=azimuth_end,
+        direction=direction,
         min_elevation=msg.get("min_elevation", existing.min_elevation),
         cover_ids=new_cover_ids,
+        side=side,
     )
     await storage.async_add_facade(updated, save=False)
     # Sync cover.facade_id with facade.cover_ids
     _sync_cover_facade_ids(storage, facade_id, new_cover_ids)
     await storage.async_save()
     connection.send_result(msg["id"], _build_config_response(storage, hass, coordinator))
+
+
+async def ws_facade_preview(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+    storage: ShutterMaticStorage,
+    coordinator: ShutterMaticCoordinator,
+) -> None:
+    """Handle shutter_matic/facade/preview.
+
+    Live preview for the facade form: when the sun enters and leaves a facade
+    with the given values today. Read-only, nothing is saved.
+    """
+    facade = Facade(
+        id="preview",
+        name="preview",
+        azimuth_start=msg["azimuth_start"],
+        azimuth_end=msg["azimuth_end"],
+        min_elevation=msg.get("min_elevation", 0.0),
+    )
+    entry, exit_ = await hass.async_add_executor_job(preview_facade_sun_times, hass, facade)
+    connection.send_result(msg["id"], {"entry": entry, "exit": exit_})
 
 
 async def ws_facade_delete(
@@ -516,7 +572,7 @@ async def ws_rule_add(
         target_position=msg.get("target_position", 0),
         target_tilt_position=msg.get("target_tilt_position"),
         cover_positions={k: v for k, v in msg.get("cover_positions", {}).items() if v},
-        shortcut=msg.get("shortcut", False),
+        shortcut=parse_shortcut(msg.get("shortcut")),
     )
     await storage.async_add_rule(rule)
     coordinator.refresh_state_tracking()
@@ -564,7 +620,7 @@ async def ws_rule_update(
         target_position=msg.get("target_position", existing.target_position),
         target_tilt_position=msg.get("target_tilt_position", existing.target_tilt_position),
         cover_positions={k: v for k, v in msg.get("cover_positions", existing.cover_positions).items() if v},
-        shortcut=msg.get("shortcut", existing.shortcut),
+        shortcut=parse_shortcut(msg["shortcut"]) if "shortcut" in msg else existing.shortcut,
     )
     await storage.async_add_rule(updated)
     coordinator.refresh_state_tracking()
@@ -614,7 +670,7 @@ async def ws_rule_duplicate(
         id=_unique_id(_sanitize_id(name), storage.rules),
         name=name,
         enabled=False,
-        shortcut=False,
+        shortcut="none",
     )
     duplicate = Rule.from_dict(data)
     await storage.async_add_rule(duplicate, save=False)
@@ -783,6 +839,8 @@ async def ws_settings_update(
     for key in _SETTINGS_FIELDS:
         if key in msg:
             setattr(storage, key, msg[key])
+    # Turning the house or changing a side turns the facades that follow it
+    storage.sync_side_facades()
 
     await storage.async_save()
     coordinator.refresh_state_tracking()
@@ -797,13 +855,23 @@ async def ws_rule_run(
     storage: ShutterMaticStorage,
     coordinator: ShutterMaticCoordinator,
 ) -> None:
-    """Handle shutter_matic/rule/run: apply a rule once, conditions ignored."""
+    """Handle shutter_matic/rule/run: apply a rule once, by hand.
+
+    check_conditions keeps out the covers for which the conditions do not hold
+    now; dry_run only reports what would happen.
+    """
     rule_id = msg["rule_id"]
     if rule_id not in storage.rules:
         connection.send_error(msg["id"], "not_found", f"Rule '{rule_id}' not found")
         return
 
-    run = await coordinator.async_run_rule(rule_id)
+    dry_run = msg.get("dry_run", False)
+    run = await coordinator.async_run_rule(
+        rule_id, check_conditions=msg.get("check_conditions", False), dry_run=dry_run
+    )
+    if dry_run:
+        connection.send_result(msg["id"], {"run": run})
+        return
     await coordinator.async_request_refresh()
     connection.send_result(msg["id"], {**_build_config_response(storage, hass, coordinator), "run": run})
 
@@ -989,6 +1057,7 @@ def async_setup_api(
             {
                 vol.Required("name"): str,
                 vol.Optional("direction", default="south"): str,
+                vol.Optional("side"): vol.In(["", *HOUSE_SIDES]),
                 vol.Optional("azimuth_start"): vol.Coerce(float),
                 vol.Optional("azimuth_end"): vol.Coerce(float),
                 vol.Optional("min_elevation"): vol.Coerce(float),
@@ -1002,10 +1071,20 @@ def async_setup_api(
                 vol.Required("facade_id"): str,
                 vol.Optional("name"): str,
                 vol.Optional("direction"): str,
+                vol.Optional("side"): vol.In(["", *HOUSE_SIDES]),
                 vol.Optional("azimuth_start"): vol.Coerce(float),
                 vol.Optional("azimuth_end"): vol.Coerce(float),
                 vol.Optional("min_elevation"): vol.Coerce(float),
                 vol.Optional("cover_ids"): [str],
+            },
+        ),
+        (
+            f"{DOMAIN}/facade/preview",
+            ws_facade_preview,
+            {
+                vol.Required("azimuth_start"): vol.All(vol.Coerce(float), vol.Range(min=0, max=360)),
+                vol.Required("azimuth_end"): vol.All(vol.Coerce(float), vol.Range(min=0, max=360)),
+                vol.Optional("min_elevation"): vol.All(vol.Coerce(float), vol.Range(min=0, max=90)),
             },
         ),
         (
@@ -1029,7 +1108,7 @@ def async_setup_api(
                 vol.Optional("target_position"): vol.All(int, vol.Range(min=0, max=100)),
                 vol.Optional("target_tilt_position"): vol.Any(vol.All(int, vol.Range(min=0, max=100)), None),
                 vol.Optional("cover_positions"): _COVER_POSITIONS_SCHEMA,
-                vol.Optional("shortcut"): bool,
+                vol.Optional("shortcut"): vol.Any(bool, vol.In(SHORTCUT_MODES)),
             },
         ),
         (
@@ -1047,7 +1126,7 @@ def async_setup_api(
                 vol.Optional("target_position"): vol.All(int, vol.Range(min=0, max=100)),
                 vol.Optional("target_tilt_position"): vol.Any(vol.All(int, vol.Range(min=0, max=100)), None),
                 vol.Optional("cover_positions"): _COVER_POSITIONS_SCHEMA,
-                vol.Optional("shortcut"): bool,
+                vol.Optional("shortcut"): vol.Any(bool, vol.In(SHORTCUT_MODES)),
             },
         ),
         (
@@ -1062,6 +1141,8 @@ def async_setup_api(
             ws_rule_run,
             {
                 vol.Required("rule_id"): str,
+                vol.Optional("check_conditions"): bool,
+                vol.Optional("dry_run"): bool,
             },
         ),
         (
@@ -1133,6 +1214,13 @@ def async_setup_api(
                 vol.Optional("min_position_change"): vol.All(vol.Coerce(int), vol.Range(min=1, max=50)),
                 vol.Optional("min_time_between_changes"): vol.All(vol.Coerce(int), vol.Range(min=60, max=3600)),
                 vol.Optional("house_rotation"): vol.All(vol.Coerce(float), vol.Range(min=-180, max=180)),
+                vol.Optional("house_sides"): {
+                    vol.Optional(side): {
+                        vol.Optional("name"): vol.All(str, vol.Length(max=40)),
+                        vol.Optional("width"): vol.All(vol.Coerce(float), vol.Range(min=1, max=359)),
+                    }
+                    for side in HOUSE_SIDES
+                },
                 vol.Optional("active_scenario"): str,
                 vol.Optional("workday_sensor"): vol.Any(str, None),
                 vol.Optional("wind_sensor"): vol.Any(str, None),
@@ -1145,6 +1233,7 @@ def async_setup_api(
                 vol.Optional("logbook_enabled"): bool,
                 vol.Optional("slider_step"): vol.All(vol.Coerce(int), vol.Range(min=1, max=25)),
                 vol.Optional("slider_drag_only"): bool,
+                vol.Optional("panel_language"): vol.In(PANEL_LANGUAGES),
                 vol.Optional("background_shade"): vol.All(vol.Coerce(int), vol.Range(min=0, max=4)),
                 vol.Optional("accent_color"): vol.Any(None, vol.All(str, vol.Match(ACCENT_COLOR_PATTERN))),
                 vol.Optional("update_check_enabled"): bool,

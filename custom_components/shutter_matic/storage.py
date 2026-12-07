@@ -14,13 +14,24 @@ from homeassistant.util import dt as dt_util
 
 from .const import (
     ACCENT_COLOR_PATTERN,
+    PANEL_LANGUAGES,
     LOG_RETENTION_DAYS,
     LOG_STORAGE_KEY,
     STORAGE_KEY,
     STORAGE_MINOR_VERSION,
     STORAGE_VERSION,
 )
-from .models import CoverConfig, CoverStatus, Facade, Rule, Scenario
+from .models import (
+    HOUSE_SIDES,
+    LEGACY_DIRECTION_SIDES,
+    SIDE_DIRECTIONS,
+    CoverConfig,
+    CoverStatus,
+    Facade,
+    Rule,
+    Scenario,
+    side_azimuths,
+)
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
@@ -51,6 +62,7 @@ _GLOBAL_KEYS = (
     "min_position_change",
     "min_time_between_changes",
     "house_rotation",
+    "house_sides",
     "workday_sensor",
     "wind_sensor",
     "wind_speed_threshold",
@@ -63,6 +75,7 @@ _GLOBAL_KEYS = (
     "accent_color",
     "background_shade",
     "slider_drag_only",
+    "panel_language",
     "logbook_enabled",
     "update_check_enabled",
     "cover_sort",
@@ -92,6 +105,28 @@ _NUMERIC_GLOBALS = (
     "slider_step",
     "background_shade",
 )
+
+
+def _clean_house_side(raw: Any) -> dict[str, Any]:
+    """A side of the house as stored: its own name (empty = the default) and width."""
+    raw = raw if isinstance(raw, dict) else {}
+    name = raw.get("name")
+    try:
+        width = float(raw.get("width", 90.0))
+    except TypeError, ValueError:
+        width = 90.0
+    return {
+        "name": name.strip()[:40] if isinstance(name, str) else "",
+        "width": round(width, 1) if 1.0 <= width <= 359.0 else 90.0,
+    }
+
+
+def _same_bearing(first: Any, second: float) -> bool:
+    """Whether two compass bearings are within a degree of each other."""
+    try:
+        return abs((float(first) - second + 180.0) % 360.0 - 180.0) <= 1.0
+    except TypeError, ValueError:
+        return False
 
 
 def _repair_null_globals(data: dict[str, Any]) -> None:
@@ -180,6 +215,43 @@ class ShutterMaticStorage:
         """Repair stored data on every load (version migrations: _ConfigStore)."""
         # v1.63.1: settings emptied to None by an import before this version
         _repair_null_globals(self._data)
+        self._migrate_facade_sides()
+        self.sync_side_facades()
+
+    def _migrate_facade_sides(self) -> None:
+        """Facades saved before they could follow the house.
+
+        One that sits on a side of the house as it is turned now follows that
+        side from here on; any other keeps its own azimuths.
+        """
+        rotation = self.house_rotation
+        sides = self.house_sides
+        for raw in self._data.get("facades", {}).values():
+            if not isinstance(raw, dict) or "side" in raw:
+                continue
+            side = LEGACY_DIRECTION_SIDES.get(raw.get("direction"), "")
+            if side:
+                start, end = side_azimuths(rotation, side, sides[side]["width"])
+                if not (_same_bearing(raw.get("azimuth_start"), start) and _same_bearing(raw.get("azimuth_end"), end)):
+                    side = ""
+            raw["side"] = side
+
+    def sync_side_facades(self) -> None:
+        """Give the facades that follow a side of the house its azimuths."""
+        rotation = self.house_rotation
+        sides = self.house_sides
+        changed = False
+        for raw in self._data.get("facades", {}).values():
+            side = raw.get("side") if isinstance(raw, dict) else None
+            if side not in HOUSE_SIDES:
+                continue
+            start, end = side_azimuths(rotation, side, sides[side]["width"])
+            if (raw.get("azimuth_start"), raw.get("azimuth_end")) != (start, end):
+                raw["azimuth_start"], raw["azimuth_end"] = start, end
+                changed = True
+            raw["direction"] = SIDE_DIRECTIONS[side]
+        if changed:
+            self._cache_facades = None
 
     async def async_save(self) -> None:
         """Save data to storage.
@@ -483,6 +555,22 @@ class ShutterMaticStorage:
         self._data["house_rotation"] = float(value)
 
     @property
+    def house_sides(self) -> dict[str, dict[str, Any]]:
+        """Get the four sides of the house with their name and width."""
+        stored = self._data.get("house_sides")
+        stored = stored if isinstance(stored, dict) else {}
+        return {side: _clean_house_side(stored.get(side)) for side in HOUSE_SIDES}
+
+    @house_sides.setter
+    def house_sides(self, value: dict[str, dict[str, Any]]) -> None:
+        """Set name and width of sides of the house, the ones not given keep theirs."""
+        sides = self.house_sides
+        for side, given in (value if isinstance(value, dict) else {}).items():
+            if side in sides and isinstance(given, dict):
+                sides[side] = _clean_house_side({**sides[side], **given})
+        self._data["house_sides"] = sides
+
+    @property
     def command_stagger(self) -> float:
         """Get command stagger delay in seconds between cover commands."""
         return self._data.get("command_stagger", 0.0)
@@ -536,6 +624,17 @@ class ShutterMaticStorage:
     def slider_drag_only(self, value: bool) -> None:
         """Set whether the panel sliders only move by dragging their knob."""
         self._data["slider_drag_only"] = bool(value)
+
+    @property
+    def panel_language(self) -> str:
+        """Get the language of the panel, "auto" = language of Home Assistant."""
+        value = self._data.get("panel_language", "auto")
+        return value if value in PANEL_LANGUAGES else "auto"
+
+    @panel_language.setter
+    def panel_language(self, value: str) -> None:
+        """Set the language of the panel, anything unknown means "auto"."""
+        self._data["panel_language"] = value if value in PANEL_LANGUAGES else "auto"
 
     @property
     def logbook_enabled(self) -> bool:
@@ -745,6 +844,8 @@ class ShutterMaticStorage:
         _repair_null_globals(data)
 
         self._data = data
+        self._migrate_facade_sides()
+        self.sync_side_facades()
         self._invalidate_cache()
         await self.async_save()
 

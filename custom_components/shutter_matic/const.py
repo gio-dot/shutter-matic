@@ -46,3 +46,6 @@ SIGNAL_ENTITIES_CHANGED: Final = f"{DOMAIN}_entities_changed"
 
 # Accent colour of the panel, as an HTML colour input writes it
 ACCENT_COLOR_PATTERN = r"\A#[0-9a-fA-F]{6}\Z"
+
+# Languages of the panel, "auto" follows the language of Home Assistant
+PANEL_LANGUAGES = ("auto", "en", "de", "fr", "it", "es")

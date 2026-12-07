@@ -29,6 +29,9 @@ const SCENARIO_ICON_CHOICES = [
 /* ============================================================
  * i18n translations
  * ============================================================ */
+// Each language under its own name, so it can be found whatever the current one
+const LANGUAGE_NAMES = { de: "Deutsch", en: "English", es: "Español", fr: "Français", it: "Italiano" };
+
 const I18N = {
   en: {
     title: "Shutter Matic",
@@ -143,8 +146,8 @@ const I18N = {
     comfort_neutral: "Neutral",
     cover_add: "Add covers",
     // Facades
-    facade_direction: "Direction",
-    facade_direction_hint: "Presets azimuth values with house rotation applied.",
+    facade_direction: "Side",
+    facade_direction_hint: "Left and right are seen from outside the house, looking at the living area.",
     facade_azimuth_start: "Azimuth start",
     facade_azimuth_end: "Azimuth end",
     facade_azimuth_hint: "Real compass bearings where sun enters/exits this facade.",
@@ -154,10 +157,23 @@ const I18N = {
     facade_add: "Add facade",
     facade_no_covers: "No covers assigned",
     facade_sun_active: "Sun on facade",
-    facade_dir_north: "North",
-    facade_dir_east: "East",
-    facade_dir_south: "South",
-    facade_dir_west: "West",
+    facade_dir_north: "Back",
+    facade_dir_east: "Right side",
+    facade_dir_south: "Living area",
+    facade_dir_west: "Left side",
+    facade_facing: "Faces toward",
+    facade_width: "Width",
+    facade_width_hint: "How wide the facade is, in degrees. The sun counts as being on the facade while it is at most half of this value away from the direction the facade faces. Wider = the sun counts earlier and for longer.",
+    facade_advanced: "Exact azimuth range",
+    facade_range_text: "From {start}° to {end}° ({width}° wide).",
+    facade_sun_today: "Today the sun is on this facade from {entry} to {exit}.",
+    facade_sun_never: "Today the sun does not reach this facade.",
+    house_sides_title: "Sides of the house",
+    house_sides_hint: "Each side turns with the house. A facade set to a side of the house follows its range. Name and width can be changed here; a side without a name uses its default name. Left and right are seen from outside, looking at the living area.",
+    facade_mode_side: "Side of the house",
+    facade_mode_custom: "Custom orientation",
+    facade_mode_side_note: "Follows the house: when you turn the house or change the width of the side in Settings > House, this facade follows.",
+    facade_mode_custom_note: "Has its own compass direction and width, which do not change when the house is turned.",
     // Rules
     rule_priority: "Priority",
     rule_target_pos: "Target position",
@@ -181,16 +197,21 @@ const I18N = {
     rule_add: "Add rule",
     rule_new: "New rule",
     rule_run: "Run now",
-    rule_shortcut: "Add shortcut in Covers",
+    rule_shortcut: "Shortcut in Covers",
+    rule_shortcut_none: "None",
+    rule_shortcut_with: "With conditions",
+    rule_shortcut_without: "Without conditions",
+    rule_run_title_with: "Manual action with rule check: {name}",
+    rule_run_title_without: "Manual action without rule check: {name}",
+    rule_run_hint_with: "Moves the covers whose conditions are met now.",
+    rule_run_hint_without: "Moves the covers whatever the conditions say.",
+    rule_run_col_cover: "Cover",
+    rule_run_col_result: "Result",
     cover_run_rules: "Run rule:",
     settings_slider_drag_only: "Move sliders by their knob only",
     settings_slider_drag_only_hint: "A tap or click elsewhere on a position slider does nothing, so a cover cannot be moved by accident.",
-    rule_run_confirm: "Run the rule “{name}” now?",
-    rule_run_ignores: "Conditions are not checked.",
-    rule_run_targets: "Moves: {list}",
     rule_run_pause_timed: "Covers the automation would move elsewhere are paused for {minutes} min.",
     rule_run_pause_event: "Covers the automation would move elsewhere are paused to the next event.",
-    rule_run_protections: "Open windows, wind protection and covers with automation off are respected.",
     rule_run_unsaved: "Unsaved changes are not included.",
     rule_run_skipped: "Not moved:",
     rule_run_failed: "The rule could not be run: ",
@@ -200,6 +221,7 @@ const I18N = {
     rule_run_reason_locked: "window open",
     rule_run_reason_automation_off: "automation off",
     rule_run_reason_unavailable: "unavailable",
+    rule_run_reason_conditions: "conditions not met",
     rule_warn_matches_none: "No conditions and no facade or cover selected: automation never applies this rule.",
     rule_name_required: "Please enter a name for the rule.",
     rule_save_applies: "The rule takes effect right away and can move covers.",
@@ -273,8 +295,8 @@ const I18N = {
     settings_comfort_hysteresis_hint: "Temperature buffer at comfort boundaries to prevent oscillation between modes (e.g. 1.0 = mode only changes 1 degree past threshold).",
     settings_threshold_hysteresis: "Threshold buffer",
     settings_threshold_hysteresis_hint: "Deadband for the rule conditions \"temperature above/below\". A condition turns true only above threshold + buffer and false only below threshold - buffer, so an outdoor sensor lingering at the threshold no longer flips the rule with every reading. 0 disables the buffer.",
-    settings_house_rotation: "House rotation (degrees)",
-    settings_house_rotation_hint: "Offset from true north (-180 to 180, positive = clockwise). Applied automatically when selecting a facade direction. Drag the house in the compass, hold Shift to snap to 45°.",
+    settings_house_rotation: "Living area orientation (degrees)",
+    settings_house_rotation_hint: "Compass direction the living area faces, the side of the house drawn with the thick line (0 = north, 90 = east, 180 = south, 270 = west). Facades set to a side of the house follow it. Drag the house in the compass, hold Shift to snap to 45°.",
     settings_house_rotation_reset: "Reset",
     settings_section_general: "General",
     settings_accent_color: "Accent colour",
@@ -395,6 +417,9 @@ const I18N = {
     settings_import_success: "Configuration imported successfully.",
     settings_import_error: "Import failed",
     settings_export_error: "Export failed",
+    settings_language: "Language",
+    settings_language_hint: "Language of this panel. Automatic follows the Home Assistant language.",
+    settings_language_auto: "Automatic (as Home Assistant)",
   },
   de: {
     title: "Shutter Matic",
@@ -507,8 +532,8 @@ const I18N = {
     comfort_heating: "Heizen",
     comfort_neutral: "Neutral",
     cover_add: "Behänge hinzufügen",
-    facade_direction: "Richtung",
-    facade_direction_hint: "Setzt Azimutwerte mit Hausrotation automatisch.",
+    facade_direction: "Seite",
+    facade_direction_hint: "Links und rechts gelten von außen gesehen, mit Blick auf den Wohnbereich.",
     facade_azimuth_start: "Azimut Start",
     facade_azimuth_end: "Azimut Ende",
     facade_azimuth_hint: "Echte Kompasspeilungen, an denen die Sonne die Fassade erreicht/verlässt.",
@@ -518,10 +543,23 @@ const I18N = {
     facade_add: "Fassade hinzufügen",
     facade_no_covers: "Keine Behänge zugewiesen",
     facade_sun_active: "Sonne auf Fassade",
-    facade_dir_north: "Norden",
-    facade_dir_east: "Osten",
-    facade_dir_south: "Süden",
-    facade_dir_west: "Westen",
+    facade_dir_north: "Rückseite",
+    facade_dir_east: "Rechte Seite",
+    facade_dir_south: "Wohnbereich",
+    facade_dir_west: "Linke Seite",
+    facade_facing: "Ausgerichtet nach",
+    facade_width: "Breite",
+    facade_width_hint: "Wie breit die Fassade ist, in Grad. Die Sonne zählt als auf der Fassade, solange sie höchstens die Hälfte dieses Werts von der Ausrichtung der Fassade abweicht. Breiter = die Sonne zählt früher und länger.",
+    facade_advanced: "Genauer Azimutbereich",
+    facade_range_text: "Von {start}° bis {end}° ({width}° breit).",
+    facade_sun_today: "Heute scheint die Sonne von {entry} bis {exit} auf diese Fassade.",
+    facade_sun_never: "Heute erreicht die Sonne diese Fassade nicht.",
+    house_sides_title: "Seiten des Hauses",
+    house_sides_hint: "Jede Seite dreht sich mit dem Haus. Eine Fassade, die einer Seite des Hauses zugeordnet ist, folgt deren Bereich. Name und Breite lassen sich hier ändern; eine Seite ohne Namen behält ihren Standardnamen. Links und rechts gelten von außen gesehen, mit Blick auf den Wohnbereich.",
+    facade_mode_side: "Seite des Hauses",
+    facade_mode_custom: "Eigene Ausrichtung",
+    facade_mode_side_note: "Folgt dem Haus: Wenn du das Haus drehst oder die Breite der Seite unter Einstellungen > Haus änderst, folgt diese Fassade.",
+    facade_mode_custom_note: "Hat eine eigene Himmelsrichtung und Breite, die sich beim Drehen des Hauses nicht ändern.",
     rule_priority: "Priorität",
     rule_target_pos: "Zielposition",
     rule_target_pos_hint: "Position bei Regelübereinstimmung (0 = geschlossen, 100 = offen).",
@@ -545,15 +583,20 @@ const I18N = {
     rule_new: "Neue Regel",
     rule_run: "Jetzt ausführen",
     rule_shortcut: "Verknüpfung in Rollläden",
+    rule_shortcut_none: "Keine",
+    rule_shortcut_with: "Mit Bedingungen",
+    rule_shortcut_without: "Ohne Bedingungen",
+    rule_run_title_with: "Manuelle Aktion mit Regelprüfung: {name}",
+    rule_run_title_without: "Manuelle Aktion ohne Regelprüfung: {name}",
+    rule_run_hint_with: "Fährt die Rollläden, deren Bedingungen jetzt erfüllt sind.",
+    rule_run_hint_without: "Fährt die Rollläden, egal was die Bedingungen sagen.",
+    rule_run_col_cover: "Rollladen",
+    rule_run_col_result: "Ergebnis",
     cover_run_rules: "Regel ausführen:",
     settings_slider_drag_only: "Regler nur am Knopf verschieben",
     settings_slider_drag_only_hint: "Ein Tippen oder Klicken an anderer Stelle des Positionsreglers bewirkt nichts, so fährt kein Rollladen aus Versehen.",
-    rule_run_confirm: "Regel „{name}“ jetzt ausführen?",
-    rule_run_ignores: "Bedingungen werden nicht geprüft.",
-    rule_run_targets: "Fährt: {list}",
     rule_run_pause_timed: "Rollläden, die die Automatik anders stellen würde, pausieren {minutes} Min.",
     rule_run_pause_event: "Rollläden, die die Automatik anders stellen würde, pausieren bis zum nächsten Ereignis.",
-    rule_run_protections: "Offene Fenster, Windschutz und Rollläden ohne Automatik werden beachtet.",
     rule_run_unsaved: "Nicht gespeicherte Änderungen zählen nicht.",
     rule_run_skipped: "Nicht gefahren:",
     rule_run_failed: "Die Regel konnte nicht ausgeführt werden: ",
@@ -563,6 +606,7 @@ const I18N = {
     rule_run_reason_locked: "Fenster offen",
     rule_run_reason_automation_off: "Automatik aus",
     rule_run_reason_unavailable: "nicht verfügbar",
+    rule_run_reason_conditions: "Bedingungen nicht erfüllt",
     rule_warn_matches_none: "Keine Bedingungen und weder Fassade noch Rollladen gewählt: Die Automatik wendet diese Regel nie an.",
     rule_name_required: "Bitte einen Namen für die Regel eingeben.",
     rule_save_applies: "Die Regel gilt sofort und kann Rollläden bewegen.",
@@ -632,8 +676,8 @@ const I18N = {
     settings_comfort_hysteresis_hint: "Temperaturpuffer an Komfortgrenzen, um Pendeln zwischen Modi zu verhindern (z. B. 1,0 = Moduswechsel erst 1 Grad jenseits des Schwellwerts).",
     settings_threshold_hysteresis: "Schwellwert-Puffer",
     settings_threshold_hysteresis_hint: "Totband für die Regelbedingungen \"Temperatur über/unter\". Eine Bedingung wird erst oberhalb von Schwelle + Puffer wahr und erst unterhalb von Schwelle - Puffer falsch. So kippt eine Regel nicht mehr bei jedem Messwert, wenn der Außensensor an der Schwelle verweilt. 0 schaltet den Puffer ab.",
-    settings_house_rotation: "Hausrotation (Grad)",
-    settings_house_rotation_hint: "Abweichung von exakt Nord (-180 bis 180, positiv = im Uhrzeigersinn). Wird automatisch bei der Fassaden-Richtungswahl angewendet. Haus im Kompass ziehen, mit Shift auf 45° einrasten.",
+    settings_house_rotation: "Ausrichtung des Wohnbereichs (Grad)",
+    settings_house_rotation_hint: "Himmelsrichtung, in die der Wohnbereich zeigt, die Seite des Hauses mit dem dicken Strich (0 = Nord, 90 = Ost, 180 = Süd, 270 = West). Fassaden, die einer Seite des Hauses zugeordnet sind, folgen ihr. Haus im Kompass ziehen, mit Shift auf 45° einrasten.",
     settings_house_rotation_reset: "Zurücksetzen",
     settings_section_general: "Allgemein",
     settings_accent_color: "Akzentfarbe",
@@ -754,6 +798,9 @@ const I18N = {
     settings_import_success: "Konfiguration erfolgreich importiert.",
     settings_import_error: "Import fehlgeschlagen",
     settings_export_error: "Export fehlgeschlagen",
+    settings_language: "Sprache",
+    settings_language_hint: "Sprache dieses Panels. Automatisch folgt der Sprache von Home Assistant.",
+    settings_language_auto: "Automatisch (wie Home Assistant)",
   },
   fr: {
     title: "Shutter Matic",
@@ -868,8 +915,8 @@ const I18N = {
     comfort_neutral: "Neutre",
     cover_add: "Ajouter des volets",
     // Facades
-    facade_direction: "Orientation",
-    facade_direction_hint: "Préremplit les valeurs d'azimut en tenant compte de la rotation de la maison.",
+    facade_direction: "Côté",
+    facade_direction_hint: "Gauche et droite s'entendent vus de l'extérieur, face à la zone de vie.",
     facade_azimuth_start: "Azimut début",
     facade_azimuth_end: "Azimut fin",
     facade_azimuth_hint: "Relèvements réels (boussole) où le soleil arrive sur cette façade et la quitte.",
@@ -879,10 +926,23 @@ const I18N = {
     facade_add: "Ajouter une façade",
     facade_no_covers: "Aucun volet associé",
     facade_sun_active: "Soleil sur la façade",
-    facade_dir_north: "Nord",
-    facade_dir_east: "Est",
-    facade_dir_south: "Sud",
-    facade_dir_west: "Ouest",
+    facade_dir_north: "Arrière",
+    facade_dir_east: "Côté droit",
+    facade_dir_south: "Zone de vie",
+    facade_dir_west: "Côté gauche",
+    facade_facing: "Orientée vers",
+    facade_width: "Largeur",
+    facade_width_hint: "Largeur de la façade, en degrés. Le soleil compte comme sur la façade tant qu'il s'écarte au plus de la moitié de cette valeur de la direction vers laquelle elle est orientée. Plus large = le soleil compte plus tôt et plus longtemps.",
+    facade_advanced: "Plage d'azimut exacte",
+    facade_range_text: "De {start}° à {end}° ({width}° de large).",
+    facade_sun_today: "Aujourd'hui le soleil est sur cette façade de {entry} à {exit}.",
+    facade_sun_never: "Aujourd'hui le soleil n'atteint pas cette façade.",
+    house_sides_title: "Côtés de la maison",
+    house_sides_hint: "Chaque côté tourne avec la maison. Une façade rattachée à un côté de la maison en suit la plage. Le nom et la largeur se changent ici ; un côté sans nom garde son nom par défaut. Gauche et droite s'entendent vus de l'extérieur, face à la zone de vie.",
+    facade_mode_side: "Côté de la maison",
+    facade_mode_custom: "Orientation personnalisée",
+    facade_mode_side_note: "Suit la maison : quand vous tournez la maison ou changez la largeur du côté dans Paramètres > Maison, cette façade suit.",
+    facade_mode_custom_note: "A sa propre direction et sa propre largeur, qui ne changent pas quand la maison tourne.",
     // Rules
     rule_priority: "Priorité",
     rule_target_pos: "Position cible",
@@ -907,15 +967,20 @@ const I18N = {
     rule_new: "Nouvelle règle",
     rule_run: "Exécuter maintenant",
     rule_shortcut: "Raccourci dans Volets",
+    rule_shortcut_none: "Aucun",
+    rule_shortcut_with: "Avec conditions",
+    rule_shortcut_without: "Sans conditions",
+    rule_run_title_with: "Action manuelle avec contrôle des règles : {name}",
+    rule_run_title_without: "Action manuelle sans contrôle des règles : {name}",
+    rule_run_hint_with: "Déplace les volets dont les conditions sont remplies maintenant.",
+    rule_run_hint_without: "Déplace les volets quelles que soient les conditions.",
+    rule_run_col_cover: "Volet",
+    rule_run_col_result: "Résultat",
     cover_run_rules: "Exécuter une règle :",
     settings_slider_drag_only: "Déplacer les curseurs par leur bouton uniquement",
     settings_slider_drag_only_hint: "Un appui ou un clic ailleurs sur un curseur de position est sans effet : aucun volet ne bouge par erreur.",
-    rule_run_confirm: "Exécuter la règle « {name} » maintenant ?",
-    rule_run_ignores: "Les conditions ne sont pas vérifiées.",
-    rule_run_targets: "Déplace : {list}",
     rule_run_pause_timed: "Les volets que l’automatisme placerait ailleurs sont mis en pause pendant {minutes} min.",
     rule_run_pause_event: "Les volets que l’automatisme placerait ailleurs sont mis en pause jusqu’au prochain événement.",
-    rule_run_protections: "Fenêtres ouvertes, protection vent et volets sans automatisme sont respectés.",
     rule_run_unsaved: "Les modifications non enregistrées sont ignorées.",
     rule_run_skipped: "Non déplacés :",
     rule_run_failed: "La règle n’a pas pu être exécutée : ",
@@ -925,6 +990,7 @@ const I18N = {
     rule_run_reason_locked: "fenêtre ouverte",
     rule_run_reason_automation_off: "automatisme désactivé",
     rule_run_reason_unavailable: "indisponible",
+    rule_run_reason_conditions: "conditions non remplies",
     rule_warn_matches_none: "Aucune condition, ni façade ni volet choisi : l’automatisme n’applique jamais cette règle.",
     rule_name_required: "Veuillez donner un nom à la règle.",
     rule_save_applies: "La règle s’applique immédiatement et peut déplacer des volets.",
@@ -998,8 +1064,8 @@ const I18N = {
     settings_comfort_hysteresis_hint: "Marge de température aux limites de confort pour éviter l'oscillation entre les modes (ex. 1,0 = le mode ne change qu'un degré au-delà du seuil).",
     settings_threshold_hysteresis: "Marge de seuil",
     settings_threshold_hysteresis_hint: "Zone morte pour les conditions de règle « température supérieure/inférieure à ». Une condition ne devient vraie qu'au-dessus de seuil + marge et fausse qu'en dessous de seuil - marge : un capteur extérieur qui stagne au seuil ne fait plus basculer la règle à chaque mesure. 0 désactive la marge.",
-    settings_house_rotation: "Rotation de la maison (degrés)",
-    settings_house_rotation_hint: "Décalage par rapport au nord géographique (-180 à 180, positif = sens horaire). Appliqué automatiquement lors du choix d'une orientation de façade. Faites glisser la maison sur la boussole, maintenez Maj pour aligner par pas de 45°.",
+    settings_house_rotation: "Orientation de la zone de vie (degrés)",
+    settings_house_rotation_hint: "Direction de la boussole vers laquelle la zone de vie est orientée, le côté de la maison dessiné avec le trait épais (0 = nord, 90 = est, 180 = sud, 270 = ouest). Les façades rattachées à un côté de la maison la suivent. Faites glisser la maison sur la boussole, maintenez Maj pour aligner par pas de 45°.",
     settings_house_rotation_reset: "Réinitialiser",
     settings_section_general: "Général",
     settings_accent_color: "Couleur d’accent",
@@ -1120,6 +1186,787 @@ const I18N = {
     settings_import_success: "Configuration importée avec succès.",
     settings_import_error: "Échec de l'import",
     settings_export_error: "Échec de l'export",
+    settings_language: "Langue",
+    settings_language_hint: "Langue de ce panneau. Automatique suit la langue de Home Assistant.",
+    settings_language_auto: "Automatique (comme Home Assistant)",
+  },
+  it: {
+    title: "Shutter Matic",
+    version_link_title: "Apri le note di rilascio su GitHub",
+    update_badge_title: "Aggiornamento disponibile - apri le note di rilascio su GitHub",
+    tabs: { covers: "Tapparelle", facades: "Facciate", rules: "Regole", scenarios: "Scenari", settings: "Impostazioni", log: "Registro" },
+    nav_label: "Sezioni",
+    loading: "Caricamento della configurazione...",
+    error_load: "Impossibile caricare la configurazione.",
+    retry: "Riprova",
+    saved: "Salvato",
+    save: "Salva",
+    cancel: "Annulla",
+    delete: "Elimina",
+    confirm_delete: "Eliminare davvero?",
+    add: "Aggiungi",
+    edit: "Modifica",
+    close: "Chiudi",
+    none: "Nessuno",
+    enabled: "Attiva",
+    active: "Attivo",
+    activate: "Attiva",
+    name: "Nome",
+    cover_facade: "Facciata",
+    cover_facade_hint: "Determina quali regole di facciata valgono per questa tapparella.",
+    cover_status: "Stato",
+    cover_pause_duration: "Durata della pausa (min)",
+    cover_pause_duration_hint: "Per quanto tempo l'automazione resta in pausa dopo un comando manuale. 0 = pausa fino al prossimo evento (cambio di regola). Vuoto = valore globale.",
+    cover_indoor_temp: "Sensore di temperatura interna",
+    cover_indoor_temp_hint: "Sensore per singola tapparella per la modalità comfort. Sostituisce il sensore globale.",
+    cover_lock_sensor: "Sensore di blocco",
+    cover_lock_sensor_hint: "Contatto della finestra. Quando è aperta, la tapparella va alla posizione di blocco (sicurezza).",
+    cover_lock_position: "Posizione di blocco",
+    cover_lock_position_hint: "Posizione da raggiungere quando la finestra è aperta. Vuoto = valore globale.",
+    cover_vent_sensor: "Sensore di ventilazione",
+    cover_vent_sensor_hint: "Contatto per l'anta a ribalta. Quando è inclinata, la tapparella va alla posizione di ventilazione.",
+    cover_vent_position: "Posizione di ventilazione",
+    cover_vent_position_hint: "Posizione da raggiungere quando la finestra è a ribalta. Vuoto = valore globale.",
+    cover_comfort_min: "Temp. comfort min",
+    cover_comfort_max: "Temp. comfort max",
+    cover_comfort_hint: "Intervallo di comfort per stanza. Vuoto = valori globali delle impostazioni.",
+    cover_preemptive_shading: "Ombreggiatura preventiva attiva",
+    cover_preemptive_shading_hint: "Se attiva, il sensore solare globale può far scendere la tapparella anche dentro la zona di comfort. Disattivala nelle stanze dove si vuole scaldare in fretta (es. bagno).",
+    cover_inverted: "Invertita",
+    cover_inverted_hint: "Attiva se 100% significa chiusa (motore con direzione invertita).",
+    cover_lock_tilt: "Inclinazione di blocco",
+    cover_vent_tilt: "Inclinazione di ventilazione",
+    cover_inverted_tilt: "Inclinazione invertita",
+    cover_min_pos_change: "Variazione minima di posizione",
+    cover_min_pos_change_hint: "Differenza minima di posizione per avviare un movimento. Vuoto = valore globale.",
+    cover_min_time: "Tempo minimo tra due cambi (s)",
+    cover_min_time_hint: "Secondi minimi tra due cambi di posizione. Vuoto = valore globale.",
+    cover_section_base: "Generale",
+    cover_section_sensors: "Sensori",
+    cover_section_advanced: "Avanzate",
+    cover_section_tilt: "Inclinazione",
+    cover_auto_enabled: "Automazione attiva",
+    cover_temp: "Temp.",
+    cover_current_pos: "Attuale",
+    cover_target_pos: "Obiettivo",
+    cover_position: "Posizione",
+    cover_position_target_label: "Obiettivo",
+    cover_hysteresis_position: "Variazione di posizione troppo piccola",
+    cover_hysteresis_time: "Troppo presto dall'ultimo cambio",
+    cover_rule: "Regola",
+    cover_no_rule: "–",
+    cover_resume: "Riprendi",
+    cover_goto_rule: "Apri la regola",
+    cover_remove: "Rimuovi tapparella",
+    rule_next_event: "Prossimo evento",
+    rule_next_active: "Attiva ora",
+    rule_next_if: "se",
+    rule_next_or: "oppure",
+    rule_next_scenario_off: "Disattivata nello scenario attuale",
+    cover_auto_switch: "Automazione di questa tapparella",
+    cover_auto_off: "Automazione spenta: nessuna regola muove questa tapparella. Blocco, ventilazione e protezione dal vento restano attivi.",
+    cover_sort_manual: "Manuale",
+    cover_drag: "Trascina per spostare",
+    cover_unsaved: "Modifiche non salvate: {n}",
+    cover_no_changes: "Nessuna modifica",
+    cover_saving: "Salvataggio…",
+    cover_save_failed: "Non salvato:",
+    cover_discard: "Scarta",
+    cover_save_confirm: "Salvare queste modifiche per {name}?",
+    cover_save_ok: "Sì, salva",
+    rule_save_confirm: "Salvare le modifiche alla regola \"{name}\"?",
+    scenario_save_confirm: "Salvare le modifiche allo scenario \"{name}\"?",
+    facade_save_confirm: "Salvare le modifiche alla facciata \"{name}\"?",
+    settings_save_confirm: "Salvare queste impostazioni?",
+    scenario_unsaved: "Modifiche non salvate",
+    info_workday: "Giorno feriale",
+    info_weekend: "Fine settimana",
+    info_holiday: "Festivo",
+    info_next_holiday: "prossima festa {date}",
+    info_workday_title: "Oggi secondo il sensore dei giorni lavorativi, e la prossima festa da lunedì a venerdì",
+    cover_keep: "Mantieni questa tapparella",
+    cover_remove_pending: "Questa tapparella verrà rimossa quando premi Salva.",
+    cover_remove_confirm: "Rimuovere {name} da Shutter Matic? Le sue impostazioni andranno perse.",
+    cover_remove_ok: "Sì, rimuovi",
+    value_on: "on",
+    value_off: "off",
+    value_default: "predefinito",
+    cover_last_change: "Ultimo cambio",
+    cover_just_now: "proprio ora",
+    time_ago_min: "{n} min fa",
+    time_ago_h: "{n} h fa",
+    time_ago_h_m: "{h} h {m} min fa",
+    show_hint: "Mostra suggerimento",
+    comfort_cooling: "Raffrescamento",
+    comfort_heating: "Riscaldamento",
+    comfort_neutral: "Neutro",
+    cover_add: "Aggiungi tapparelle",
+    facade_direction: "Lato",
+    facade_direction_hint: "Destra e sinistra si intendono guardando la casa da fuori, dalla parte della zona giorno.",
+    facade_azimuth_start: "Azimut iniziale",
+    facade_azimuth_end: "Azimut finale",
+    facade_azimuth_hint: "Direzioni reali della bussola in cui il sole entra ed esce da questa facciata.",
+    facade_min_elevation: "Elevazione min.",
+    facade_min_elevation_hint: "Elevazione minima del sole perché questa facciata conti come esposta al sole.",
+    facade_covers: "Tapparelle assegnate",
+    facade_add: "Aggiungi facciata",
+    facade_no_covers: "Nessuna tapparella assegnata",
+    facade_sun_active: "Sole sulla facciata",
+    facade_dir_north: "Retro",
+    facade_dir_east: "Lato destro",
+    facade_dir_south: "Zona giorno",
+    facade_dir_west: "Lato sinistro",
+    facade_facing: "Rivolta verso",
+    facade_width: "Ampiezza",
+    facade_width_hint: "Quanto è larga la facciata, in gradi. Il sole conta come sulla facciata finché è lontano al massimo metà di questo valore dalla direzione verso cui è rivolta. Più larga = il sole conta prima e più a lungo.",
+    facade_advanced: "Intervallo di azimut esatto",
+    facade_range_text: "Da {start}° a {end}° ({width}° di ampiezza).",
+    facade_sun_today: "Oggi il sole è sulla facciata dalle {entry} alle {exit}.",
+    facade_sun_never: "Oggi il sole non raggiunge questa facciata.",
+    house_sides_title: "Lati della casa",
+    house_sides_hint: "Ogni lato ruota con la casa. Una facciata impostata su un lato della casa ne segue l'intervallo. Nome e ampiezza si cambiano qui; un lato senza nome usa il nome predefinito. Destra e sinistra si intendono guardando la casa da fuori, dalla parte della zona giorno.",
+    facade_mode_side: "Lato della casa",
+    facade_mode_custom: "Orientamento personalizzato",
+    facade_mode_side_note: "Segue la casa: quando ruoti la casa o cambi l'ampiezza del lato in Impostazioni > Casa, questa facciata lo segue.",
+    facade_mode_custom_note: "Ha una direzione e un'ampiezza sue, che non cambiano quando ruoti la casa.",
+    rule_priority: "Priorità",
+    rule_target_pos: "Posizione obiettivo",
+    rule_target_pos_hint: "Posizione della tapparella quando la regola si applica (0 = chiusa, 100 = completamente aperta).",
+    rule_target_tilt: "Inclinazione obiettivo",
+    rule_cover_positions: "Posizioni per tapparella",
+    rule_cover_positions_hint: "Lascia vuoto per usare la posizione obiettivo della regola.",
+    rule_cover_positions_count: "con posizione propria",
+    rule_cover_pos_label: "Posizione",
+    rule_cover_tilt_label: "Inclinazione",
+    rule_operator: "Operatore delle condizioni",
+    rule_operator_hint: "E = tutte le condizioni devono valere. O = ne basta una.",
+    rule_operator_and: "E (tutte devono valere)",
+    rule_operator_or: "O (ne basta una)",
+    rule_operator_and_short: "E",
+    rule_operator_or_short: "O",
+    rule_conditions: "Condizioni",
+    rule_facades: "Facciate",
+    rule_covers: "Tapparelle",
+    rule_assignment_hint: "Limita questa regola a certe facciate o tapparelle. Vuoto = vale per tutte le tapparelle.",
+    rule_add: "Aggiungi regola",
+    rule_new: "Nuova regola",
+    rule_run: "Esegui ora",
+    rule_shortcut: "Scorciatoia in Tapparelle",
+    rule_shortcut_none: "Nessuna",
+    rule_shortcut_with: "Con condizioni",
+    rule_shortcut_without: "Senza condizioni",
+    rule_run_title_with: "Azione manuale con controllo della regola: {name}",
+    rule_run_title_without: "Azione manuale senza controllo della regola: {name}",
+    rule_run_hint_with: "Muove le tapparelle le cui condizioni sono soddisfatte adesso.",
+    rule_run_hint_without: "Muove le tapparelle qualunque cosa dicano le condizioni.",
+    rule_run_col_cover: "Tapparella",
+    rule_run_col_result: "Risultato",
+    cover_run_rules: "Esegui regola:",
+    settings_slider_drag_only: "Muovi i cursori solo dal pomello",
+    settings_slider_drag_only_hint: "Un tocco o un clic in un altro punto del cursore di posizione non fa nulla, così una tapparella non si muove per errore.",
+    rule_run_pause_timed: "Le tapparelle che l'automazione porterebbe altrove restano in pausa per {minutes} min.",
+    rule_run_pause_event: "Le tapparelle che l'automazione porterebbe altrove restano in pausa fino al prossimo evento.",
+    rule_run_unsaved: "Le modifiche non salvate non sono incluse.",
+    rule_run_skipped: "Non mosse:",
+    rule_run_failed: "Impossibile eseguire la regola: ",
+    rule_run_pause_own: "Le tapparelle che l'automazione porterebbe altrove restano in pausa come dopo un comando manuale (alcune hanno una durata di pausa propria).",
+    rule_run_no_covers: "Questa regola non ha tapparelle da muovere.",
+    rule_run_reason_wind: "protezione dal vento",
+    rule_run_reason_locked: "finestra aperta",
+    rule_run_reason_automation_off: "automazione spenta",
+    rule_run_reason_unavailable: "non disponibile",
+    rule_run_reason_conditions: "condizioni non soddisfatte",
+    rule_warn_matches_none: "Nessuna condizione e nessuna facciata o tapparella selezionata: l'automazione non applica mai questa regola.",
+    rule_name_required: "Inserisci un nome per la regola.",
+    rule_save_applies: "La regola ha effetto subito e può muovere le tapparelle.",
+    rule_warn_no_conditions: "Nessuna condizione: la regola vale sempre.",
+    rule_warn_all_covers: "Nessuna facciata o tapparella selezionata: la regola vale per tutte le tapparelle.",
+    rule_duplicate: "Duplica",
+    rule_copy_suffix: "(copia)",
+    rule_add_condition: "Aggiungi condizione",
+    rule_no_conditions: "Nessuna condizione",
+    rule_reorder_hint: "Trascina per riordinare. Con più regole valide vince quella in alto.",
+    rule_drag_handle: "Trascina per riordinare",
+    cond_sun_on_facade: "Sole sulla facciata",
+    cond_sun_elevation_above: "Elevazione del sole sopra",
+    cond_sun_elevation_below: "Elevazione del sole sotto",
+    cond_temperature_above: "Temperatura esterna sopra",
+    cond_temperature_below: "Temperatura esterna sotto",
+    cond_temperature_comfort: "Comfort termico",
+    cond_time_between: "Ora tra",
+    cond_time_after_sunrise: "Ora dopo l'alba",
+    cond_time_after_sunset: "Ora dopo il tramonto",
+    cond_time_before_sunrise: "Ora prima dell'alba",
+    cond_time_before_sunset: "Ora prima del tramonto",
+    cond_state_is: "Lo stato è",
+    cond_numeric_state: "Valore numerico",
+    cond_weather_is: "Il meteo è",
+    cond_day_of_week: "Giorno della settimana",
+    cond_workday: "Sensore giorni lavorativi",
+    param_elevation: "Elevazione",
+    param_temperature: "Temperatura",
+    param_start_time: "Ora di inizio",
+    param_end_time: "Ora di fine",
+    param_offset: "Scarto (min)",
+    param_entity_id: "ID entità",
+    param_entity_search: "Cerca nome o ID entità…",
+    param_state: "Stato",
+    param_operator: "Confronto",
+    param_value: "Valore",
+    param_hysteresis: "Margine",
+    opt_above: "sopra",
+    opt_below: "sotto",
+    param_weather: "Condizione meteo",
+    param_mode: "Modalità",
+    param_days: "Giorni",
+    param_select_type: "Scegli il tipo di condizione",
+    cond_preview_active: "vale",
+    cond_preview_inactive: "non vale",
+    cond_preview_context: "dipende dal contesto",
+    day_mon: "Lun",
+    day_tue: "Mar",
+    day_wed: "Mer",
+    day_thu: "Gio",
+    day_fri: "Ven",
+    day_sat: "Sab",
+    day_sun: "Dom",
+    opt_on: "On (giorno lavorativo)",
+    opt_off: "Off (giorno non lavorativo)",
+    opt_cooling: "Raffrescamento",
+    opt_heating: "Riscaldamento",
+    scenario_add: "Aggiungi scenario",
+    scenario_icon: "Icona",
+    scenario_icon_custom: "Icona MDI personalizzata",
+    scenario_icon_custom_hint: "Inserisci il nome di una qualsiasi icona Material Design (es. mdi:lightbulb). L'elenco completo è su materialdesignicons.com.",
+    scenario_no_rules: "Nessuna regola configurata",
+    settings_outdoor_temp: "Sensore di temperatura esterna",
+    settings_outdoor_temp_short: "Esterna:",
+    settings_outdoor_temp_hint: "Usato per le condizioni di temperatura delle regole (temperatura sopra/sotto).",
+    settings_indoor_temp: "Sensore di temperatura interna (globale)",
+    settings_indoor_temp_hint: "Alternativa per le tapparelle senza un proprio sensore interno. Usato per la modalità comfort e per le decisioni di ombreggiatura.",
+    settings_weather: "Entità meteo",
+    settings_weather_hint: "Usata per le condizioni meteo delle regole (es. ombreggia solo con il sole).",
+    settings_comfort_min: "Temp. comfort min",
+    settings_comfort_max: "Temp. comfort max",
+    settings_comfort_hint: "Definisce l'intervallo di comfort. Sotto il minimo = riscaldamento (ombreggiatura spenta, si usa il calore del sole). Sopra il massimo = raffrescamento (ombreggiatura attiva). In mezzo = neutro (si mantiene la posizione attuale).",
+    settings_comfort_hysteresis: "Isteresi",
+    settings_comfort_hysteresis_hint: "Margine di temperatura ai limiti del comfort per evitare continui cambi di modalità (es. 1.0 = la modalità cambia solo un grado oltre la soglia).",
+    settings_threshold_hysteresis: "Margine di soglia",
+    settings_threshold_hysteresis_hint: "Zona morta per le condizioni \"temperatura sopra/sotto\". Una condizione diventa vera solo sopra soglia + margine e falsa solo sotto soglia - margine, così un sensore esterno che oscilla sulla soglia non cambia la regola a ogni lettura. 0 disattiva il margine.",
+    settings_house_rotation: "Orientamento della zona giorno (gradi)",
+    settings_house_rotation_hint: "Direzione della bussola verso cui è rivolta la zona giorno, il lato della casa disegnato con il trattino spesso (0 = nord, 90 = est, 180 = sud, 270 = ovest). Le facciate impostate su un lato della casa la seguono. Trascina la casa nella bussola, tieni premuto Maiusc per scattare a 45°.",
+    settings_house_rotation_reset: "Reimposta",
+    settings_section_general: "Generale",
+    settings_accent_color: "Colore d'accento",
+    settings_accent_color_hint: "Colore di cursori, interruttori, pulsanti, schede e link in questo pannello. I colori di stato restano invariati.",
+    settings_accent_theme: "Colore del tema",
+    settings_background: "Sfondo",
+    settings_background_hint: "Sfondo grigio di questo pannello, con testo chiaro. Il tema segue Home Assistant.",
+    settings_background_theme: "Tema",
+    settings_background_grey: "Grigio",
+    settings_slider_step: "Risoluzione dei cursori (%)",
+    settings_slider_step_hint: "Passo dei cursori di posizione nella scheda Tapparelle, da 1 a 25. 0% e 100% si possono sempre scegliere.",
+    settings_section_house: "Casa",
+    settings_section_facades: "Facciate",
+    param_duration: "Durata (min)",
+    param_unlimited: "nessun limite",
+    cond_window: "Prossima finestra: {start} – {end}",
+    cond_window_from: "Prossimo inizio: {start}",
+    settings_section_sensors: "Sensori",
+    settings_section_comfort: "Comfort",
+    settings_section_automation: "Automazione",
+    settings_pause_duration: "Durata predefinita della pausa (min)",
+    settings_pause_duration_hint: "Per quanto tempo l'automazione resta in pausa dopo un comando manuale. 0 = pausa fino al prossimo evento (cambio di regola). Si può cambiare per ogni tapparella.",
+    settings_lock_position: "Posizione di blocco predefinita",
+    settings_lock_position_hint: "Posizione da raggiungere quando la finestra è aperta (100 = completamente aperta). Si può cambiare per ogni tapparella.",
+    settings_lock_tilt_position: "Inclinazione di blocco predefinita",
+    settings_lock_tilt_position_hint: "Inclinazione quando la finestra è aperta. Lascia vuoto per non controllare l'inclinazione.",
+    settings_vent_position: "Posizione di ventilazione predefinita",
+    settings_vent_position_hint: "Posizione da raggiungere quando la finestra è a ribalta (es. 30 per lasciare uno spiraglio). Si può cambiare per ogni tapparella.",
+    settings_vent_tilt_position: "Inclinazione di ventilazione predefinita",
+    settings_vent_tilt_position_hint: "Inclinazione quando la finestra è a ribalta. Lascia vuoto per non controllare l'inclinazione.",
+    settings_min_position_change: "Variazione minima di posizione predefinita (%)",
+    settings_min_position_change_hint: "Differenza minima di posizione, in percentuale, per avviare un movimento. Si può cambiare per ogni tapparella.",
+    settings_min_time: "Tempo minimo predefinito tra due cambi (s)",
+    settings_min_time_hint: "Secondi minimi tra due cambi di posizione (protezione del motore). Si può cambiare per ogni tapparella.",
+    settings_command_stagger: "Ritardo tra i comandi (s)",
+    settings_command_stagger_hint: "Ritardo in secondi tra i comandi quando più tapparelle si muovono insieme. Consigliato 0.3-0.5 per i sistemi radio (Z-Wave, Zigbee). 0 = nessun ritardo.",
+    settings_logbook_enabled: "Scrivi nel registro eventi",
+    settings_logbook_enabled_hint: "Registra nel registro eventi di Home Assistant i movimenti delle tapparelle, blocco/sblocco, pausa/ripresa e protezione dal vento.",
+    settings_update_check_enabled: "Controlla gli aggiornamenti",
+    settings_update_check_enabled_hint: "All'apertura del pannello, interroga una volta l'API pubblica di GitHub per l'ultima versione e mostra un avviso di aggiornamento. Disattiva per evitare qualsiasi richiesta verso GitHub.",
+    settings_current_value: "Attuale",
+    settings_validation_min_max: "Il minimo deve essere inferiore al massimo",
+    settings_workday_sensor: "Sensore giorni lavorativi",
+    settings_workday_hint: "Sensore binario per riconoscere i giorni lavorativi (es. integrazione Workday di HA). Usato dalla condizione \"giorno lavorativo\" nelle regole.",
+    settings_section_wind: "Protezione dal vento",
+    settings_wind_hint: "Funzione di sicurezza: alza tutte le tapparelle quando la velocità del vento supera la soglia. Si disattiva quando la velocità scende sotto la soglia meno l'isteresi.",
+    settings_wind_sensor: "Sensore velocità del vento",
+    settings_wind_threshold: "Soglia (attivazione)",
+    settings_wind_hysteresis: "Isteresi (differenza di disattivazione)",
+    settings_section_solar: "Ombreggiatura preventiva",
+    settings_solar_hint: "Sensore di radiazione solare (es. potenza FV in W, irraggiamento in W/m² o illuminamento in lux). Quando la soglia viene superata, l'ombreggiatura parte anche dentro la zona di comfort.",
+    settings_solar_sensor: "Sensore di intensità solare",
+    settings_solar_threshold: "Soglia di intensità solare",
+    settings_solar_threshold_hint: "L'ombreggiatura parte dentro la zona di comfort quando questo valore viene superato.",
+    settings_solar_hysteresis: "Margine di soglia",
+    settings_solar_hysteresis_hint: "Zona morta nell'unità del sensore. L'ombreggiatura parte sopra soglia + margine e si ferma solo sotto soglia - margine, così un sensore che oscilla sulla soglia non la attiva a ogni lettura. 0 disattiva il margine.",
+    settings_solar_short: "Sole:",
+    status_auto: "Auto",
+    status_paused: "In pausa",
+    pause_next_event: "fino al prossimo evento",
+    cover_sort: "Ordina per",
+    cover_sort_reverse: "Ordine inverso",
+    cover_current_rule: "Ora",
+    cover_next_rule: "Poi",
+    cover_waiting_rule: "Oppure",
+    cover_waiting_when: "quando",
+    forecast_tomorrow: "domani",
+    forecast_hint: "Ora prevista da orologio, sole e calendario dei giorni lavorativi, se le altre condizioni restano come adesso.",
+    forecast_calendar_missing: "Festività non considerate: nessun calendario dei giorni lavorativi per una condizione di giorno lavorativo.",
+    cover_slider_hint: "Muovere una tapparella da qui conta come comando manuale e mette in pausa la sua automazione.",
+    status_manual: "Manuale",
+    status_locked: "Bloccata",
+    status_venting: "In ventilazione",
+    status_wind_protected: "Protetta dal vento",
+    weather_sunny: "Soleggiato",
+    weather_cloudy: "Nuvoloso",
+    weather_partlycloudy: "Parzialmente nuvoloso",
+    weather_rainy: "Pioggia",
+    weather_pouring: "Pioggia forte",
+    weather_snowy: "Neve",
+    weather_snowy_rainy: "Nevischio",
+    weather_windy: "Ventoso",
+    weather_windy_variant: "Ventoso e nuvoloso",
+    weather_fog: "Nebbia",
+    weather_hail: "Grandine",
+    weather_lightning: "Fulmini",
+    weather_lightning_rainy: "Temporale",
+    weather_exceptional: "Maltempo eccezionale",
+    weather_clear_night: "Notte serena",
+    weather_unknown: "Sconosciuto",
+    info_sun_title: "Posizione del sole (azimut / elevazione)",
+    info_outdoor_title: "Temperatura esterna",
+    info_solar_title: "Intensità solare",
+    info_solar_exceeded_title: "Intensità solare sopra la soglia - ombreggiatura preventiva attiva",
+    rule_active_for: "Attiva per",
+    rule_covers_count: "tapparella/e",
+    rule_inactive: "Non corrisponde",
+    master_enabled: "Automazione",
+    master_enabled_hint: "Blocco e ventilazione restano attivi anche con l'automazione disattivata.",
+    log_time: "Ora",
+    log_event: "Evento",
+    log_cover: "Tapparella",
+    log_message: "Dettagli",
+    log_type_position: "Posizione",
+    log_type_status: "Stato",
+    log_type_rule: "Regola",
+    log_type_wind: "Vento",
+    log_loading: "Caricamento del registro...",
+    log_empty: "Nessuna voce nel registro degli ultimi 3 giorni.",
+    log_filter_all: "Tutti",
+    log_clear: "Cancella registro",
+    log_clear_confirm: "Eliminare tutte le voci del registro?",
+    settings_section_backup: "Backup",
+    settings_backup_hint: "Esporta l'intera configurazione in un file JSON. L'importazione sostituisce tutte le impostazioni, tapparelle, facciate, regole e scenari.",
+    settings_export: "Esporta configurazione",
+    settings_import: "Importa configurazione",
+    settings_import_confirm: "Questo sostituirà l'intera configurazione. Continuare?",
+    settings_import_success: "Configurazione importata con successo.",
+    settings_import_error: "Importazione non riuscita",
+    settings_export_error: "Esportazione non riuscita",
+    settings_language: "Lingua",
+    settings_language_hint: "Lingua di questo pannello. Automatica segue la lingua di Home Assistant.",
+    settings_language_auto: "Automatica (come Home Assistant)",
+  },
+  es: {
+    title: "Shutter Matic",
+    version_link_title: "Abrir las notas de la versión en GitHub",
+    update_badge_title: "Actualización disponible - abrir las notas de la versión en GitHub",
+    tabs: { covers: "Persianas", facades: "Fachadas", rules: "Reglas", scenarios: "Escenarios", settings: "Ajustes", log: "Registro" },
+    nav_label: "Secciones",
+    loading: "Cargando la configuración...",
+    error_load: "No se pudo cargar la configuración.",
+    retry: "Reintentar",
+    saved: "Guardado",
+    save: "Guardar",
+    cancel: "Cancelar",
+    delete: "Eliminar",
+    confirm_delete: "¿Eliminar de verdad?",
+    add: "Añadir",
+    edit: "Editar",
+    close: "Cerrar",
+    none: "Ninguno",
+    enabled: "Activada",
+    active: "Activo",
+    activate: "Activar",
+    name: "Nombre",
+    cover_facade: "Fachada",
+    cover_facade_hint: "Determina qué reglas de fachada se aplican a esta persiana.",
+    cover_status: "Estado",
+    cover_pause_duration: "Duración de la pausa (min)",
+    cover_pause_duration_hint: "Cuánto tiempo se pausa la automatización tras un manejo manual. 0 = pausa hasta el próximo evento (cambio de regla). Vacío = valor global.",
+    cover_indoor_temp: "Sensor de temperatura interior",
+    cover_indoor_temp_hint: "Sensor propio de la persiana para el modo confort. Sustituye al sensor global.",
+    cover_lock_sensor: "Sensor de bloqueo",
+    cover_lock_sensor_hint: "Contacto de la ventana. Con la ventana abierta, la persiana va a la posición de bloqueo (seguridad).",
+    cover_lock_position: "Posición de bloqueo",
+    cover_lock_position_hint: "Posición de destino con la ventana abierta. Vacío = valor global.",
+    cover_vent_sensor: "Sensor de ventilación",
+    cover_vent_sensor_hint: "Contacto de ventana oscilante. Con la ventana inclinada, la persiana va a la posición de ventilación.",
+    cover_vent_position: "Posición de ventilación",
+    cover_vent_position_hint: "Posición de destino con la ventana inclinada. Vacío = valor global.",
+    cover_comfort_min: "Temp. confort mín.",
+    cover_comfort_max: "Temp. confort máx.",
+    cover_comfort_hint: "Rango de confort por habitación. Vacío = valores globales de los ajustes.",
+    cover_preemptive_shading: "Sombreado preventivo activado",
+    cover_preemptive_shading_hint: "Si está activado, el sensor solar global puede iniciar el sombreado dentro de la zona de confort. Desactívalo en habitaciones donde se quiera calentar rápido (p. ej. el baño).",
+    cover_inverted: "Invertida",
+    cover_inverted_hint: "Actívalo si 100% significa cerrada (motor con el sentido invertido).",
+    cover_lock_tilt: "Inclinación de bloqueo",
+    cover_vent_tilt: "Inclinación de ventilación",
+    cover_inverted_tilt: "Inclinación invertida",
+    cover_min_pos_change: "Cambio mínimo de posición",
+    cover_min_pos_change_hint: "Diferencia mínima de posición para iniciar un movimiento. Vacío = valor global.",
+    cover_min_time: "Tiempo mínimo entre cambios (s)",
+    cover_min_time_hint: "Segundos mínimos entre cambios de posición. Vacío = valor global.",
+    cover_section_base: "General",
+    cover_section_sensors: "Sensores",
+    cover_section_advanced: "Avanzado",
+    cover_section_tilt: "Inclinación",
+    cover_auto_enabled: "Automatización activada",
+    cover_temp: "Temp.",
+    cover_current_pos: "Actual",
+    cover_target_pos: "Objetivo",
+    cover_position: "Posición",
+    cover_position_target_label: "Objetivo",
+    cover_hysteresis_position: "Cambio de posición demasiado pequeño",
+    cover_hysteresis_time: "Demasiado pronto desde el último cambio",
+    cover_rule: "Regla",
+    cover_no_rule: "–",
+    cover_resume: "Reanudar",
+    cover_goto_rule: "Abrir la regla",
+    cover_remove: "Quitar persiana",
+    rule_next_event: "Próximo evento",
+    rule_next_active: "Activa ahora",
+    rule_next_if: "si",
+    rule_next_or: "o",
+    rule_next_scenario_off: "Desactivada en el escenario actual",
+    cover_auto_switch: "Automatización de esta persiana",
+    cover_auto_off: "Automatización apagada: ninguna regla mueve esta persiana. El bloqueo, la ventilación y la protección contra el viento siguen activos.",
+    cover_sort_manual: "Manual",
+    cover_drag: "Arrastrar para mover",
+    cover_unsaved: "Cambios sin guardar: {n}",
+    cover_no_changes: "Sin cambios",
+    cover_saving: "Guardando…",
+    cover_save_failed: "No guardado:",
+    cover_discard: "Descartar",
+    cover_save_confirm: "¿Guardar estos cambios para {name}?",
+    cover_save_ok: "Sí, guardar",
+    rule_save_confirm: "¿Guardar los cambios de la regla \"{name}\"?",
+    scenario_save_confirm: "¿Guardar los cambios del escenario \"{name}\"?",
+    facade_save_confirm: "¿Guardar los cambios de la fachada \"{name}\"?",
+    settings_save_confirm: "¿Guardar estos ajustes?",
+    scenario_unsaved: "Cambios sin guardar",
+    info_workday: "Día laborable",
+    info_weekend: "Fin de semana",
+    info_holiday: "Festivo",
+    info_next_holiday: "próximo festivo {date}",
+    info_workday_title: "Hoy según el sensor de días laborables, y el próximo festivo de lunes a viernes",
+    cover_keep: "Conservar esta persiana",
+    cover_remove_pending: "Esta persiana se quitará al pulsar Guardar.",
+    cover_remove_confirm: "¿Quitar {name} de Shutter Matic? Se perderán sus ajustes.",
+    cover_remove_ok: "Sí, quitar",
+    value_on: "on",
+    value_off: "off",
+    value_default: "predeterminado",
+    cover_last_change: "Último cambio",
+    cover_just_now: "ahora mismo",
+    time_ago_min: "hace {n} min",
+    time_ago_h: "hace {n} h",
+    time_ago_h_m: "hace {h} h {m} min",
+    show_hint: "Mostrar ayuda",
+    comfort_cooling: "Refrigeración",
+    comfort_heating: "Calefacción",
+    comfort_neutral: "Neutro",
+    cover_add: "Añadir persianas",
+    facade_direction: "Lado",
+    facade_direction_hint: "Izquierda y derecha se entienden mirando la casa desde fuera, hacia la zona de día.",
+    facade_azimuth_start: "Acimut inicial",
+    facade_azimuth_end: "Acimut final",
+    facade_azimuth_hint: "Rumbos reales de la brújula en los que el sol entra y sale de esta fachada.",
+    facade_min_elevation: "Elevación mín.",
+    facade_min_elevation_hint: "Elevación mínima del sol para que esta fachada cuente como expuesta al sol.",
+    facade_covers: "Persianas asignadas",
+    facade_add: "Añadir fachada",
+    facade_no_covers: "Ninguna persiana asignada",
+    facade_sun_active: "Sol en la fachada",
+    facade_dir_north: "Parte trasera",
+    facade_dir_east: "Lado derecho",
+    facade_dir_south: "Zona de día",
+    facade_dir_west: "Lado izquierdo",
+    facade_facing: "Orientada hacia",
+    facade_width: "Amplitud",
+    facade_width_hint: "Cuán ancha es la fachada, en grados. El sol cuenta como sobre la fachada mientras esté, como mucho, a la mitad de este valor de la dirección hacia la que mira. Más ancha = el sol cuenta antes y durante más tiempo.",
+    facade_advanced: "Rango de acimut exacto",
+    facade_range_text: "De {start}° a {end}° ({width}° de amplitud).",
+    facade_sun_today: "Hoy el sol está en esta fachada de {entry} a {exit}.",
+    facade_sun_never: "Hoy el sol no llega a esta fachada.",
+    house_sides_title: "Lados de la casa",
+    house_sides_hint: "Cada lado gira con la casa. Una fachada asignada a un lado de la casa sigue su rango. El nombre y la amplitud se cambian aquí; un lado sin nombre usa el nombre predeterminado. Izquierda y derecha se entienden mirando la casa desde fuera, hacia la zona de día.",
+    facade_mode_side: "Lado de la casa",
+    facade_mode_custom: "Orientación personalizada",
+    facade_mode_side_note: "Sigue la casa: al girar la casa o cambiar la amplitud del lado en Ajustes > Casa, esta fachada lo sigue.",
+    facade_mode_custom_note: "Tiene su propia dirección y amplitud, que no cambian al girar la casa.",
+    rule_priority: "Prioridad",
+    rule_target_pos: "Posición objetivo",
+    rule_target_pos_hint: "Posición de la persiana cuando se cumple esta regla (0 = cerrada, 100 = totalmente abierta).",
+    rule_target_tilt: "Inclinación objetivo",
+    rule_cover_positions: "Posiciones por persiana",
+    rule_cover_positions_hint: "Déjalo vacío para usar la posición objetivo de la regla.",
+    rule_cover_positions_count: "con posición propia",
+    rule_cover_pos_label: "Posición",
+    rule_cover_tilt_label: "Inclinación",
+    rule_operator: "Operador de condiciones",
+    rule_operator_hint: "Y = deben cumplirse todas las condiciones. O = basta con una.",
+    rule_operator_and: "Y (deben cumplirse todas)",
+    rule_operator_or: "O (basta con una)",
+    rule_operator_and_short: "Y",
+    rule_operator_or_short: "O",
+    rule_conditions: "Condiciones",
+    rule_facades: "Fachadas",
+    rule_covers: "Persianas",
+    rule_assignment_hint: "Limita esta regla a ciertas fachadas o persianas. Vacío = se aplica a todas las persianas.",
+    rule_add: "Añadir regla",
+    rule_new: "Nueva regla",
+    rule_run: "Ejecutar ahora",
+    rule_shortcut: "Atajo en Persianas",
+    rule_shortcut_none: "Ninguno",
+    rule_shortcut_with: "Con condiciones",
+    rule_shortcut_without: "Sin condiciones",
+    rule_run_title_with: "Acción manual con comprobación de la regla: {name}",
+    rule_run_title_without: "Acción manual sin comprobación de la regla: {name}",
+    rule_run_hint_with: "Mueve las persianas cuyas condiciones se cumplen ahora.",
+    rule_run_hint_without: "Mueve las persianas digan lo que digan las condiciones.",
+    rule_run_col_cover: "Persiana",
+    rule_run_col_result: "Resultado",
+    cover_run_rules: "Ejecutar regla:",
+    settings_slider_drag_only: "Mover los deslizadores solo por el pomo",
+    settings_slider_drag_only_hint: "Un toque o clic en otra parte del deslizador de posición no hace nada, así una persiana no se mueve por error.",
+    rule_run_pause_timed: "Las persianas que la automatización llevaría a otra posición quedan en pausa {minutes} min.",
+    rule_run_pause_event: "Las persianas que la automatización llevaría a otra posición quedan en pausa hasta el próximo evento.",
+    rule_run_unsaved: "Los cambios sin guardar no se incluyen.",
+    rule_run_skipped: "No movidas:",
+    rule_run_failed: "No se pudo ejecutar la regla: ",
+    rule_run_pause_own: "Las persianas que la automatización llevaría a otra posición quedan en pausa como tras un manejo manual (algunas tienen su propia duración de pausa).",
+    rule_run_no_covers: "Esta regla no tiene ninguna persiana que mover.",
+    rule_run_reason_wind: "protección contra el viento",
+    rule_run_reason_locked: "ventana abierta",
+    rule_run_reason_automation_off: "automatización apagada",
+    rule_run_reason_unavailable: "no disponible",
+    rule_run_reason_conditions: "condiciones no cumplidas",
+    rule_warn_matches_none: "Sin condiciones y sin fachada ni persiana seleccionada: la automatización nunca aplica esta regla.",
+    rule_name_required: "Introduce un nombre para la regla.",
+    rule_save_applies: "La regla tiene efecto de inmediato y puede mover persianas.",
+    rule_warn_no_conditions: "Sin condiciones: la regla se aplica siempre.",
+    rule_warn_all_covers: "Sin fachada ni persiana seleccionada: la regla se aplica a todas las persianas.",
+    rule_duplicate: "Duplicar",
+    rule_copy_suffix: "(copia)",
+    rule_add_condition: "Añadir condición",
+    rule_no_conditions: "Sin condiciones",
+    rule_reorder_hint: "Arrastra para reordenar. Si se cumplen varias reglas, gana la de arriba.",
+    rule_drag_handle: "Arrastrar para reordenar",
+    cond_sun_on_facade: "Sol en la fachada",
+    cond_sun_elevation_above: "Elevación del sol por encima de",
+    cond_sun_elevation_below: "Elevación del sol por debajo de",
+    cond_temperature_above: "Temperatura exterior por encima de",
+    cond_temperature_below: "Temperatura exterior por debajo de",
+    cond_temperature_comfort: "Confort térmico",
+    cond_time_between: "Hora entre",
+    cond_time_after_sunrise: "Hora después del amanecer",
+    cond_time_after_sunset: "Hora después del atardecer",
+    cond_time_before_sunrise: "Hora antes del amanecer",
+    cond_time_before_sunset: "Hora antes del atardecer",
+    cond_state_is: "El estado es",
+    cond_numeric_state: "Valor numérico",
+    cond_weather_is: "El tiempo es",
+    cond_day_of_week: "Día de la semana",
+    cond_workday: "Sensor de días laborables",
+    param_elevation: "Elevación",
+    param_temperature: "Temperatura",
+    param_start_time: "Hora de inicio",
+    param_end_time: "Hora de fin",
+    param_offset: "Desfase (min)",
+    param_entity_id: "ID de entidad",
+    param_entity_search: "Buscar nombre o ID de entidad…",
+    param_state: "Estado",
+    param_operator: "Comparación",
+    param_value: "Valor",
+    param_hysteresis: "Margen",
+    opt_above: "por encima",
+    opt_below: "por debajo",
+    param_weather: "Condición meteorológica",
+    param_mode: "Modo",
+    param_days: "Días",
+    param_select_type: "Elige el tipo de condición",
+    cond_preview_active: "se cumple",
+    cond_preview_inactive: "no se cumple",
+    cond_preview_context: "depende del contexto",
+    day_mon: "Lun",
+    day_tue: "Mar",
+    day_wed: "Mié",
+    day_thu: "Jue",
+    day_fri: "Vie",
+    day_sat: "Sáb",
+    day_sun: "Dom",
+    opt_on: "On (día laborable)",
+    opt_off: "Off (día no laborable)",
+    opt_cooling: "Refrigeración",
+    opt_heating: "Calefacción",
+    scenario_add: "Añadir escenario",
+    scenario_icon: "Icono",
+    scenario_icon_custom: "Icono MDI personalizado",
+    scenario_icon_custom_hint: "Introduce el nombre de cualquier icono de Material Design (p. ej. mdi:lightbulb). La lista completa está en materialdesignicons.com.",
+    scenario_no_rules: "No hay reglas configuradas",
+    settings_outdoor_temp: "Sensor de temperatura exterior",
+    settings_outdoor_temp_short: "Exterior:",
+    settings_outdoor_temp_hint: "Se usa en las condiciones de temperatura de las reglas (temperatura por encima/por debajo).",
+    settings_indoor_temp: "Sensor de temperatura interior (global)",
+    settings_indoor_temp_hint: "Alternativa para las persianas sin sensor interior propio. Se usa para el modo confort y para las decisiones de sombreado.",
+    settings_weather: "Entidad del tiempo",
+    settings_weather_hint: "Se usa en las condiciones meteorológicas de las reglas (p. ej. sombrear solo con sol).",
+    settings_comfort_min: "Temp. confort mín.",
+    settings_comfort_max: "Temp. confort máx.",
+    settings_comfort_hint: "Define el rango de confort. Por debajo del mínimo = calefacción (sin sombreado, se aprovecha el calor del sol). Por encima del máximo = refrigeración (sombreado activo). Entre ambos = neutro (se mantiene la posición actual).",
+    settings_comfort_hysteresis: "Histéresis",
+    settings_comfort_hysteresis_hint: "Margen de temperatura en los límites del confort para evitar cambios constantes de modo (p. ej. 1.0 = el modo solo cambia un grado más allá del umbral).",
+    settings_threshold_hysteresis: "Margen del umbral",
+    settings_threshold_hysteresis_hint: "Zona muerta para las condiciones \"temperatura por encima/por debajo\". Una condición pasa a cierta solo por encima de umbral + margen y a falsa solo por debajo de umbral - margen, así un sensor exterior que oscila en el umbral no cambia la regla en cada lectura. 0 desactiva el margen.",
+    settings_house_rotation: "Orientación de la zona de día (grados)",
+    settings_house_rotation_hint: "Dirección de la brújula hacia la que mira la zona de día, el lado de la casa dibujado con la línea gruesa (0 = norte, 90 = este, 180 = sur, 270 = oeste). Las fachadas asignadas a un lado de la casa la siguen. Arrastra la casa en la brújula; mantén Mayús para ajustar de 45° en 45°.",
+    settings_house_rotation_reset: "Restablecer",
+    settings_section_general: "General",
+    settings_accent_color: "Color de acento",
+    settings_accent_color_hint: "Color de deslizadores, interruptores, botones, pestañas y enlaces de este panel. Los colores de estado no cambian.",
+    settings_accent_theme: "Color del tema",
+    settings_background: "Fondo",
+    settings_background_hint: "Fondo gris de este panel, con texto claro. El tema sigue a Home Assistant.",
+    settings_background_theme: "Tema",
+    settings_background_grey: "Gris",
+    settings_slider_step: "Resolución de los deslizadores (%)",
+    settings_slider_step_hint: "Paso de los deslizadores de posición en la pestaña Persianas, de 1 a 25. 0% y 100% siempre se pueden elegir.",
+    settings_section_house: "Casa",
+    settings_section_facades: "Fachadas",
+    param_duration: "Duración (min)",
+    param_unlimited: "sin límite",
+    cond_window: "Próxima ventana: {start} – {end}",
+    cond_window_from: "Próximo inicio: {start}",
+    settings_section_sensors: "Sensores",
+    settings_section_comfort: "Confort",
+    settings_section_automation: "Automatización",
+    settings_pause_duration: "Duración predeterminada de la pausa (min)",
+    settings_pause_duration_hint: "Cuánto tiempo se pausa la automatización tras un manejo manual. 0 = pausa hasta el próximo evento (cambio de regla). Se puede cambiar en cada persiana.",
+    settings_lock_position: "Posición de bloqueo predeterminada",
+    settings_lock_position_hint: "Posición de destino con la ventana abierta (100 = totalmente abierta). Se puede cambiar en cada persiana.",
+    settings_lock_tilt_position: "Inclinación de bloqueo predeterminada",
+    settings_lock_tilt_position_hint: "Inclinación con la ventana abierta. Déjalo vacío para no controlar la inclinación.",
+    settings_vent_position: "Posición de ventilación predeterminada",
+    settings_vent_position_hint: "Posición de destino con la ventana inclinada (p. ej. 30 para dejar una rendija). Se puede cambiar en cada persiana.",
+    settings_vent_tilt_position: "Inclinación de ventilación predeterminada",
+    settings_vent_tilt_position_hint: "Inclinación con la ventana inclinada. Déjalo vacío para no controlar la inclinación.",
+    settings_min_position_change: "Cambio mínimo de posición predeterminado (%)",
+    settings_min_position_change_hint: "Diferencia mínima de posición, en porcentaje, para iniciar un movimiento. Se puede cambiar en cada persiana.",
+    settings_min_time: "Tiempo mínimo predeterminado entre cambios (s)",
+    settings_min_time_hint: "Segundos mínimos entre cambios de posición (protección del motor). Se puede cambiar en cada persiana.",
+    settings_command_stagger: "Retardo entre comandos (s)",
+    settings_command_stagger_hint: "Retardo en segundos entre comandos cuando varias persianas se mueven a la vez. Recomendado 0.3-0.5 para sistemas por radio (Z-Wave, Zigbee). 0 = sin retardo.",
+    settings_logbook_enabled: "Escribir en el diario",
+    settings_logbook_enabled_hint: "Registra en el diario de Home Assistant los movimientos de las persianas, bloqueo/desbloqueo, pausa/reanudación y protección contra el viento.",
+    settings_update_check_enabled: "Buscar actualizaciones",
+    settings_update_check_enabled_hint: "Al abrir el panel, consulta una vez la API pública de GitHub para ver la última versión y muestra un aviso de actualización. Desactívalo para evitar cualquier petición a GitHub.",
+    settings_current_value: "Actual",
+    settings_validation_min_max: "El mínimo debe ser menor que el máximo",
+    settings_workday_sensor: "Sensor de días laborables",
+    settings_workday_hint: "Sensor binario para detectar días laborables (p. ej. la integración Workday de HA). Lo usa la condición \"día laborable\" de las reglas.",
+    settings_section_wind: "Protección contra el viento",
+    settings_wind_hint: "Función de seguridad: sube todas las persianas cuando la velocidad del viento supera el umbral. Se desactiva cuando la velocidad baja del umbral menos la histéresis.",
+    settings_wind_sensor: "Sensor de velocidad del viento",
+    settings_wind_threshold: "Umbral (activación)",
+    settings_wind_hysteresis: "Histéresis (diferencia de desactivación)",
+    settings_section_solar: "Sombreado preventivo",
+    settings_solar_hint: "Sensor de radiación solar (p. ej. potencia FV en W, irradiancia en W/m² o iluminancia en lux). Al superar el umbral, el sombreado empieza también dentro de la zona de confort.",
+    settings_solar_sensor: "Sensor de intensidad solar",
+    settings_solar_threshold: "Umbral de intensidad solar",
+    settings_solar_threshold_hint: "El sombreado empieza dentro de la zona de confort cuando se supera este valor.",
+    settings_solar_hysteresis: "Margen del umbral",
+    settings_solar_hysteresis_hint: "Zona muerta en la unidad del propio sensor. El sombreado empieza por encima de umbral + margen y se detiene solo por debajo de umbral - margen, así un sensor que oscila en el umbral no lo activa en cada lectura. 0 desactiva el margen.",
+    settings_solar_short: "Sol:",
+    status_auto: "Auto",
+    status_paused: "En pausa",
+    pause_next_event: "hasta el próximo evento",
+    cover_sort: "Ordenar por",
+    cover_sort_reverse: "Orden inverso",
+    cover_current_rule: "Ahora",
+    cover_next_rule: "Luego",
+    cover_waiting_rule: "O",
+    cover_waiting_when: "cuando",
+    forecast_tomorrow: "mañana",
+    forecast_hint: "Hora prevista según el reloj, el sol y el calendario de días laborables, si las demás condiciones siguen como ahora.",
+    forecast_calendar_missing: "Festivos no considerados: no hay calendario de días laborables para una condición de día laborable.",
+    cover_slider_hint: "Mover una persiana desde aquí cuenta como manejo manual y pausa su automatización.",
+    status_manual: "Manual",
+    status_locked: "Bloqueada",
+    status_venting: "Ventilando",
+    status_wind_protected: "Protegida del viento",
+    weather_sunny: "Soleado",
+    weather_cloudy: "Nublado",
+    weather_partlycloudy: "Parcialmente nublado",
+    weather_rainy: "Lluvia",
+    weather_pouring: "Lluvia intensa",
+    weather_snowy: "Nieve",
+    weather_snowy_rainy: "Aguanieve",
+    weather_windy: "Ventoso",
+    weather_windy_variant: "Ventoso y nublado",
+    weather_fog: "Niebla",
+    weather_hail: "Granizo",
+    weather_lightning: "Rayos",
+    weather_lightning_rainy: "Tormenta",
+    weather_exceptional: "Tiempo severo",
+    weather_clear_night: "Noche despejada",
+    weather_unknown: "Desconocido",
+    info_sun_title: "Posición del sol (acimut / elevación)",
+    info_outdoor_title: "Temperatura exterior",
+    info_solar_title: "Intensidad solar",
+    info_solar_exceeded_title: "Intensidad solar por encima del umbral - sombreado preventivo activo",
+    rule_active_for: "Activa para",
+    rule_covers_count: "persiana(s)",
+    rule_inactive: "No se cumple",
+    master_enabled: "Automatización",
+    master_enabled_hint: "El bloqueo y la ventilación siguen activos aunque la automatización esté desactivada.",
+    log_time: "Hora",
+    log_event: "Evento",
+    log_cover: "Persiana",
+    log_message: "Detalles",
+    log_type_position: "Posición",
+    log_type_status: "Estado",
+    log_type_rule: "Regla",
+    log_type_wind: "Viento",
+    log_loading: "Cargando el registro...",
+    log_empty: "No hay entradas en el registro de los últimos 3 días.",
+    log_filter_all: "Todos",
+    log_clear: "Borrar registro",
+    log_clear_confirm: "¿Eliminar todas las entradas del registro?",
+    settings_section_backup: "Copia de seguridad",
+    settings_backup_hint: "Exporta toda la configuración a un archivo JSON. La importación sustituye todos los ajustes, persianas, fachadas, reglas y escenarios.",
+    settings_export: "Exportar configuración",
+    settings_import: "Importar configuración",
+    settings_import_confirm: "Esto sustituirá toda la configuración. ¿Continuar?",
+    settings_import_success: "Configuración importada correctamente.",
+    settings_import_error: "Error al importar",
+    settings_export_error: "Error al exportar",
+    settings_language: "Idioma",
+    settings_language_hint: "Idioma de este panel. Automático sigue el idioma de Home Assistant.",
+    settings_language_auto: "Automático (como Home Assistant)",
   }
 };
 
@@ -1172,20 +2019,12 @@ const CONTEXT_DEPENDENT_TYPES = ["sun_on_facade", "temperature_comfort"];
 // schemas reject values outside 0-100, so inputs are clamped before saving.
 const POSITION_FIELDS = new Set(["lock_position", "vent_position", "lock_tilt_position", "vent_tilt_position"]);
 
-const FACADE_PRESETS = {
-  north: { start: 315, end: 45 },
-  east: { start: 45, end: 135 },
-  south: { start: 135, end: 225 },
-  west: { start: 225, end: 315 }
-};
-
-const DIRECTION_ARROWS = {
-  north: "\u2191",
-  east: "\u2192",
-  south: "\u2193",
-  west: "\u2190"
-};
-
+// The four sides of the house. Offsets are the bearing of each side from the
+// living area, clockwise; the default name of a side is the one it had before
+// facades could follow the house.
+const HOUSE_SIDES = ["living", "right", "back", "left"];
+const SIDE_OFFSETS = { living: 0, right: -90, back: 180, left: 90 };
+const SIDE_NAME_KEYS = { living: "facade_dir_south", right: "facade_dir_east", back: "facade_dir_north", left: "facade_dir_west" };
 /* ============================================================
  * Styles
  * ============================================================ */
@@ -2173,6 +3012,8 @@ const PANEL_STYLES = `
     border: 1px solid var(--ca-error);
   }
   .btn-danger:hover { background: rgba(219, 68, 55, 0.08); }
+  .btn-warning { background: var(--ca-warning); color: #fff; }
+  .btn-warning:hover { filter: brightness(1.1); }
   .btn-icon {
     background: none;
     border: none;
@@ -2273,7 +3114,11 @@ const PANEL_STYLES = `
   .accent-row input[type="color"] { width: 56px; height: 36px; padding: 2px; border: 1px solid var(--ca-border); border-radius: 8px; background: transparent; cursor: pointer; }
   .accent-value { font-size: 13px; color: var(--ca-secondary-text); }
   .rule-switch { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-  .rule-shortcut { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 84px; flex-shrink: 0; }
+  .rule-shortcut { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 150px; flex-shrink: 0; }
+  .rule-shortcut-select { max-width: 100%; padding: 4px 6px; border: 1px solid var(--ca-border); border-radius: 8px; background: transparent; color: var(--primary-text-color); font-family: inherit; font-size: 12px; cursor: pointer; }
+  .rule-shortcut-select option { background: var(--ca-card-bg); color: var(--primary-text-color); }
+  .rule-shortcut-select[data-mode="with_conditions"] { border-color: var(--ca-active); color: var(--ca-active); }
+  .rule-shortcut-select[data-mode="without_conditions"] { border-color: var(--ca-warning); color: var(--ca-warning); }
   .rule-shortcut-label { min-height: 28px; font-size: 11px; line-height: 14px; text-align: center; color: var(--ca-secondary-text); }
   .rule-actions { display: flex; flex-direction: column; align-items: center; gap: 4px; }
   /* Phones: the controls get their own line under the rule */
@@ -2286,16 +3131,18 @@ const PANEL_STYLES = `
   .run-chip {
     display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px 5px 10px; cursor: pointer;
     border: 1px solid var(--ca-active); border-radius: 16px; font-family: inherit; font-size: 13px; font-weight: 600;
-    background: color-mix(in srgb, var(--ca-active) 14%, transparent); color: var(--ca-active);
+    background: transparent; color: var(--ca-active);
   }
-  .run-chip:hover { background: color-mix(in srgb, var(--ca-active) 28%, transparent); }
+  .run-chip:hover { background: color-mix(in srgb, var(--ca-active) 10%, transparent); }
+  .run-chip.forced { border-color: var(--ca-warning); background: transparent; color: var(--ca-warning); }
+  .run-chip.forced:hover { background: color-mix(in srgb, var(--ca-warning) 10%, transparent); }
   .rule-play {
     display: inline-flex; align-items: center; justify-content: center;
     width: 36px; height: 28px; padding: 0; cursor: pointer;
     border: 1px solid var(--ca-border); border-radius: 14px;
-    background: transparent; color: var(--ca-active);
+    background: transparent; color: var(--ca-warning);
   }
-  .rule-play:hover { background: color-mix(in srgb, var(--ca-active) 14%, transparent); }
+  .rule-play:hover { background: color-mix(in srgb, var(--ca-warning) 14%, transparent); }
   .rule-next { margin-top: 4px; font-size: 13px; color: var(--ca-secondary-text); }
   .rule-next:empty { display: none; }
   .rule-next strong { color: var(--primary-text-color, #212121); font-weight: 500; }
@@ -2732,6 +3579,13 @@ const PANEL_STYLES = `
   .slide-footer-actions { display: flex; gap: 8px; margin-left: auto; }
   .slide-footer .btn:disabled { opacity: 0.4; cursor: default; }
   .slide-remove-note { margin: 8px 0 0; font-size: 13px; color: var(--ca-error); }
+  .confirm-table-wrap { margin: -8px 0 16px; max-height: 40vh; overflow-y: auto; border: 1px solid var(--ca-border); border-radius: 8px; }
+  .confirm-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .confirm-table th { padding: 6px 12px; text-align: left; font-size: 12px; font-weight: 600; color: var(--ca-secondary-text); text-transform: uppercase; letter-spacing: 0.4px; }
+  .confirm-table td { padding: 6px 12px; border-top: 1px solid var(--ca-border); }
+  .confirm-table th:last-child, .confirm-table td:last-child { text-align: right; white-space: nowrap; }
+  .confirm-table td:last-child { font-weight: 600; }
+  .confirm-table tr.muted td { color: var(--ca-secondary-text); font-weight: 400; font-style: italic; }
   .confirm-lines { margin: -8px 0 20px; padding-left: 18px; max-width: 420px; max-height: 40vh; overflow-y: auto; font-size: 14px; }
 
   /* Slide-out delete block */
@@ -2745,6 +3599,88 @@ const PANEL_STYLES = `
   .facade-dir-label {
     font-size: 12px;
     color: var(--ca-secondary-text);
+  }
+  .facade-mode {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+  }
+  .facade-mode-opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .facade-mode-note {
+    margin-top: 6px;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--ca-secondary-text);
+  }
+  .facade-fields[data-facade-mode="side"] .facade-custom-only,
+  .facade-fields[data-facade-mode="custom"] .facade-side-only { display: none; }
+  .house-sides { margin-top: 20px; overflow-x: auto; }
+  .house-sides-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: var(--ca-secondary-text);
+  }
+  .house-sides-grid {
+    display: grid;
+    grid-template-columns: minmax(80px, auto) minmax(110px, 2fr) minmax(70px, 1fr) minmax(70px, auto) minmax(70px, auto);
+    gap: 8px 12px;
+    align-items: center;
+  }
+  .house-side-row { display: contents; }
+  .house-sides input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid var(--ca-border);
+    border-radius: 8px;
+    background: var(--primary-background-color, #fafafa);
+    color: var(--primary-text-color);
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color var(--ca-transition);
+  }
+  .house-sides input:focus { border-color: var(--ca-primary); }
+  .house-sides-head {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--ca-secondary-text);
+  }
+  .house-side-role { font-size: 13px; color: var(--ca-secondary-text); }
+  .house-side-num { font-size: 13px; font-variant-numeric: tabular-nums; }
+  .facade-preview {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin: 4px 0 12px;
+  }
+  .facade-mini-compass { display: block; }
+  .facade-summary {
+    flex: 1 1 200px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ca-secondary-text);
+  }
+  .facade-advanced { margin-bottom: 12px; }
+  .facade-advanced summary {
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--ca-secondary-text);
+    margin-bottom: 8px;
   }
   .facade-meta-row {
     display: flex;
@@ -3029,6 +3965,9 @@ const BACKGROUND_SHADES = 4;
 // A stored accent colour, as the colour picker writes it
 const ACCENT_COLOR = /^#[0-9a-f]{6}$/i;
 
+// What a rule offers in the covers tab, as the backend stores it
+const SHORTCUT_MODES = ["none", "with_conditions", "without_conditions"];
+
 // Id of a rule that exists only in the panel until its first Save
 const NEW_RULE_ID = "__new__";
 
@@ -3036,7 +3975,6 @@ const NEW_RULE_ID = "__new__";
 // weather state. "peek" = the sun or moon shows behind the cloud.
 const WEATHER_SYMBOLS = {
   cloudy: ["cloud"],
-  partlycloudy: ["peek", "cloud"],
   "windy-variant": ["peek", "cloud"],
   rainy: ["cloud", "rain"],
   pouring: ["cloud", "rain"],
@@ -3157,15 +4095,23 @@ class ShutterMaticPanel extends HTMLElement {
   }
 
   /* ---------- i18n helper ---------- */
+  // Language of the panel: the choice in the settings, else the one of Home Assistant
+  _lang() {
+    const chosen = this._config?.settings?.panel_language;
+    if (chosen && chosen !== "auto" && I18N[chosen]) return chosen;
+    const ha = String(this._hass?.language || "en");
+    if (I18N[ha]) return ha;
+    const base = ha.split("-")[0];
+    return I18N[base] ? base : "en";
+  }
+
   _t(key) {
-    const lang = (this._hass?.language) || "en";
-    const dict = I18N[lang] || I18N.en;
+    const dict = I18N[this._lang()];
     return dict[key] !== undefined ? dict[key] : (I18N.en[key] !== undefined ? I18N.en[key] : key);
   }
 
   _tt(section, key) {
-    const lang = (this._hass?.language) || "en";
-    const dict = I18N[lang] || I18N.en;
+    const dict = I18N[this._lang()];
     const s = dict[section] || I18N.en[section] || {};
     return s[key] !== undefined ? s[key] : ((I18N.en[section] || {})[key] || key);
   }
@@ -3512,6 +4458,7 @@ class ShutterMaticPanel extends HTMLElement {
     this._updateRegion(shell, "content", this._renderContent());
     this._updateSlideOut(shell, keepFocusedField);
     this._updateRegion(shell, "confirm", this._renderConfirmDialog());
+    this._queueFacadePreview();
   }
 
   // Replaces the theme's primary colour inside this panel only. Everything
@@ -3725,7 +4672,7 @@ class ShutterMaticPanel extends HTMLElement {
       const [year, month, day] = next.split("-").map(Number);
       const date = new Date(year, month - 1, day);
       if (date > now) {
-        const label = date.toLocaleDateString(this._hass?.language || "en", { weekday: "short", day: "numeric", month: "short" });
+        const label = date.toLocaleDateString(this._lang(), { weekday: "short", day: "numeric", month: "short" });
         text += " · " + this._t("info_next_holiday").replace("{date}", label);
       }
     }
@@ -3859,9 +4806,14 @@ class ShutterMaticPanel extends HTMLElement {
     const options = this._confirmOptions || {};
     const lines = options.lines?.length
       ? '<ul class="confirm-lines">' + options.lines.map(line => '<li>' + this._esc(line) + '</li>').join('') + '</ul>' : '';
+    const table = options.table?.length
+      ? '<div class="confirm-table-wrap"><table class="confirm-table"><thead><tr><th>' + this._esc(options.tableHead?.[0] ?? "")
+        + '</th><th>' + this._esc(options.tableHead?.[1] ?? "") + '</th></tr></thead><tbody>'
+        + options.table.map(row => '<tr' + (row.muted ? ' class="muted"' : '') + '><td>' + this._esc(row.name) + '</td><td>' + this._esc(row.value) + '</td></tr>').join('')
+        + '</tbody></table></div>' : '';
     return '<div class="confirm-overlay" data-action="confirm-cancel">'
       + '<div class="confirm-dialog" role="alertdialog" aria-modal="true" aria-label="' + this._esc(this._confirmMessage) + '">'
-      + '<p>' + this._esc(this._confirmMessage) + '</p>' + lines
+      + '<p>' + this._esc(this._confirmMessage) + '</p>' + table + lines
       + '<div class="actions">'
       + '<button class="btn btn-secondary" data-action="confirm-cancel">' + this._esc(options.cancelLabel || this._t("cancel")) + '</button>'
       + '<button class="btn ' + (options.okClass || "btn-danger") + '" data-action="confirm-ok">' + this._esc(options.okLabel || this._t("delete")) + '</button>'
@@ -3925,11 +4877,13 @@ class ShutterMaticPanel extends HTMLElement {
   // Play buttons of the rules that asked for a place in this tab
   _renderRunShortcuts() {
     const rules = Object.values(this._config.rules || {})
-      .filter(r => r.shortcut)
+      .filter(r => r.shortcut === "with_conditions" || r.shortcut === "without_conditions")
       .sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0));
     if (!rules.length) return "";
-    const buttons = rules.map(r =>
-      `<button class="run-chip" data-action="rule-run" data-id="${this._esc(r.id)}" title="${this._t("rule_run")}">${this._lucideIcon("play", 12)}${this._esc(r.name)}</button>`);
+    const buttons = rules.map(r => {
+      const checked = r.shortcut === "with_conditions";
+      return `<button class="run-chip${checked ? "" : " forced"}" data-action="rule-run" data-id="${this._esc(r.id)}"${checked ? ' data-check="1"' : ""} title="${this._t(checked ? "rule_shortcut_with" : "rule_shortcut_without")}">${this._lucideIcon("play", 12)}${this._esc(r.name)}</button>`;
+    });
     return `<span class="run-shortcuts"><span>${this._t("cover_run_rules")}</span>${buttons.join("")}</span>`;
   }
 
@@ -4227,7 +5181,7 @@ class ShutterMaticPanel extends HTMLElement {
   // "20:30", "tomorrow 07:10" or "Fri 11 Dec 07:10"
   _formatMoment(ts) {
     const date = new Date(ts * 1000);
-    const lang = this._hass?.language || "en";
+    const lang = this._lang();
     const time = date.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
     const today = new Date();
     const days = Math.round((new Date(date).setHours(0, 0, 0, 0) - today.setHours(0, 0, 0, 0)) / 86400000);
@@ -4490,8 +5444,7 @@ class ShutterMaticPanel extends HTMLElement {
 
   _renderFacadeCard(f) {
     const covers = this._getFacadeCovers(f.id);
-    const arrow = DIRECTION_ARROWS[f.direction] || "";
-    const dirLabel = this._t("facade_dir_" + f.direction) || f.direction;
+    const { facing, width } = this._facadeBearings(this._num(f.azimuth_start, 0), this._num(f.azimuth_end, 0));
     const liveFacade = (this._config.live_facades || {})[f.id] || {};
     const sunOn = liveFacade.sun_on_facade;
     const sunBadge = sunOn
@@ -4500,12 +5453,12 @@ class ShutterMaticPanel extends HTMLElement {
     let html = `<div class="card">
       <div class="card-header">
         <span>${this._esc(f.name)}${sunBadge}</span>
-        <span class="facade-dir-label">${arrow} ${this._esc(dirLabel)}</span>
+        <span class="facade-dir-label">${f.side ? this._esc(this._sideName(f.side)) + " &middot; " : ""}${facing}&#176;</span>
       </div>
       <div class="card-body">
         <div class="facade-meta-row">
-          <span>${this._t("facade_azimuth_start")}: ${f.azimuth_start}&#176;</span>
-          <span>${this._t("facade_azimuth_end")}: ${f.azimuth_end}&#176;</span>
+          <span>${this._t("facade_facing")}: ${facing}&#176;</span>
+          <span>${this._t("facade_width")}: ${width}&#176; (${f.azimuth_start}&#176; &ndash; ${f.azimuth_end}&#176;)</span>
         </div>
         <div class="facade-covers-intro">
           ${this._t("facade_min_elevation")}: ${f.min_elevation}&#176;
@@ -4531,36 +5484,247 @@ class ShutterMaticPanel extends HTMLElement {
     return html;
   }
 
+  _mod360(value) {
+    return ((value % 360) + 360) % 360;
+  }
+
+  // Name of a side of the house: the one given in Settings > House, else its default
+  _sideName(side) {
+    const given = this._config?.settings?.house_sides?.[side]?.name;
+    return given || this._t(SIDE_NAME_KEYS[side]);
+  }
+
+  // Start and end of a side of the house with the house as saved
+  _sideEdges(side) {
+    const settings = this._config?.settings || {};
+    const rotation = this._num(settings.house_rotation, 0);
+    const width = this._num(settings.house_sides?.[side]?.width, 90);
+    return this._facadeEdges(rotation + 180 + SIDE_OFFSETS[side], width);
+  }
+
+  // The stored start and end as a bearing and a width
+  _facadeBearings(start, end) {
+    const width = Math.round(this._mod360(end - start) * 10) / 10;
+    return { facing: Math.round(this._mod360(start + width / 2) * 10) / 10, width };
+  }
+
+  // A bearing and a width as the stored start and end
+  _facadeEdges(facing, width) {
+    const round = value => Math.round(this._mod360(value) * 10) / 10;
+    return { start: round(facing - width / 2), end: round(facing + width / 2) };
+  }
+
+  // Fields shared by the add and edit forms: a side of the house, which the
+  // facade follows, or its own orientation. Start and end stay the saved
+  // values, bearing and width are another way to type them.
+  _facadeFieldsHtml(f) {
+    const side = HOUSE_SIDES.includes(f.side) ? f.side : "";
+    let start = this._num(f.azimuth_start, null);
+    let end = this._num(f.azimuth_end, null);
+    if (side) {
+      ({ start, end } = this._sideEdges(side));
+    } else if (start === null || end === null) {
+      ({ start, end } = this._sideEdges("living"));
+    }
+    const { facing, width } = this._facadeBearings(start, end);
+    const options = HOUSE_SIDES.map(s => {
+      const bearing = this._facadeBearings(...Object.values(this._sideEdges(s))).facing;
+      return `<option value="${s}"${s === side ? " selected" : ""}>${this._esc(this._sideName(s))} \u00B7 ${bearing}\u00B0</option>`;
+    }).join("");
+    const radio = `facade-mode-${this._esc(f.id || "new")}`;
+    return `<div class="facade-fields" data-facade-mode="${side ? "side" : "custom"}">
+      <div class="form-group">
+        <div class="facade-mode" role="radiogroup">
+          <label class="facade-mode-opt"><input type="radio" name="${radio}" value="side" data-facade-field="mode"${side ? " checked" : ""}><span>${this._t("facade_mode_side")}</span></label>
+          <label class="facade-mode-opt"><input type="radio" name="${radio}" value="custom" data-facade-field="mode"${side ? "" : " checked"}><span>${this._t("facade_mode_custom")}</span></label>
+        </div>
+        <div class="facade-mode-note facade-side-only">${this._t("facade_mode_side_note")}</div>
+        <div class="facade-mode-note facade-custom-only">${this._t("facade_mode_custom_note")}</div>
+      </div>
+      <div class="form-group facade-side-only">
+        <label>${this._t("facade_direction")}</label>
+        <select data-facade-field="side">${options}</select>
+        ${this._hint("facade_direction_hint")}
+      </div>
+      <div class="form-row facade-custom-only">
+        <div class="form-group">
+          <label>${this._t("facade_facing")}</label>
+          <input type="number" min="0" max="360" step="0.5" value="${facing}" data-facade-field="facing">
+        </div>
+        <div class="form-group">
+          <label>${this._t("facade_width")}</label>
+          <input type="number" min="1" max="359" step="1" value="${width}" data-facade-field="width">
+          ${this._hint("facade_width_hint")}
+        </div>
+      </div>
+      <div class="form-group">
+        <label>${this._t("facade_min_elevation")}</label>
+        <input type="number" min="0" max="90" step="0.5" value="${this._num(f.min_elevation, 0)}" data-facade-field="min_elevation">
+        ${this._hint("facade_min_elevation_hint")}
+      </div>
+      <div class="facade-preview">
+        <div class="facade-preview-svg">${this._renderFacadeMiniCompass(start, end, f.id)}</div>
+        <div class="facade-summary" data-facade-summary><span data-facade-range>${this._esc(this._facadeRangeText(start, end))}</span> <span data-facade-sun></span></div>
+      </div>
+      <details class="facade-advanced facade-custom-only">
+        <summary>${this._t("facade_advanced")}</summary>
+        <div class="form-row">
+          <div class="form-group">
+            <label>${this._t("facade_azimuth_start")}</label>
+            <input type="number" min="0" max="360" step="0.1" value="${start}" data-facade-field="azimuth_start">
+          </div>
+          <div class="form-group">
+            <label>${this._t("facade_azimuth_end")}</label>
+            <input type="number" min="0" max="360" step="0.1" value="${end}" data-facade-field="azimuth_end">
+          </div>
+        </div>
+        ${this._hint("facade_azimuth_hint")}
+      </details>
+    </div>`;
+  }
+
+  _facadeRangeText(start, end) {
+    if (!Number.isFinite(start) || !Number.isFinite(end)) return "";
+    const { width } = this._facadeBearings(start, end);
+    return this._t("facade_range_text").replace("{start}", start).replace("{end}", end).replace("{width}", width);
+  }
+
+  // Small compass of the form: the house with its living area, the facades
+  // already saved in grey and this one in the accent colour
+  _renderFacadeMiniCompass(start, end, ownId) {
+    const c = 80, r = 56, hr = 13;
+    const rot = this._num(this._config?.settings?.house_rotation, 0);
+    const point = (angle, radius) => [c + radius * Math.cos((angle - 90) * Math.PI / 180), c + radius * Math.sin((angle - 90) * Math.PI / 180)];
+    const arc = (a0, a1) => {
+      const [x1, y1] = point(a0, r);
+      const [x2, y2] = point(a1, r);
+      return `M${x1},${y1} A${r},${r} 0 ${this._mod360(a1 - a0) > 180 ? 1 : 0},1 ${x2},${y2}`;
+    };
+    const others = Object.values(this._config?.facades || {}).filter(f => f.id !== ownId)
+      .map(f => `<path d="${arc(f.azimuth_start, f.azimuth_end)}" fill="none" stroke="var(--secondary-text-color)" stroke-width="3" stroke-linecap="round" opacity="0.35"/>`).join("");
+    const own = Number.isFinite(start) && Number.isFinite(end)
+      ? `<path d="${arc(start, end)}" fill="none" stroke="var(--primary-color)" stroke-width="10" stroke-linecap="round" opacity="0.2"/>
+         <path d="${arc(start, end)}" fill="none" stroke="var(--primary-color)" stroke-width="4" stroke-linecap="round"/>` : "";
+    const letters = [["N", 0, "var(--primary-color)"], ["E", 90, "var(--secondary-text-color)"], ["S", 180, "var(--secondary-text-color)"], ["W", 270, "var(--secondary-text-color)"]]
+      .map(([t, a, col]) => { const [x, y] = point(a, r + 13); return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="700" fill="${col}">${t}</text>`; }).join("");
+    const sunState = this._hass?.states["sun.sun"];
+    const sunAz = sunState ? parseFloat(sunState.attributes.azimuth) : NaN;
+    const sunEl = sunState ? parseFloat(sunState.attributes.elevation) : NaN;
+    let sun = "";
+    if (Number.isFinite(sunAz) && sunEl > 0) {
+      const [sx, sy] = point(sunAz, r - 17);
+      sun = `<circle cx="${sx}" cy="${sy}" r="5" fill="var(--ca-sun)"/>`;
+    }
+    return `<svg class="facade-mini-compass" width="160" height="160" viewBox="0 0 160 160" aria-hidden="true">
+      <circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="var(--divider-color)" stroke-width="1"/>
+      ${others}${own}${letters}
+      <g transform="rotate(${rot}, ${c}, ${c})">
+        <rect x="${c - hr}" y="${c - hr}" width="${hr * 2}" height="${hr * 2}" rx="3" fill="var(--primary-background-color, #1c1c1c)" stroke="var(--primary-color)" stroke-width="1.2"/>
+        <line x1="${c - hr + 5}" y1="${c + hr}" x2="${c + hr - 5}" y2="${c + hr}" stroke="var(--primary-color)" stroke-width="2.5" stroke-linecap="round"/>
+      </g>
+      ${sun}
+    </svg>`;
+  }
+
+  // Typing in the form: bearing and width follow start and end and back,
+  // then the drawing and the text under it are redone
+  _onFacadeFieldInput(el) {
+    const form = el.closest(".inline-form");
+    if (!form) return;
+    let field = el.dataset.facadeField;
+    if (!["mode", "side", "facing", "width", "azimuth_start", "azimuth_end", "min_elevation"].includes(field)) return;
+    const input = key => form.querySelector(`[data-facade-field="${key}"]`);
+    if (field === "mode") {
+      const wrap = el.closest(".facade-fields");
+      if (wrap) wrap.dataset.facadeMode = el.value;
+      if (el.value !== "side") {
+        this._refreshFacadeForm(form);
+        return;
+      }
+      field = "side";
+    }
+    if (field === "side") {
+      const edges = this._sideEdges(input("side").value || "living");
+      input("azimuth_start").value = edges.start;
+      input("azimuth_end").value = edges.end;
+      const bearings = this._facadeBearings(edges.start, edges.end);
+      input("facing").value = bearings.facing;
+      input("width").value = bearings.width;
+    } else if (field === "facing" || field === "width") {
+      const facing = parseFloat(input("facing").value);
+      const width = parseFloat(input("width").value);
+      if (Number.isFinite(facing) && Number.isFinite(width)) {
+        const edges = this._facadeEdges(facing, width);
+        input("azimuth_start").value = edges.start;
+        input("azimuth_end").value = edges.end;
+      }
+    } else if (field !== "min_elevation") {
+      const start = parseFloat(input("azimuth_start").value);
+      const end = parseFloat(input("azimuth_end").value);
+      if (Number.isFinite(start) && Number.isFinite(end)) {
+        const bearings = this._facadeBearings(start, end);
+        input("facing").value = bearings.facing;
+        input("width").value = bearings.width;
+      }
+    }
+    this._refreshFacadeForm(form);
+  }
+
+  _refreshFacadeForm(form) {
+    const number = key => parseFloat(form.querySelector(`[data-facade-field="${key}"]`)?.value);
+    const start = number("azimuth_start");
+    const end = number("azimuth_end");
+    const box = form.querySelector(".facade-preview-svg");
+    if (box) box.innerHTML = this._renderFacadeMiniCompass(start, end, form.dataset.facadeId || "");
+    const range = form.querySelector("[data-facade-range]");
+    if (range) range.textContent = this._facadeRangeText(start, end);
+    const sun = form.querySelector("[data-facade-sun]");
+    if (sun) sun.textContent = "";
+    clearTimeout(this._facadePreviewTimer);
+    this._facadePreviewTimer = setTimeout(() => {
+      this._facadePreviewTimer = null;
+      this._loadFacadeSun(form);
+    }, 400);
+  }
+
+  // When the sun reaches the facade today, from the server (sun path of the location)
+  async _loadFacadeSun(form) {
+    const sun = form.querySelector("[data-facade-sun]");
+    if (!sun || !form.isConnected) return;
+    const number = key => parseFloat(form.querySelector(`[data-facade-field="${key}"]`)?.value);
+    const start = number("azimuth_start");
+    const end = number("azimuth_end");
+    if (!Number.isFinite(start) || !Number.isFinite(end)) return;
+    const elevation = number("min_elevation");
+    const token = (this._facadePreviewToken = (this._facadePreviewToken || 0) + 1);
+    let result;
+    try {
+      result = await this._ws("shutter_matic/facade/preview", {
+        azimuth_start: start, azimuth_end: end, min_elevation: Number.isFinite(elevation) ? Math.min(90, Math.max(0, elevation)) : 0,
+      });
+    } catch (e) { return; }
+    if (token !== this._facadePreviewToken || !form.isConnected) return;
+    sun.textContent = result && result.entry && result.exit
+      ? this._t("facade_sun_today").replace("{entry}", result.entry).replace("{exit}", result.exit)
+      : this._t("facade_sun_never");
+  }
+
+  // After a render: a form that is open and still has no sun text asks for it
+  _queueFacadePreview() {
+    const sun = this.shadowRoot?.querySelector(".inline-form [data-facade-sun]");
+    if (sun && !sun.textContent && !this._facadePreviewTimer) {
+      this._loadFacadeSun(sun.closest(".inline-form"));
+    }
+  }
+
   _renderFacadeEditForm(f) {
     const covers = this._config.covers || {};
-    let html = `<div class="inline-form">
+    let html = `<div class="inline-form" data-facade-id="${this._esc(f.id)}">
       <div class="form-group">
         <label>${this._t("name")}</label>
         <input type="text" value="${this._esc(f.name)}" data-facade-field="name">
       </div>
-      <div class="form-group">
-        <label>${this._t("facade_direction")}</label>
-        <select data-facade-field="direction">
-          ${["north","east","south","west"].map(d => `<option value="${d}"${f.direction===d?" selected":""}>${this._t("facade_dir_"+d)}</option>`).join("")}
-        </select>
-        ${this._hint("facade_direction_hint")}
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label>${this._t("facade_azimuth_start")}</label>
-          <input type="number" min="0" max="360" step="0.1" value="${this._num(f.azimuth_start)}" data-facade-field="azimuth_start">
-        </div>
-        <div class="form-group">
-          <label>${this._t("facade_azimuth_end")}</label>
-          <input type="number" min="0" max="360" step="0.1" value="${this._num(f.azimuth_end)}" data-facade-field="azimuth_end">
-        </div>
-      </div>
-      ${this._hint("facade_azimuth_hint")}
-      <div class="form-group">
-        <label>${this._t("facade_min_elevation")}</label>
-        <input type="number" min="0" max="90" step="0.5" value="${this._num(f.min_elevation)}" data-facade-field="min_elevation">
-        ${this._hint("facade_min_elevation_hint")}
-      </div>
+      ${this._facadeFieldsHtml(f)}
       <div class="form-group">
         <label>${this._t("facade_covers")}</label>
         <div class="multi-select">`;
@@ -4587,29 +5751,7 @@ class ShutterMaticPanel extends HTMLElement {
         <label>${this._t("name")}</label>
         <input type="text" value="" data-facade-field="name" placeholder="${this._t("name")}">
       </div>
-      <div class="form-group">
-        <label>${this._t("facade_direction")}</label>
-        <select data-facade-field="direction">
-          ${["north","east","south","west"].map(d => `<option value="${d}"${d==="south"?" selected":""}>${this._t("facade_dir_"+d)}</option>`).join("")}
-        </select>
-        ${this._hint("facade_direction_hint")}
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label>${this._t("facade_azimuth_start")}</label>
-          <input type="number" min="0" max="360" step="0.1" value="135" data-facade-field="azimuth_start">
-        </div>
-        <div class="form-group">
-          <label>${this._t("facade_azimuth_end")}</label>
-          <input type="number" min="0" max="360" step="0.1" value="225" data-facade-field="azimuth_end">
-        </div>
-      </div>
-      ${this._hint("facade_azimuth_hint")}
-      <div class="form-group">
-        <label>${this._t("facade_min_elevation")}</label>
-        <input type="number" min="0" max="90" step="0.5" value="0" data-facade-field="min_elevation">
-        ${this._hint("facade_min_elevation_hint")}
-      </div>
+      ${this._facadeFieldsHtml({ side: "living", min_elevation: 0 })}
       <div class="form-group">
         <label>${this._t("facade_covers")}</label>
         <div class="multi-select">`;
@@ -4726,10 +5868,10 @@ class ShutterMaticPanel extends HTMLElement {
         <span class="toggle-slider"></span>
       </label>
       <button class="rule-play" data-action="rule-run" data-id="${this._esc(r.id)}" title="${this._t("rule_run")}" aria-label="${this._t("rule_run")}">${this._lucideIcon("play", 14)}</button></div>`;
-      html += `<div class="rule-shortcut"><label class="toggle">
-        <input type="checkbox" ${r.shortcut ? "checked" : ""} data-action="rule-toggle-shortcut" data-id="${this._esc(r.id)}" aria-label="${this._t("rule_shortcut")}">
-        <span class="toggle-slider"></span>
-      </label><span class="rule-shortcut-label">${this._t("rule_shortcut")}</span></div>`;
+      const mode = SHORTCUT_MODES.includes(r.shortcut) ? r.shortcut : "none";
+      html += `<div class="rule-shortcut"><select class="rule-shortcut-select" data-mode="${mode}" data-action="rule-shortcut-select" data-id="${this._esc(r.id)}" aria-label="${this._t("rule_shortcut")}">
+        ${SHORTCUT_MODES.map(m => `<option value="${m}"${m === mode ? " selected" : ""}>${this._t("rule_shortcut_" + (m === "none" ? "none" : m === "with_conditions" ? "with" : "without"))}</option>`).join("")}
+      </select><span class="rule-shortcut-label">${this._t("rule_shortcut")}</span></div>`;
 
       html += '<div class="rule-actions">';
       html += `<button class="btn-icon" data-action="rule-duplicate" data-id="${this._esc(r.id)}" title="${this._t("rule_duplicate")}" aria-label="${this._t("rule_duplicate")}">${this._lucideIcon("copy", 16)}</button>`;
@@ -4750,6 +5892,10 @@ class ShutterMaticPanel extends HTMLElement {
       html += `<div class="rule-block expanded mt-16">
         <div class="rule-row">
           <div class="rule-info"><div class="rule-name">${this._t("rule_new")}</div></div>
+          <div class="rule-switch"><label class="toggle">
+            <input type="checkbox" ${this._ruleDraft.enabled ? "checked" : ""} data-action="rule-new-enabled" aria-label="${this._t("enabled")}">
+            <span class="toggle-slider"></span>
+          </label><span class="rule-shortcut-label">${this._t("enabled")}</span></div>
           <button class="btn btn-secondary btn-sm" data-action="rule-add-cancel">${this._t("cancel")}</button>
         </div>
         <div class="rule-editor expanded">${this._renderRuleEditor(this._ruleDraft)}</div>
@@ -5180,6 +6326,52 @@ class ShutterMaticPanel extends HTMLElement {
     return '<div class="sensor-current-value">' + this._t("settings_current_value") + ': ' + this._esc(val) + this._esc(u) + '</div>';
   }
 
+  // The four sides of the house with a name and a width each; start and end
+  // follow the rotation of the house and are not typed in
+  _renderHouseSides(stored, bearing, hint) {
+    let rows = "";
+    for (const side of HOUSE_SIDES) {
+      const given = (stored && stored[side]) || {};
+      const width = this._num(given.width, 90);
+      const edges = this._facadeEdges(bearing + SIDE_OFFSETS[side], width);
+      rows += `<div class="house-side-row" data-house-side="${side}">
+          <span class="house-side-role">${this._t(SIDE_NAME_KEYS[side])}</span>
+          <input type="text" maxlength="40" value="${this._esc(given.name || "")}" placeholder="${this._esc(this._t(SIDE_NAME_KEYS[side]))}" aria-label="${this._esc(this._t("name"))}" data-house-side-name>
+          <input type="number" min="1" max="359" step="1" value="${width}" aria-label="${this._esc(this._t("facade_width"))}" data-house-side-width>
+          <span class="house-side-num" data-house-side-start>${edges.start}&#176;</span>
+          <span class="house-side-num" data-house-side-end>${edges.end}&#176;</span>
+        </div>`;
+    }
+    return `<div class="house-sides">
+        <div class="house-sides-title">${this._t("house_sides_title")}</div>
+        ${hint(this._t("house_sides_hint"))}
+        <div class="house-sides-grid">
+          <span></span>
+          <span class="house-sides-head">${this._t("name")}</span>
+          <span class="house-sides-head">${this._t("facade_width")}</span>
+          <span class="house-sides-head">${this._t("facade_azimuth_start")}</span>
+          <span class="house-sides-head">${this._t("facade_azimuth_end")}</span>
+          ${rows}
+        </div>
+      </div>`;
+  }
+
+  // Start and end of the sides while the house is turned or a width typed
+  _updateHouseSideTable() {
+    const root = this.shadowRoot;
+    const input = root.querySelector("#house-rotation-input");
+    if (!input) return;
+    const parsed = parseFloat(input.value);
+    const bearing = Number.isFinite(parsed) ? parsed : 180;
+    root.querySelectorAll("[data-house-side]").forEach(row => {
+      const width = parseFloat(row.querySelector("[data-house-side-width]").value);
+      if (!Number.isFinite(width)) return;
+      const edges = this._facadeEdges(bearing + SIDE_OFFSETS[row.dataset.houseSide], Math.min(359, Math.max(1, width)));
+      row.querySelector("[data-house-side-start]").textContent = edges.start + "\u00B0";
+      row.querySelector("[data-house-side-end]").textContent = edges.end + "\u00B0";
+    });
+  }
+
   _renderCompassSVG(rotation) {
     const cx = 140, cy = 140, r = 88, hr = 28;
     const sunState = this._hass ? this._hass.states["sun.sun"] : null;
@@ -5293,9 +6485,10 @@ class ShutterMaticPanel extends HTMLElement {
       <g id="compass-house" transform="rotate(${rotation}, ${cx}, ${cy})" data-action="house-drag-start" filter="url(#ca-house-shadow)">
         <rect x="${cx - hr}" y="${cy - hr}" width="${hr * 2}" height="${hr * 2}" rx="4" fill="var(--primary-background-color, #1c1c1c)" stroke="var(--primary-color)" stroke-width="1.5"/>
         <rect x="${cx - hr + 1.5}" y="${cy - hr + 1.5}" width="${hr * 2 - 3}" height="${hr * 2 - 3}" rx="3" fill="url(#ca-house-sheen)" stroke="none" pointer-events="none"/>
-        <!-- Roof indicator (front = south of house before rotation) -->
+        <!-- Thick line: the living area of the house (south before rotation) -->
         <line x1="${cx - hr + 7}" y1="${cy + hr}" x2="${cx + hr - 7}" y2="${cy + hr}" stroke="var(--primary-color)" stroke-width="2.5" stroke-linecap="round" pointer-events="none"/>
-        <text id="compass-degree-label" x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--primary-text-color)" opacity="0.75" pointer-events="none">${rotation}°</text>
+        <text id="compass-degree-label" x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--primary-text-color)" opacity="0.75" pointer-events="none">${((rotation + 180) % 360 + 360) % 360}°</text>
+        <text x="${cx}" y="${cy + hr - 6}" text-anchor="middle" font-size="7" font-weight="700" letter-spacing="0.8" fill="var(--primary-color)" opacity="0.9" pointer-events="none">LIVING</text>
       </g>
       <!-- Facade arcs -->
       ${facadeArcs}
@@ -5347,6 +6540,13 @@ class ShutterMaticPanel extends HTMLElement {
       <div class="card-header">${this._lucideIcon("sliders")} ${this._t("settings_section_general")}</div>
       <div class="card-body">
         <div class="form-group">
+          <label>${this._t("settings_language")}</label>
+          <select data-settings-field="panel_language">
+            ${["auto", ...Object.keys(LANGUAGE_NAMES)].map(code => `<option value="${code}"${code === (s.panel_language || "auto") ? " selected" : ""}>${this._esc(code === "auto" ? this._t("settings_language_auto") : LANGUAGE_NAMES[code])}</option>`).join("")}
+          </select>
+          ${hint(this._t("settings_language_hint"))}
+        </div>
+        <div class="form-group">
           <label>${this._t("settings_slider_step")}</label>
           <input type="number" step="1" min="1" max="25" value="${this._num(s.slider_step, 1)}" data-settings-field="slider_step">
           ${hint(this._t("settings_slider_step_hint"))}
@@ -5367,17 +6567,18 @@ class ShutterMaticPanel extends HTMLElement {
     // House section
     if (active === "house") {
       const rot = this._num(s.house_rotation, 0);
+      const bearing = ((rot + 180) % 360 + 360) % 360;
       html += `<div class="card">
       <div class="card-header">${this._lucideIcon("house")} ${this._t("settings_section_house")}</div>
       <div class="card-body">
         <div class="settings-house-layout">
           <div class="form-group settings-house-input">
             <label>${this._t("settings_house_rotation")}</label>
-            <input type="number" step="0.5" min="-180" max="180" value="${rot}" data-settings-field="house_rotation" id="house-rotation-input">
+            <input type="number" step="0.5" min="0" max="360" value="${bearing}" data-settings-field="house_rotation" id="house-rotation-input">
             <div class="rotation-quick">
               <button type="button" class="rotation-quick-btn" data-action="rotate-by" data-delta="-45">−45°</button>
               <button type="button" class="rotation-quick-btn" data-action="rotate-by" data-delta="-5">−5°</button>
-              <button type="button" class="rotation-quick-btn rotation-quick-reset" data-action="rotate-by" data-set="0">${this._t("settings_house_rotation_reset")}</button>
+              <button type="button" class="rotation-quick-btn rotation-quick-reset" data-action="rotate-by" data-set="180">${this._t("settings_house_rotation_reset")}</button>
               <button type="button" class="rotation-quick-btn" data-action="rotate-by" data-delta="5">+5°</button>
               <button type="button" class="rotation-quick-btn" data-action="rotate-by" data-delta="45">+45°</button>
             </div>
@@ -5385,6 +6586,7 @@ class ShutterMaticPanel extends HTMLElement {
           </div>
           <div class="settings-house-compass">${this._renderCompassSVG(rot)}</div>
         </div>
+        ${this._renderHouseSides(s.house_sides, bearing, hint)}
       </div>
     </div>`;
     }
@@ -5645,7 +6847,7 @@ class ShutterMaticPanel extends HTMLElement {
     html += '</tr></thead><tbody>';
 
     for (const e of entries) {
-      const time = new Date(e.ts * 1000).toLocaleString();
+      const time = new Date(e.ts * 1000).toLocaleString(this._lang());
       const typeLabel = this._t("log_type_" + e.type) || e.type;
       const coverName = e.entity_id ? this._getCoverName(e.entity_id) : "–";
       const typeClass = e.type === "wind" ? "status-wind_protected" : e.type === "status" ? "status-paused" : "";
@@ -6047,9 +7249,8 @@ class ShutterMaticPanel extends HTMLElement {
           const base = Number.isFinite(cur) ? cur : 0;
           const delta = parseFloat(actionEl.dataset.delta || "0");
           let next = base + delta;
-          // Normalize into -180..180
-          while (next > 180) next -= 360;
-          while (next < -180) next += 360;
+          // Compass bearing, 0..360
+          next = ((next % 360) + 360) % 360;
           input.value = next;
         }
         input.dispatchEvent(new Event("input", { bubbles: true }));
@@ -6088,7 +7289,7 @@ class ShutterMaticPanel extends HTMLElement {
         this._refreshCoverPosRows(actionEl.dataset.rule);
         break;
       case "rule-add-start": this._startNewRule(); break;
-      case "rule-run": this._onRuleRun(actionEl.dataset.id); break;
+      case "rule-run": this._onRuleRun(actionEl.dataset.id, actionEl.dataset.check === "1"); break;
       case "rule-add-cancel": this._cancelNewRule(); break;
       case "scenario-add-start": this._addingScenario = true; this._render(); break;
       case "scenario-add-cancel": this._addingScenario = false; this._render(); break;
@@ -6183,12 +7384,17 @@ class ShutterMaticPanel extends HTMLElement {
       this._onCoverSortClick(el.value);
       return;
     }
-    if (el.matches('[data-action="rule-toggle-shortcut"]')) {
-      this._onRuleSwitch(el.dataset.id, "shortcut", el.checked);
+    if (el.matches('[data-action="rule-shortcut-select"]')) {
+      this._onRuleSwitch(el.dataset.id, "shortcut", el.value);
       return;
     }
     if (el.matches('[data-action="rule-toggle-enabled"]')) {
       this._onRuleSwitch(el.dataset.id, "enabled", el.checked);
+      return;
+    }
+    // The rule being written: only the draft changes, Save creates it
+    if (el.matches('[data-action="rule-new-enabled"]')) {
+      if (this._ruleDraft?.id === NEW_RULE_ID) this._ruleDraft.enabled = el.checked;
       return;
     }
 
@@ -6215,22 +7421,6 @@ class ShutterMaticPanel extends HTMLElement {
       this._onScenarioRuleToggle(el);
       return;
     }
-
-    // Facade direction preset (applies house rotation to get real compass bearings)
-    if (el.matches('[data-facade-field="direction"]')) {
-      const presets = FACADE_PRESETS[el.value];
-      if (presets) {
-        const rot = (this._config && this._config.settings && this._config.settings.house_rotation != null) ? this._config.settings.house_rotation : 0;
-        const form = el.closest(".inline-form");
-        if (form) {
-          const startInput = form.querySelector('[data-facade-field="azimuth_start"]');
-          const endInput = form.querySelector('[data-facade-field="azimuth_end"]');
-          if (startInput) startInput.value = ((presets.start + rot) % 360 + 360) % 360;
-          if (endInput) endInput.value = ((presets.end + rot) % 360 + 360) % 360;
-        }
-      }
-      return;
-    }
   }
 
   /* ---------- Input delegation ---------- */
@@ -6254,14 +7444,26 @@ class ShutterMaticPanel extends HTMLElement {
       return;
     }
 
+    if (el.matches("[data-facade-field]")) {
+      this._onFacadeFieldInput(el);
+      return;
+    }
+
+    if (el.matches("[data-house-side-width]")) {
+      this._updateHouseSideTable();
+      return;
+    }
+
     // Live compass update
     if (el.id === "house-rotation-input") {
       const parsed = parseFloat(el.value);
-      const val = Number.isFinite(parsed) ? parsed : 0;
+      // The field holds the bearing of the living area, the drawing wants the rotation
+      const val = (Number.isFinite(parsed) ? parsed : 180) - 180;
       const svg = this.shadowRoot.querySelector("#compass-svg");
       if (svg && svg.parentElement) {
         svg.parentElement.innerHTML = this._renderCompassSVG(val);
       }
+      this._updateHouseSideTable();
       return;
     }
   }
@@ -6359,25 +7561,27 @@ class ShutterMaticPanel extends HTMLElement {
     const { cxPx, cyPx } = this._houseDragState;
     const dx = e.clientX - cxPx;
     const dy = e.clientY - cyPx;
-    // SVG rotate(0) keeps the house upright (north-pointing). atan2(dy, dx)
-    // returns 0 for the +x axis (east), so add 90° to align with north.
-    let angle = Math.atan2(dy, dx) * 180 / Math.PI + 90;
-    while (angle > 180) angle -= 360;
-    while (angle < -180) angle += 360;
+    // The thick line follows the pointer: atan2(dy, dx) is 0 for the +x axis
+    // (east), so add 90° to get the compass bearing of the pointer.
+    let bearing = Math.atan2(dy, dx) * 180 / Math.PI + 90;
     if (e.shiftKey) {
-      angle = Math.round(angle / 45) * 45;
+      bearing = Math.round(bearing / 45) * 45;
     } else {
-      angle = Math.round(angle * 2) / 2; // 0.5° steps
+      bearing = Math.round(bearing * 2) / 2; // 0.5° steps
     }
+    bearing = ((bearing % 360) + 360) % 360;
+    // The drawing starts with the thick line at the bottom (south)
+    const angle = bearing - 180;
     // Update transform inline (avoid full SVG re-render during drag)
     const houseG = this.shadowRoot.querySelector("#compass-house");
     if (houseG) {
       houseG.setAttribute("transform", `rotate(${angle}, 140, 140)`);
     }
     const degLabel = this.shadowRoot.querySelector("#compass-degree-label");
-    if (degLabel) degLabel.textContent = `${angle}°`;
+    if (degLabel) degLabel.textContent = `${bearing}°`;
     const input = this.shadowRoot.querySelector("#house-rotation-input");
-    if (input) input.value = angle;
+    if (input) input.value = bearing;
+    this._updateHouseSideTable();
   }
 
   _removeHouseDragListeners() {
@@ -6437,7 +7641,8 @@ class ShutterMaticPanel extends HTMLElement {
     if (!form) return;
     const name = form.querySelector('[data-facade-field="name"]')?.value || "";
     if (!name.trim()) return;
-    const direction = form.querySelector('[data-facade-field="direction"]')?.value || "south";
+    const side = form.querySelector('[data-facade-field="mode"]:checked')?.value === "side"
+      ? (form.querySelector('[data-facade-field="side"]')?.value || "living") : "";
     const azStart = (() => { const v = form.querySelector('[data-facade-field="azimuth_start"]')?.value; return v !== "" && v != null ? parseFloat(v) : 135; })();
     const azEnd = (() => { const v = form.querySelector('[data-facade-field="azimuth_end"]')?.value; return v !== "" && v != null ? parseFloat(v) : 225; })();
     const minElev = (() => { const v = form.querySelector('[data-facade-field="min_elevation"]')?.value; return v !== "" && v != null ? parseFloat(v) : 0; })();
@@ -6445,7 +7650,7 @@ class ShutterMaticPanel extends HTMLElement {
     form.querySelectorAll('[data-action="facade-cover-toggle"].selected').forEach(b => coverIds.push(b.dataset.cover));
     try {
       const result = await this._ws("shutter_matic/facade/add", {
-        name: name.trim(), direction, azimuth_start: azStart, azimuth_end: azEnd, min_elevation: minElev, cover_ids: coverIds
+        name: name.trim(), side, direction: side ? undefined : "custom", azimuth_start: azStart, azimuth_end: azEnd, min_elevation: minElev, cover_ids: coverIds
       });
       this._addingFacade = false;
       this._updateConfigFromResult(result);
@@ -6458,14 +7663,15 @@ class ShutterMaticPanel extends HTMLElement {
     if (!form) return;
     const name = form.querySelector('[data-facade-field="name"]')?.value || "";
     if (!name.trim()) return;
-    const direction = form.querySelector('[data-facade-field="direction"]')?.value || "south";
+    const side = form.querySelector('[data-facade-field="mode"]:checked')?.value === "side"
+      ? (form.querySelector('[data-facade-field="side"]')?.value || "living") : "";
     const azStart = (() => { const v = form.querySelector('[data-facade-field="azimuth_start"]')?.value; return v !== "" && v != null ? parseFloat(v) : 135; })();
     const azEnd = (() => { const v = form.querySelector('[data-facade-field="azimuth_end"]')?.value; return v !== "" && v != null ? parseFloat(v) : 225; })();
     const minElev = (() => { const v = form.querySelector('[data-facade-field="min_elevation"]')?.value; return v !== "" && v != null ? parseFloat(v) : 0; })();
     const coverIds = [];
     form.querySelectorAll('[data-action="facade-cover-toggle"].selected').forEach(b => coverIds.push(b.dataset.cover));
     this._confirmSave(this._t("facade_save_confirm").replace("{name}", name.trim()), "shutter_matic/facade/update", {
-      facade_id: facadeId, name: name.trim(), direction, azimuth_start: azStart, azimuth_end: azEnd, min_elevation: minElev, cover_ids: coverIds
+      facade_id: facadeId, name: name.trim(), side, direction: side ? undefined : "custom", azimuth_start: azStart, azimuth_end: azEnd, min_elevation: minElev, cover_ids: coverIds
     }, () => { this._editingFacade = null; });
   }
 
@@ -6487,46 +7693,48 @@ class ShutterMaticPanel extends HTMLElement {
     } catch (e) { console.error(e); }
   }
 
-  // Covers a rule moves when run by hand: its assignments, or all without any
-  _ruleRunTargets(rule) {
-    const facades = rule.facade_ids || [];
-    const ids = rule.cover_ids || [];
-    return Object.values(this._config.covers || {}).filter(c =>
-      (!facades.length && !ids.length) || ids.includes(c.entity_id) || facades.includes(c.facade_id));
-  }
-
-  _onRuleRun(ruleId) {
+  // Run by hand. A dry run asks the backend which covers would move, so the
+  // dialog lists exactly those, and the ones left out with the reason.
+  async _onRuleRun(ruleId, check = false) {
     const rule = (this._config.rules || {})[ruleId];
     if (!rule) return;
-    const targets = this._ruleRunTargets(rule);
-    if (!targets.length) {
-      alert(this._t("rule_run_no_covers"));
+    let run;
+    try {
+      run = (await this._ws("shutter_matic/rule/run", { rule_id: ruleId, check_conditions: check, dry_run: true }))?.run;
+    } catch (e) {
+      console.error(e);
+      alert(this._t("rule_run_failed") + (e?.message || e));
       return;
     }
-    const list = targets.map(c => {
-      const position = rule.cover_positions?.[c.entity_id]?.position ?? rule.target_position;
-      return `${c.name} \u2192 ${this._num(position)}%`;
-    }).join(", ");
+    const nameOf = (entityId) => this._config.covers?.[entityId]?.name || entityId;
+    const skipped = Object.entries(run?.skipped || {}).map(([entityId, reason]) =>
+      ({ name: nameOf(entityId), value: this._t("rule_run_reason_" + reason), muted: true }));
+    const moving = (run?.applied || []).map(entityId => {
+      const position = rule.cover_positions?.[entityId]?.position ?? rule.target_position;
+      return { name: nameOf(entityId), value: `\u2192 ${this._num(position)}%` };
+    });
+    if (!moving.length) {
+      alert(skipped.length ? `${this._t("rule_run_skipped")}\n${skipped.map(row => `${row.name}: ${row.value}`).join("\n")}` : this._t("rule_run_no_covers"));
+      return;
+    }
     const minutes = this._num(this._config.settings?.pause_duration, 0);
-    const ownDuration = targets.some(c => c.pause_duration != null && c.pause_duration !== minutes);
+    const targets = (run.applied || []).map(entityId => this._config.covers?.[entityId]);
+    const ownDuration = targets.some(c => c && c.pause_duration != null && c.pause_duration !== minutes);
     let pauseLine = minutes > 0 ? this._t("rule_run_pause_timed").replace("{minutes}", minutes) : this._t("rule_run_pause_event");
     if (ownDuration) pauseLine = this._t("rule_run_pause_own");
-    const lines = [
-      this._t("rule_run_ignores"),
-      this._t("rule_run_targets").replace("{list}", list),
-      pauseLine,
-      this._t("rule_run_protections"),
-    ];
+    const lines = [this._t(check ? "rule_run_hint_with" : "rule_run_hint_without"), pauseLine];
     if (this._ruleDraft?.id === ruleId && JSON.stringify(this._ruleDraft) !== JSON.stringify(rule)) {
       lines.push(this._t("rule_run_unsaved"));
     }
-    this._showConfirm(this._t("rule_run_confirm").replace("{name}", rule.name), () => this._runRule(ruleId),
-      { okLabel: this._t("rule_run"), okClass: "btn-primary", lines });
+    this._showConfirm(this._t(check ? "rule_run_title_with" : "rule_run_title_without").replace("{name}", rule.name),
+      () => this._runRule(ruleId, check),
+      { okLabel: this._t("rule_run"), okClass: check ? "btn-primary" : "btn-warning", lines,
+        table: [...moving, ...skipped], tableHead: [this._t("rule_run_col_cover"), this._t("rule_run_col_result")] });
   }
 
-  async _runRule(ruleId) {
+  async _runRule(ruleId, check = false) {
     try {
-      const result = await this._ws("shutter_matic/rule/run", { rule_id: ruleId });
+      const result = await this._ws("shutter_matic/rule/run", { rule_id: ruleId, check_conditions: check });
       this._updateConfigFromResult(result);
       const skipped = Object.entries(result?.run?.skipped || {});
       if (!skipped.length) return;
@@ -6590,7 +7798,8 @@ class ShutterMaticPanel extends HTMLElement {
     }
     const isNew = ruleId === NEW_RULE_ID;
     const lines = [];
-    if (isNew || (this._config.rules || {})[ruleId]?.enabled) lines.push(this._t("rule_save_applies"));
+    const enabled = isNew ? this._ruleDraft?.enabled !== false : (this._config.rules || {})[ruleId]?.enabled;
+    if (enabled) lines.push(this._t("rule_save_applies"));
     const unassigned = !data.facade_ids.length && !data.cover_ids.length;
     if (unassigned && !data.conditions.length) {
       lines.length = 0;
@@ -6601,6 +7810,7 @@ class ShutterMaticPanel extends HTMLElement {
       lines.push(this._t("rule_warn_all_covers"));
     }
     const { rule_id, ...fields } = data;
+    if (isNew) fields.enabled = enabled;
     this._confirmSave(
       this._t("rule_save_confirm").replace("{name}", data.name),
       isNew ? "shutter_matic/rule/add" : "shutter_matic/rule/update",
@@ -6807,6 +8017,11 @@ class ShutterMaticPanel extends HTMLElement {
         input.value = String(val);
       } else if (field === "background_shade") {
         val = this._shade(input.value);
+      } else if (field === "house_rotation") {
+        // The field holds the bearing of the living area, stored is the offset from south
+        const entered = parseFloat(input.value);
+        const bearing = Number.isFinite(entered) ? ((entered % 360) + 360) % 360 : 180;
+        val = bearing - 180;
       } else if (input.type === "number") {
         val = input.value === "" ? null : parseFloat(input.value);
       } else {
@@ -6814,6 +8029,17 @@ class ShutterMaticPanel extends HTMLElement {
       }
       data[field] = val;
     });
+    // The sides of the house come with the House section
+    const sideRows = this.shadowRoot.querySelectorAll("[data-house-side]");
+    if (sideRows.length) {
+      data.house_sides = {};
+      sideRows.forEach(row => {
+        const side = { name: row.querySelector("[data-house-side-name]").value.trim() };
+        const width = parseFloat(row.querySelector("[data-house-side-width]").value);
+        if (Number.isFinite(width)) side.width = Math.min(359, Math.max(1, width));
+        data.house_sides[row.dataset.houseSide] = side;
+      });
+    }
     // Validate comfort range
     if (data.comfort_temp_min != null && data.comfort_temp_max != null && data.comfort_temp_min >= data.comfort_temp_max) {
       alert(this._t("settings_validation_min_max"));

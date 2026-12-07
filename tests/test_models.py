@@ -17,6 +17,48 @@ from custom_components.shutter_matic.models import (
 )
 
 
+class TestSideAzimuths:
+    """The sides of the house follow its rotation."""
+
+    @pytest.mark.parametrize(
+        ("rotation", "side", "width", "expected"),
+        [
+            (0, "living", 90, (135.0, 225.0)),
+            (0, "right", 90, (45.0, 135.0)),
+            (0, "back", 90, (315.0, 45.0)),
+            (0, "left", 90, (225.0, 315.0)),
+            # Living area south-south-east: every side turns with it
+            (-23, "living", 90, (112.0, 202.0)),
+            (-23, "right", 90, (22.0, 112.0)),
+            (-23, "back", 90, (292.0, 22.0)),
+            (-23, "left", 90, (202.0, 292.0)),
+            (-23, "living", 60, (127.0, 187.0)),
+        ],
+    )
+    def test_azimuths(self, rotation, side, width, expected) -> None:
+        from custom_components.shutter_matic.models import side_azimuths
+
+        assert side_azimuths(rotation, side, width) == expected
+
+    def test_sides_match_the_names_facades_had_before(self) -> None:
+        from custom_components.shutter_matic.const import FACADE_PRESETS
+        from custom_components.shutter_matic.models import SIDE_DIRECTIONS, side_azimuths
+
+        for side, direction in SIDE_DIRECTIONS.items():
+            preset = FACADE_PRESETS[direction]
+            assert side_azimuths(0, side, 90) == (preset["start"], preset["end"])
+
+    def test_facade_side_round_trip_and_repair(self) -> None:
+        from custom_components.shutter_matic.models import Facade
+
+        facade = Facade(id="f", name="F", azimuth_start=112, azimuth_end=202, side="living")
+        data = {"id": "f", "name": "F", "azimuth_start": 1, "azimuth_end": 2}
+
+        assert Facade.from_dict(facade.to_dict()).side == "living"
+        assert Facade.from_dict(data).side == ""
+        assert Facade.from_dict({**data, "side": "roof"}).side == ""
+
+
 class TestFacade:
     """Tests for Facade model."""
 

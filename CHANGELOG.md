@@ -5,6 +5,22 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [1.6.0] - 2026-12-07
+
+### Added
+
+- The rule being written has the **Enabled** switch from the start, so it can be saved without activating it.
+- **Shortcut in Covers** is now a menu: **None**, **With conditions** (green button) or **Without conditions** (orange button). With conditions, the button moves only the covers for which the conditions of the rule hold right now, for example the covers the sun is on with a **Sun on facade** rule. A shortcut set with the earlier switch becomes **Without conditions**.
+- The panel is also available in **Italian** and **Spanish**. **Settings > General > Language** sets the language of the panel, by default the one of Home Assistant.
+
+### Changed
+
+- Settings > House: the thick line of the house in the compass, marked **LIVING**, is the **living area**. The field holds the compass direction that side faces (0-360, for example 157 for south-south-east), instead of an offset from south. Under it, a table of the four **sides of the house** (living area, right side, back, left side) with a name and a width each, and their start and end azimuth following the rotation while you turn the house. The sides need not add up to 360 degrees.
+- Facade form: choose **Side of the house**, which follows the house (turn the house or change the width of the side and the facade turns with it), or **Custom orientation**, which has its own direction and width and ignores the house. A small compass shows the facade as you type, with a line such as "Today the sun is on this facade from 10:20 to 16:45". Facades saved before are linked to the side they sit on, the others stay custom. The facade cards show direction and width.
+- Cover cards: partly cloudy weather shows the sun or moon like clear weather, without a cloud. Rules and the header are unchanged.
+- Confirmation of a run by hand: it opens with "Manual action with rule check" or "without rule check", then a table with the covers that move and their positions, and the ones left out with the reason. The play button of the rule is orange, as it ignores the conditions.
+
+
 ## [1.5.1] - 2026-12-06
 
 ### Changed

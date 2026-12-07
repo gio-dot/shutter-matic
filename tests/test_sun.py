@@ -239,6 +239,17 @@ class TestGetFacadeSunTimes:
         _assert_near(entry, "09:47")
         _assert_near(exit_, "16:48")
 
+    def test_preview_matches_the_sensors_without_filling_the_cache(self, located_hass) -> None:
+        """The facade form asks for many values: same times as the sensors, nothing cached."""
+        facade = _facade(95, 260, min_elevation=20)
+        with _on(OCT_1):
+            entry, exit_ = sun_mod.preview_facade_sun_times(located_hass, facade)
+            assert (entry, exit_) == get_facade_sun_times(located_hass, facade)
+        sun_mod._times_cache.clear()
+        with _on(OCT_1):
+            sun_mod.preview_facade_sun_times(located_hass, facade)
+        assert sun_mod._times_cache == {}
+
     def test_computed_once_per_day(self, located_hass) -> None:
         """Both sensors of a facade and every refresh cycle share one daily result."""
         facade = _facade(95, 260)

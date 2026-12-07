@@ -138,6 +138,18 @@ def get_facade_sun_times(
     return _times_cache[key]
 
 
+def preview_facade_sun_times(
+    hass: HomeAssistant,
+    facade: Facade,
+) -> tuple[str | None, str | None]:
+    """Return today's sun entry and exit time for a facade that is not saved yet.
+
+    Same computation as get_facade_sun_times, without the cache: a form being
+    edited sends many different values and none of them is worth keeping.
+    """
+    return _compute_facade_sun_times(hass, facade, dt_util.now().date())
+
+
 def _compute_facade_sun_times(
     hass: HomeAssistant,
     facade: Facade,

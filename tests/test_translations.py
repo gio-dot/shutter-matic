@@ -9,7 +9,7 @@ import pytest
 COMPONENT = Path(__file__).parent.parent / "custom_components" / "shutter_matic"
 TRANSLATIONS = COMPONENT / "translations"
 PANEL_JS = COMPONENT / "panel" / "shutter-matic-panel.js"
-LANGUAGES = ("de", "fr")
+LANGUAGES = ("de", "fr", "it", "es")
 
 PLACEHOLDER = re.compile(r"\{\w+\}")
 

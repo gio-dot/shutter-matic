@@ -60,9 +60,34 @@ class CoverTarget:
     rule_name: str | None = None
 
 
+# The four sides of the house, turned with the house. "living" is the side of
+# the living area, the thick line of the house in the panel.
+HOUSE_SIDES = ("living", "right", "back", "left")
+# Bearing of each side from the living area, clockwise (right and left as seen
+# from outside, looking at the living area)
+SIDE_OFFSETS = {"living": 0.0, "right": -90.0, "back": 180.0, "left": 90.0}
+# The names the sides had before facades could follow the house
+SIDE_DIRECTIONS = {"living": "south", "right": "east", "back": "north", "left": "west"}
+LEGACY_DIRECTION_SIDES = {direction: side for side, direction in SIDE_DIRECTIONS.items()}
+
+
+def side_azimuths(rotation: float, side: str, width: float) -> tuple[float, float]:
+    """Start and end azimuth of a side of the house.
+
+    The rotation is the offset of the living area from south, as the panel
+    stores it: 0 = living area faces south, -23 = south-south-east.
+    """
+    bearing = rotation + 180.0 + SIDE_OFFSETS[side]
+    return round((bearing - width / 2) % 360, 1), round((bearing + width / 2) % 360, 1)
+
+
 @dataclass(slots=True)
 class Facade:
-    """Represents a building facade with sun exposure settings."""
+    """Represents a building facade with sun exposure settings.
+
+    A facade with a side follows that side of the house: its azimuths are
+    computed from the house rotation. Without a side they are its own.
+    """
 
     id: str
     name: str
@@ -71,6 +96,7 @@ class Facade:
     direction: str = "south"
     min_elevation: float = 0.0
     cover_ids: list[str] = field(default_factory=list)
+    side: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         """Convert to dictionary for storage."""
@@ -80,6 +106,7 @@ class Facade:
             "azimuth_start": self.azimuth_start,
             "azimuth_end": self.azimuth_end,
             "direction": self.direction,
+            "side": self.side,
             "min_elevation": self.min_elevation,
             "cover_ids": self.cover_ids,
         }
@@ -95,6 +122,7 @@ class Facade:
             direction=data.get("direction", "south"),
             min_elevation=float(data.get("min_elevation", 0.0)),
             cover_ids=list(data.get("cover_ids") or []),
+            side=data.get("side") if data.get("side") in HOUSE_SIDES else "",
         )
 
 
@@ -139,6 +167,18 @@ def _parse_cover_positions(raw: Any) -> dict[str, dict[str, int]]:
     return result
 
 
+# Button of a rule in the covers tab: none, run after checking the conditions of
+# each cover, or run whatever the conditions say
+SHORTCUT_MODES = ("none", "with_conditions", "without_conditions")
+
+
+def parse_shortcut(value: Any) -> str:
+    """Return a valid shortcut mode; the old on/off switch maps to the old behaviour."""
+    if value is True:
+        return "without_conditions"
+    return value if isinstance(value, str) and value in SHORTCUT_MODES else "none"
+
+
 @dataclass(slots=True)
 class Rule:
     """Automation rule with conditions and action."""
@@ -156,7 +196,7 @@ class Rule:
     # Per-cover overrides: {entity_id: {"position": int, "tilt_position": int}}
     cover_positions: dict[str, dict[str, int]] = field(default_factory=dict)
     # Offer a "run now" button for this rule in the covers tab of the panel
-    shortcut: bool = False
+    shortcut: str = "none"
 
     def to_dict(self) -> dict[str, Any]:
         """Convert to dictionary."""
@@ -197,7 +237,7 @@ class Rule:
             target_position=data.get("target_position", 0),
             target_tilt_position=data.get("target_tilt_position"),
             cover_positions=_parse_cover_positions(data.get("cover_positions")),
-            shortcut=bool(data.get("shortcut", False)),
+            shortcut=parse_shortcut(data.get("shortcut")),
         )
 
 

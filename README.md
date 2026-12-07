@@ -14,7 +14,7 @@
 
 Derivato da [CoverAutomatic](https://github.com/crandler/CoverAutomatic) di crandler, licenza MIT.
 
-This is a personal fork based on CoverAutomatic 1.63.14. It does not follow upstream updates. Current version: **1.5.1**.
+This is a personal fork based on CoverAutomatic 1.63.14. It does not follow upstream updates. Current version: **1.6.0**.
 
 > **Use at your own risk.** This is a private hobby project, provided "as is" without warranty or liability. Wrong cover positions can affect the security or climate of your home: test the behaviour on your own installation.
 
@@ -89,20 +89,20 @@ This is a personal fork based on CoverAutomatic 1.63.14. It does not follow upst
 - **Cover mosaic** - animated cards with position slider, status, room temperature, current and next rule
 - **Forecast** - the next rule of every cover with day and time, or the conditions it is waiting for, including holidays from the Workday integration
 - **Next event per rule** - in the rules tab
-- **Run a rule now** - move its covers by hand, whatever its conditions say, also from shortcut buttons in the covers tab
+- **Run a rule now** - move its covers by hand, with or without checking its conditions, also from shortcut buttons in the covers tab
 - **Header** - sun position, outdoor temperature, weather, solar radiation, workday or holiday, active scenario
 - **Sort and arrange** - by name, facade, status or temperature, or by drag and drop; remembered on every device
 - **Safe editing** - changes are written only after **Save** and a confirmation
 - **Backup** - export and import the whole configuration
 - **Accent colour and background** - follow the Home Assistant theme, or pick an accent and one of four grey backgrounds under **Settings** > **General**
-- **Desktop and mobile**, in English, German and French
+- **Desktop and mobile**, in English, German, French, Italian and Spanish, with a language choice in Settings > General (default: the language of Home Assistant)
 
 ### Automation
 
 - **Rules with priorities** - combine conditions with AND or OR, duplicate rules
 - **Positions per cover** - one rule can open each cover differently
 - **Time schedules** - fixed times or relative to sunrise and sunset with an optional duration, weekdays and workdays
-- **Sun-based shading** - react when the sun hits a facade, with entry and exit times per facade
+- **Sun-based shading** - react when the sun hits a facade, with entry and exit times per facade; the facade form shows a small compass and the times for today while you type
 - **Temperature and weather** - indoor and outdoor thresholds, comfort range, weather and solar radiation
 - **Any entity as condition** - state and numeric state conditions
 - **Scenarios** - switch between modes such as "Summer", "Winter" or "Vacation"
@@ -154,7 +154,7 @@ The activity log and running pauses are not taken over. Services and entities ha
 
 All configuration is done in the sidebar panel. A good order for a new installation:
 
-1. **Settings** - slider resolution, house rotation, building **Facades**, sensors, comfort temperatures, pause duration, wind protection
+1. **Settings** - slider resolution, orientation of the living area and the four sides of the house, building **Facades** (following a side of the house, or with their own direction and width), sensors, comfort temperatures, pause duration, wind protection
 2. **Covers** - add the cover entities to manage and assign their facades
 3. **Rules** - combine conditions (sun, temperature, time, weather, state and more) with a target position
 4. **Scenarios** - define modes that disable specific rules
@@ -182,7 +182,7 @@ Operating switches act at once: **Automation** in the header, the switch of a ru
 The **Covers** tab shows one card per cover (four per row on a wide screen):
 
 - A window with the shutter at its current position, a day or night sky, the sun while it is on the facade of the cover, the moon at night
-- With a **Weather entity** set under **Settings** > **Sensors**: a symbol for clouds, rain, snow (also for hail), fog or thunderstorm takes the place of the sun or moon; with partly cloudy weather they peek out behind the cloud
+- With a **Weather entity** set under **Settings** > **Sensors**: a symbol for clouds, rain, snow (also for hail), fog or thunderstorm takes the place of the sun or moon; partly cloudy weather shows the sun or moon as for clear weather
 - A switch that turns the automation of this cover off and on, applied at once. Off means no rule moves it; lock, vent and wind protection stay active
 - A slider to move the cover. This counts as manual operation and pauses its automation. Its step is set under **Settings** > **General** > **Sliders resolution** (1 to 25); 0% and 100% can always be selected. With **Settings** > **General** > **Move sliders by their knob only** the slider reacts to dragging its knob and ignores taps elsewhere
 - Status, with the remaining pause time or **to next event**
@@ -219,13 +219,19 @@ A rule without facades and covers applies to all covers; a rule without conditio
 
 ### Run a rule now
 
-The green play button below the switch of a rule moves its covers once, after a confirmation that lists them with their positions:
+The orange play button below the switch of a rule moves its covers once, after a confirmation. The dialog opens with **Manual action without rule check**, then a table with the covers that move and their positions and, in grey, the covers left out with the reason:
 
 - Conditions, priorities, scenarios, the switch of the rule and the **Automation** switch are not checked. The saved rule is used, not unsaved changes. A rule without facades and covers moves all covers.
 - Not moved, and listed afterwards: covers with an open window (lock sensor), covers with automation off or unavailable, and all covers during wind protection. A tilted window (vent sensor) keeps the cover at its vent position or higher.
 - A cover for which another rule, or no rule, is in control is then paused like after any manual operation, so the automation does not move it back at once (see below).
 
-With **Add shortcut in Covers** switched on next to the switch of a rule, the covers tab shows a play button with its name next to the **Sort by** menu. It works like the play button of the rule, confirmation included. The switch applies at once.
+The menu **Shortcut in Covers** next to the switch of a rule puts a play button with its name next to the **Sort by** menu of the covers tab:
+
+- **None** - no button.
+- **Without conditions** (orange) - works like the play button of the rule.
+- **With conditions** (green) - first checks the conditions of the rule for each cover, as the automation would right now, and moves only the covers where they hold. Priorities, scenarios and the switch of the rule do not count. The others are listed as "conditions not met". With a rule that has the condition **Sun on facade** and no facade or cover assigned, it moves just the covers the sun is on.
+
+The choice applies at once, and the confirmation says "with rule check" or "without rule check". A button from the earlier switch becomes **Without conditions**.
 
 ### Duration of sunrise and sunset conditions
 
