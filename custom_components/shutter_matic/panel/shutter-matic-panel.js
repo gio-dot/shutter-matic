@@ -3225,7 +3225,7 @@ const PANEL_STYLES = `
   .cc-pos { font-size: 22px; font-weight: 600; line-height: 1.2; }
   .cc-target { display: inline-block; font-size: 13px; font-weight: 400; color: var(--ca-secondary-text); }
   .cc-temp { font-size: 13px; font-weight: 600; }
-  .cc-scene { position: relative; display: block; width: 100%; min-height: 112px; padding: 0; border: 0; border-radius: 10px; overflow: hidden; cursor: pointer; }
+  .cc-scene { position: relative; display: block; width: 100%; min-height: 140px; padding: 0; border: 0; border-radius: 10px; overflow: hidden; cursor: pointer; }
   .cc-scene { --cc-frame: #424242; --cc-slat: #757575; --cc-slat-shade: #616161; --cc-slat-gap: #2b2b2b; }
   .cc-scene.night { --cc-frame: #9e9e9e; --cc-slat: #a6a6a6; --cc-slat-shade: #8c8c8c; --cc-slat-gap: #555; }
   .cc-scene.day { background: linear-gradient(#6fb8f0, #cfeaff); }
