@@ -14,7 +14,7 @@
 
 Derivato da [CoverAutomatic](https://github.com/crandler/CoverAutomatic) di crandler, licenza MIT.
 
-This is a personal fork based on CoverAutomatic 1.63.14. It does not follow upstream updates. Current version: **1.6.0**.
+This is a personal fork based on CoverAutomatic 1.63.14. It does not follow upstream updates. Current version: **1.6.1**.
 
 > **Use at your own risk.** This is a private hobby project, provided "as is" without warranty or liability. Wrong cover positions can affect the security or climate of your home: test the behaviour on your own installation.
 
@@ -182,7 +182,7 @@ Operating switches act at once: **Automation** in the header, the switch of a ru
 The **Covers** tab shows one card per cover (four per row on a wide screen):
 
 - A window with the shutter at its current position, a day or night sky, the sun while it is on the facade of the cover, the moon at night
-- With a **Weather entity** set under **Settings** > **Sensors**: a symbol for clouds, rain, snow (also for hail), fog or thunderstorm takes the place of the sun or moon; partly cloudy weather shows the sun or moon as for clear weather
+- With a **Weather entity** set under **Settings** > **Sensors**: a symbol for clouds, rain, snow (also for hail), fog or thunderstorm takes the place of the sun or moon; partly cloudy weather shows the sun or moon peeking out behind a cloud, and the glass still yellows while the sun is on the facade
 - A switch that turns the automation of this cover off and on, applied at once. Off means no rule moves it; lock, vent and wind protection stay active
 - A slider to move the cover. This counts as manual operation and pauses its automation. Its step is set under **Settings** > **General** > **Sliders resolution** (1 to 25); 0% and 100% can always be selected. With **Settings** > **General** > **Move sliders by their knob only** the slider reacts to dragging its knob and ignores taps elsewhere
 - Status, with the remaining pause time or **to next event**
@@ -219,7 +219,7 @@ A rule without facades and covers applies to all covers; a rule without conditio
 
 ### Run a rule now
 
-The orange play button below the switch of a rule moves its covers once, after a confirmation. The dialog opens with **Manual action without rule check**, then a table with the covers that move and their positions and, in grey, the covers left out with the reason:
+The play button below the switch of a rule moves its covers once, after a confirmation. The dialog opens with **Manual action without rule check** (orange buttons) or **Manual action with rule check** (green buttons), then a table with the covers that move and their positions and, in grey, the covers left out with the reason:
 
 - Conditions, priorities, scenarios, the switch of the rule and the **Automation** switch are not checked. The saved rule is used, not unsaved changes. A rule without facades and covers moves all covers.
 - Not moved, and listed afterwards: covers with an open window (lock sensor), covers with automation off or unavailable, and all covers during wind protection. A tilted window (vent sensor) keeps the cover at its vent position or higher.

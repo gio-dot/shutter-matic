@@ -5,6 +5,15 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [1.6.1] - 2026-12-07
+
+### Changed
+
+- Cover cards: the coloured edge on the left is gone. Partly cloudy weather shows the sun or moon peeking out behind a cloud again, and the glass yellows like in sunny weather.
+- Covers page: all shortcut chips are green on a faint green background; the confirmation tells what will happen.
+- Confirmation of a run by hand: with rule check the title phrase and the buttons are green, without it they are orange.
+
+
 ## [1.6.0] - 2026-12-07
 
 ### Added

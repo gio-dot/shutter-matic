@@ -203,6 +203,8 @@ const I18N = {
     rule_shortcut_without: "Without conditions",
     rule_run_title_with: "Manual action with rule check: {name}",
     rule_run_title_without: "Manual action without rule check: {name}",
+    rule_run_mode_with: "with rule check",
+    rule_run_mode_without: "without rule check",
     rule_run_hint_with: "Moves the covers whose conditions are met now.",
     rule_run_hint_without: "Moves the covers whatever the conditions say.",
     rule_run_col_cover: "Cover",
@@ -588,6 +590,8 @@ const I18N = {
     rule_shortcut_without: "Ohne Bedingungen",
     rule_run_title_with: "Manuelle Aktion mit Regelprüfung: {name}",
     rule_run_title_without: "Manuelle Aktion ohne Regelprüfung: {name}",
+    rule_run_mode_with: "mit Regelprüfung",
+    rule_run_mode_without: "ohne Regelprüfung",
     rule_run_hint_with: "Fährt die Rollläden, deren Bedingungen jetzt erfüllt sind.",
     rule_run_hint_without: "Fährt die Rollläden, egal was die Bedingungen sagen.",
     rule_run_col_cover: "Rollladen",
@@ -972,6 +976,8 @@ const I18N = {
     rule_shortcut_without: "Sans conditions",
     rule_run_title_with: "Action manuelle avec contrôle des règles : {name}",
     rule_run_title_without: "Action manuelle sans contrôle des règles : {name}",
+    rule_run_mode_with: "avec contrôle des règles",
+    rule_run_mode_without: "sans contrôle des règles",
     rule_run_hint_with: "Déplace les volets dont les conditions sont remplies maintenant.",
     rule_run_hint_without: "Déplace les volets quelles que soient les conditions.",
     rule_run_col_cover: "Volet",
@@ -1357,6 +1363,8 @@ const I18N = {
     rule_shortcut_without: "Senza condizioni",
     rule_run_title_with: "Azione manuale con controllo della regola: {name}",
     rule_run_title_without: "Azione manuale senza controllo della regola: {name}",
+    rule_run_mode_with: "con controllo della regola",
+    rule_run_mode_without: "senza controllo della regola",
     rule_run_hint_with: "Muove le tapparelle le cui condizioni sono soddisfatte adesso.",
     rule_run_hint_without: "Muove le tapparelle qualunque cosa dicano le condizioni.",
     rule_run_col_cover: "Tapparella",
@@ -1746,6 +1754,8 @@ const I18N = {
     rule_shortcut_without: "Sin condiciones",
     rule_run_title_with: "Acción manual con comprobación de la regla: {name}",
     rule_run_title_without: "Acción manual sin comprobación de la regla: {name}",
+    rule_run_mode_with: "con comprobación de la regla",
+    rule_run_mode_without: "sin comprobación de la regla",
     rule_run_hint_with: "Mueve las persianas cuyas condiciones se cumplen ahora.",
     rule_run_hint_without: "Mueve las persianas digan lo que digan las condiciones.",
     rule_run_col_cover: "Persiana",
@@ -3014,6 +3024,14 @@ const PANEL_STYLES = `
   .btn-danger:hover { background: rgba(219, 68, 55, 0.08); }
   .btn-warning { background: var(--ca-warning); color: #fff; }
   .btn-warning:hover { filter: brightness(1.1); }
+  .btn-success { background: var(--ca-active); color: #fff; }
+  .btn-success:hover { filter: brightness(1.1); }
+  .btn-outline-success { background: transparent; color: var(--ca-active); border: 1px solid var(--ca-active); }
+  .btn-outline-success:hover { background: color-mix(in srgb, var(--ca-active) 10%, transparent); }
+  .btn-outline-warning { background: transparent; color: var(--ca-warning); border: 1px solid var(--ca-warning); }
+  .btn-outline-warning:hover { background: color-mix(in srgb, var(--ca-warning) 10%, transparent); }
+  .confirm-mode-with { color: var(--ca-active); font-weight: 600; }
+  .confirm-mode-without { color: var(--ca-warning); font-weight: 600; }
   .btn-icon {
     background: none;
     border: none;
@@ -3131,11 +3149,9 @@ const PANEL_STYLES = `
   .run-chip {
     display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px 5px 10px; cursor: pointer;
     border: 1px solid var(--ca-active); border-radius: 16px; font-family: inherit; font-size: 13px; font-weight: 600;
-    background: transparent; color: var(--ca-active);
+    background: color-mix(in srgb, var(--ca-active) 8%, transparent); color: var(--ca-active);
   }
-  .run-chip:hover { background: color-mix(in srgb, var(--ca-active) 10%, transparent); }
-  .run-chip.forced { border-color: var(--ca-warning); background: transparent; color: var(--ca-warning); }
-  .run-chip.forced:hover { background: color-mix(in srgb, var(--ca-warning) 10%, transparent); }
+  .run-chip:hover { background: color-mix(in srgb, var(--ca-active) 18%, transparent); }
   .rule-play {
     display: inline-flex; align-items: center; justify-content: center;
     width: 36px; height: 28px; padding: 0; cursor: pointer;
@@ -3189,10 +3205,7 @@ const PANEL_STYLES = `
   @media (max-width: 1100px) { .cover-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 800px) { .cover-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 520px) { .cover-grid { grid-template-columns: minmax(0, 1fr); } }
-  .cover-card { display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--ca-card-bg); border: 1px solid var(--ca-border); border-left: 4px solid var(--ca-success); border-radius: var(--ca-radius); box-shadow: var(--ca-shadow); }
-  .cover-card.edge-paused { border-left-color: var(--ca-warning); }
-  .cover-card.edge-manual, .cover-card.edge-venting { border-left-color: var(--ca-info); }
-  .cover-card.edge-locked, .cover-card.edge-wind_protected { border-left-color: var(--ca-danger); }
+  .cover-card { display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--ca-card-bg); border: 1px solid var(--ca-border); border-radius: var(--ca-radius); box-shadow: var(--ca-shadow); }
   .cc-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
   .cc-head .cc-name { flex: 1; }
   .cc-grip { cursor: grab; touch-action: none; color: var(--ca-secondary-text); letter-spacing: -3px; padding: 4px 9px 4px 4px; margin: -4px 0 -4px -4px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -3974,6 +3987,7 @@ const NEW_RULE_ID = "__new__";
 // Symbol taking the place of sun and moon in a cover scene, per Home Assistant
 // weather state. "peek" = the sun or moon shows behind the cloud.
 const WEATHER_SYMBOLS = {
+  partlycloudy: ["peek", "cloud"],
   cloudy: ["cloud"],
   "windy-variant": ["peek", "cloud"],
   rainy: ["cloud", "rain"],
@@ -4361,7 +4375,7 @@ class ShutterMaticPanel extends HTMLElement {
     this._confirmCallback = callback;
     this._renderConfirm();
     // Move focus into the dialog so keyboard users can act on it
-    setTimeout(() => this.shadowRoot.querySelector(".confirm-dialog .btn-secondary")?.focus(), 0);
+    setTimeout(() => this.shadowRoot.querySelector(".confirm-dialog [data-action=\"confirm-cancel\"]")?.focus(), 0);
   }
 
   _hideConfirm() {
@@ -4813,9 +4827,9 @@ class ShutterMaticPanel extends HTMLElement {
         + '</tbody></table></div>' : '';
     return '<div class="confirm-overlay" data-action="confirm-cancel">'
       + '<div class="confirm-dialog" role="alertdialog" aria-modal="true" aria-label="' + this._esc(this._confirmMessage) + '">'
-      + '<p>' + this._esc(this._confirmMessage) + '</p>' + table + lines
+      + '<p>' + (options.messageHtml ?? this._esc(this._confirmMessage)) + '</p>' + table + lines
       + '<div class="actions">'
-      + '<button class="btn btn-secondary" data-action="confirm-cancel">' + this._esc(options.cancelLabel || this._t("cancel")) + '</button>'
+      + '<button class="btn ' + (options.cancelClass || "btn-secondary") + '" data-action="confirm-cancel">' + this._esc(options.cancelLabel || this._t("cancel")) + '</button>'
       + '<button class="btn ' + (options.okClass || "btn-danger") + '" data-action="confirm-ok">' + this._esc(options.okLabel || this._t("delete")) + '</button>'
       + '</div></div></div>';
   }
@@ -7726,9 +7740,14 @@ class ShutterMaticPanel extends HTMLElement {
     if (this._ruleDraft?.id === ruleId && JSON.stringify(this._ruleDraft) !== JSON.stringify(rule)) {
       lines.push(this._t("rule_run_unsaved"));
     }
-    this._showConfirm(this._t(check ? "rule_run_title_with" : "rule_run_title_without").replace("{name}", rule.name),
+    const title = this._t(check ? "rule_run_title_with" : "rule_run_title_without").replace("{name}", rule.name);
+    // The words that say whether the rule is checked get the colour of the buttons
+    const mode = this._esc(this._t(check ? "rule_run_mode_with" : "rule_run_mode_without"));
+    const titleHtml = this._esc(title).replace(mode, `<span class="confirm-mode-${check ? "with" : "without"}">${mode}</span>`);
+    this._showConfirm(title,
       () => this._runRule(ruleId, check),
-      { okLabel: this._t("rule_run"), okClass: check ? "btn-primary" : "btn-warning", lines,
+      { okLabel: this._t("rule_run"), okClass: check ? "btn-success" : "btn-warning",
+        cancelClass: check ? "btn-outline-success" : "btn-outline-warning", messageHtml: titleHtml, lines,
         table: [...moving, ...skipped], tableHead: [this._t("rule_run_col_cover"), this._t("rule_run_col_result")] });
   }
 
