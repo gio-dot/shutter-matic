@@ -14,7 +14,7 @@
 
 Derivato da [CoverAutomatic](https://github.com/crandler/CoverAutomatic) di crandler, licenza MIT.
 
-This is a personal fork based on CoverAutomatic 1.63.14. It does not follow upstream updates. Current version: **1.6.2**.
+This is a personal fork based on CoverAutomatic 1.63.14. It does not follow upstream updates. Current version: **1.6.3**.
 
 > **Use at your own risk.** This is a private hobby project, provided "as is" without warranty or liability. Wrong cover positions can affect the security or climate of your home: test the behaviour on your own installation.
 
@@ -182,7 +182,7 @@ Operating switches act at once: **Automation** in the header, the switch of a ru
 The **Covers** tab shows one card per cover (four per row on a wide screen):
 
 - A window with the shutter at its current position, a day or night sky, the sun while it is on the facade of the cover, the moon at night
-- With a **Weather entity** set under **Settings** > **Sensors**: a symbol for clouds, rain, snow (also for hail), fog or thunderstorm takes the place of the sun or moon; partly cloudy weather shows the sun or moon peeking out behind a cloud, and the glass still yellows while the sun is on the facade
+- With a **Weather entity** set under **Settings** > **Sensors**: a symbol for clouds, rain, snow (also for hail), fog or thunderstorm takes the place of the sun or moon; partly cloudy weather behaves like sunny weather, but the symbol is the sun peeking out behind a cloud: it appears only on the covers the sun is on, where the glass yellows, and at night it shows the moon behind a cloud
 - A switch that turns the automation of this cover off and on, applied at once. Off means no rule moves it; lock, vent and wind protection stay active
 - A slider to move the cover. This counts as manual operation and pauses its automation. Its step is set under **Settings** > **General** > **Sliders resolution** (1 to 25); 0% and 100% can always be selected. With **Settings** > **General** > **Move sliders by their knob only** the slider reacts to dragging its knob and ignores taps elsewhere
 - Status, with the remaining pause time or **to next event**

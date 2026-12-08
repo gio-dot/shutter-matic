@@ -5076,10 +5076,12 @@ class ShutterMaticPanel extends HTMLElement {
   }
 
   // Scene classes for the weather: a symbol instead of sun and moon, and a grey
-  // sky unless one of them still peeks out
-  _weatherClasses(weather) {
+  // sky unless one of them still peeks out. Where the sun or moon peeks out the symbol
+  // behaves like the sun: by day only on the covers the sun is on, at night on all
+  _weatherClasses(weather, sunShown) {
     const symbols = WEATHER_SYMBOLS[weather];
     if (!symbols) return [];
+    if (symbols.includes("peek") && !sunShown) return [];
     return ["weather", ...(symbols.includes("peek") ? [] : ["cloudy"]), ...symbols.map(name => "w-" + name)];
   }
 
@@ -5097,7 +5099,7 @@ class ShutterMaticPanel extends HTMLElement {
     const weather = weatherId && this._hass?.states ? this._hass.states[weatherId]?.state : "";
     const sceneClass = ["cc-scene", night ? "night" : "day",
       !night && facade.sun_on_facade ? "facade-sun" : "",
-      ...this._weatherClasses(weather),
+      ...this._weatherClasses(weather, night || !!facade.sun_on_facade),
       state?.state === "opening" || state?.state === "closing" ? "moving" : ""].filter(Boolean).join(" ");
 
     const temp = this._coverTemp(c);

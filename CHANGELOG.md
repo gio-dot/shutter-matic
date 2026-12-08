@@ -5,6 +5,13 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [1.6.3] - 2026-12-08
+
+### Fixed
+
+- Cover cards: with partly cloudy weather the sun-and-cloud symbol is shown only on the covers the sun is on, and only there the glass turns yellow, exactly as with sunny weather. At night it still shows the moon behind a cloud on all covers.
+
+
 ## [1.6.2] - 2026-12-07
 
 ### Changed
